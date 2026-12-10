@@ -5,8 +5,8 @@
   "characters": {
     "bf": {
       "position": [
-        -571,
-        226
+        -351.5,
+        1011.0
       ],
       "cameraOffsets": [
         750,
@@ -23,8 +23,8 @@
     },
     "dad": {
       "position": [
-        732,
-        214
+        967.0,
+        999.0
       ],
       "cameraOffsets": [
         100,
@@ -45,8 +45,8 @@
         1
       ],
       "position": [
-        0.0,
-        0.0
+        751.5,
+        787
       ],
       "cameraOffsets": [
         0.0,

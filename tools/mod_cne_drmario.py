@@ -77,6 +77,18 @@ CHAR_MAP = {
 
 LOOPED = {'idle'}
 
+# CNE 的 x/y 是精灵左上角，V-Slice 的 position 是脚底中心。
+# 官方 mainStage 与 CNE 默认坐标之差就是这套锚点，平移即可保持构图。
+CNE2VSLICE_ANCHORS = {'bf': (989.5, 885.0), 'dad': (335.0, 885.0), 'gf': (751.5, 787.0)}
+CNE_DEFAULT_POS = {'bf': (770.0, 100.0), 'dad': (100.0, 100.0), 'gf': (400.0, 130.0)}
+
+
+def shift_to_vslice(side, pos):
+    ax, ay = CNE2VSLICE_ANCHORS[side]
+    ox, oy = CNE_DEFAULT_POS[side]
+    return [round(ax + pos[0] - ox, 2), round(ay + pos[1] - oy, 2)]
+
+
 
 def convert_char(xml_path, cid, icon, flip):
     root = ET.parse(xml_path).getroot()
@@ -172,6 +184,16 @@ def convert_stage(xml_path, sid, charmap):
             'animations': [],
             'blend': '',
         })
+    for side in list(characters.keys()):
+        if side in CNE2VSLICE_ANCHORS:
+            characters[side]['position'] = shift_to_vslice(side, characters[side]['position'])
+    for side in ('bf', 'dad', 'gf'):
+        if side not in characters:
+            characters[side] = {
+                'position': list(CNE2VSLICE_ANCHORS[side]),
+                'cameraOffsets': [0, 0],
+                'scale': 1, 'zIndex': 0, 'scroll': [1, 1], 'alpha': 1, 'angle': 0,
+            }
     data = {
         'name': sid,
         'version': '1.0.2',
