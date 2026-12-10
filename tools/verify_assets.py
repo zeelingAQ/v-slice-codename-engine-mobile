@@ -155,6 +155,21 @@ def main():
                 problems.append('曲目 %s 的舞台 %s 不存在' % (d, st))
     print('[check] cne 曲目 %d 个' % song_count)
 
+    # 音频：曲目 id 变了，assets/songs/<id> 下的 Inst 必须跟着改过名，
+    # 否则游戏去找 cne-xxx/Inst.ogg 会空，而老名字又会覆盖官方音频。
+    song_roots = [d for d in find_dirs(root, 'songs') if os.path.basename(os.path.dirname(d)) == 'assets']
+    audio_missing = []
+    for sdir in song_roots:
+        for d in sorted(os.listdir(sdir)):
+            if not d.startswith('cne-') or not os.path.isdir(os.path.join(sdir, d)):
+                continue
+            inst = os.path.join(sdir, d, 'Inst.ogg')
+            if not os.path.isfile(inst):
+                audio_missing.append(os.path.join(d, 'Inst.ogg'))
+    if audio_missing:
+        problems.append('cne 曲目缺音频: %s' % ', '.join(audio_missing[:10]))
+    print('[check] cne 曲目音频检查: 缺 %d 个' % len(audio_missing))
+
     if notes:
         print('[check] 提示 %d 条（官方资源依赖，正常）' % len(notes))
         for n in notes[:8]:
