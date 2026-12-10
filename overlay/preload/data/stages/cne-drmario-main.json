@@ -3,7 +3,25 @@
   "version": "1.0.2",
   "cameraZoom": 0.4,
   "characters": {
-    "cne-red-germ": {
+    "bf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        833.0,
+        185.0
+      ],
+      "cameraOffsets": [
+        -100.0,
+        -190.0
+      ],
+      "scale": 1,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "dad": {
       "scroll": [
         1,
         1
@@ -17,7 +35,6 @@
         0.0
       ],
       "scale": 1,
-      "flipX": true,
       "zIndex": 0,
       "alpha": 1,
       "angle": 0
@@ -36,26 +53,6 @@
         0.0
       ],
       "scale": 1,
-      "flipX": false,
-      "zIndex": 0,
-      "alpha": 1,
-      "angle": 0
-    },
-    "cne-dr-mario": {
-      "scroll": [
-        1,
-        1
-      ],
-      "position": [
-        833.0,
-        185.0
-      ],
-      "cameraOffsets": [
-        -100.0,
-        -190.0
-      ],
-      "scale": 1,
-      "flipX": false,
       "zIndex": 0,
       "alpha": 1,
       "angle": 0

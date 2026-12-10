@@ -234,7 +234,7 @@
   ],
   "name": "cne-mall",
   "characters": {
-    "cne-bf": {
+    "bf": {
       "scroll": [
         1,
         1
@@ -263,46 +263,11 @@
         "camyoffset": -150,
         "zoomFactor": 1
       },
-      "flipX": true,
       "zIndex": 0,
       "alpha": 1,
       "angle": 0
     },
-    "cne-gf": {
-      "scroll": [
-        1,
-        1
-      ],
-      "position": [
-        440,
-        110
-      ],
-      "cameraOffsets": [
-        0,
-        0
-      ],
-      "scale": 1,
-      "cne": {
-        "fromXml": true,
-        "charSpacingX": 20,
-        "charSpacingY": 0,
-        "anchor": "topleft",
-        "rawPosition": [
-          440,
-          110
-        ],
-        "skewX": 0,
-        "skewY": 0,
-        "camxoffset": 0,
-        "camyoffset": 0,
-        "zoomFactor": 1
-      },
-      "flipX": false,
-      "zIndex": 0,
-      "alpha": 1,
-      "angle": 0
-    },
-    "cne-dad": {
+    "dad": {
       "scroll": [
         1,
         1
@@ -331,8 +296,25 @@
         "camyoffset": -100,
         "zoomFactor": 1
       },
-      "flipX": false,
       "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "gf": {
+      "position": [
+        400,
+        130
+      ],
+      "cameraOffsets": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "zIndex": 0,
+      "scroll": [
+        1,
+        1
+      ],
       "alpha": 1,
       "angle": 0
     }
