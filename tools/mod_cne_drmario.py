@@ -184,9 +184,12 @@ def convert_stage(xml_path, sid, charmap):
             'animations': [],
             'blend': '',
         })
+    # 坐标原样保留：CNE 的 x/y 是精灵左上角，交给运行期 CneStageBinder 用真实
+    # characterOrigin 换算成 feet 锚点（见 patches/0001、0003）。
     for side in list(characters.keys()):
         if side in CNE2VSLICE_ANCHORS:
-            characters[side]['position'] = shift_to_vslice(side, characters[side]['position'])
+            c = characters[side]
+            c['cne'] = {'rawPosition': list(c['position']), 'anchor': 'topleft'}
     for side in ('bf', 'dad', 'gf'):
         if side not in characters:
             characters[side] = {

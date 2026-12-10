@@ -537,8 +537,8 @@
         1
       ],
       "position": [
-        1029.5,
-        885.0
+        810,
+        100
       ],
       "cameraOffsets": [
         -100,
@@ -570,8 +570,8 @@
         1
       ],
       "position": [
-        255.0,
-        945.0
+        20,
+        160
       ],
       "cameraOffsets": [
         100,
@@ -599,8 +599,8 @@
     },
     "gf": {
       "position": [
-        751.5,
-        787.0
+        400.0,
+        130.0
       ],
       "cameraOffsets": [
         0,
@@ -613,7 +613,14 @@
         1
       ],
       "alpha": 1,
-      "angle": 0
+      "angle": 0,
+      "cne": {
+        "rawPosition": [
+          400.0,
+          130.0
+        ],
+        "anchor": "topleft"
+      }
     }
   },
   "version": "1.0.2",

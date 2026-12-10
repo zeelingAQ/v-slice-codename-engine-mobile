@@ -9,8 +9,8 @@
         1
       ],
       "position": [
-        1052.5,
-        970.0
+        833.0,
+        185.0
       ],
       "cameraOffsets": [
         -100.0,
@@ -19,7 +19,14 @@
       "scale": 1,
       "zIndex": 0,
       "alpha": 1,
-      "angle": 0
+      "angle": 0,
+      "cne": {
+        "rawPosition": [
+          833.0,
+          185.0
+        ],
+        "anchor": "topleft"
+      }
     },
     "dad": {
       "scroll": [
@@ -27,8 +34,8 @@
         1
       ],
       "position": [
-        335.0,
-        885.0
+        100.0,
+        100.0
       ],
       "cameraOffsets": [
         0.0,
@@ -37,7 +44,14 @@
       "scale": 1,
       "zIndex": 0,
       "alpha": 1,
-      "angle": 0
+      "angle": 0,
+      "cne": {
+        "rawPosition": [
+          100.0,
+          100.0
+        ],
+        "anchor": "topleft"
+      }
     },
     "gf": {
       "scroll": [
@@ -45,8 +59,8 @@
         1
       ],
       "position": [
-        751.5,
-        787.0
+        400.0,
+        130.0
       ],
       "cameraOffsets": [
         0.0,
@@ -55,7 +69,14 @@
       "scale": 1,
       "zIndex": 0,
       "alpha": 1,
-      "angle": 0
+      "angle": 0,
+      "cne": {
+        "rawPosition": [
+          400.0,
+          130.0
+        ],
+        "anchor": "topleft"
+      }
     }
   },
   "props": [

@@ -1,0 +1,80 @@
+diff --git a/source/funkin/play/PlayState.hx b/source/funkin/play/PlayState.hx
+index 225608c..3e653dc 100644
+--- a/source/funkin/play/PlayState.hx
++++ b/source/funkin/play/PlayState.hx
+@@ -1227,6 +1227,19 @@ class PlayState extends MusicBeatSubState
+       camHUD.zoom = FlxMath.lerp(defaultHUDCameraZoom, camHUD.zoom, Math.pow(decayRate, dt));
+     }
+ 
++    // CNE 舞台：相机整体按 CNE 的规则走（角色中点 + 左右固定偏移、垂直 -100，zoom 取舞台的 zoom）。
++    // 只在舞台数据声明了 cne.positionBasis 时生效，官方舞台不受影响。
++    if (currentStage != null && currentStage.isCNEPositionBasis() && (cameraFollowTween == null || !cameraFollowTween.active))
++    {
++      currentStage.applyCNECamera(cameraFollowPoint);
++
++      var cneZoom:Float = currentStage.camZoom;
++      if (cneZoom > 0.0 && Math.abs(currentCameraZoom - cneZoom) > 0.0001)
++      {
++        currentCameraZoom = cneZoom;
++      }
++    }
++
+     if (currentStage != null && currentStage.getBoyfriend() != null)
+     {
+       FlxG.watch.addQuick('bfAnim', currentStage.getBoyfriend().getCurrentAnimation());
+diff --git a/source/funkin/play/stage/Stage.hx b/source/funkin/play/stage/Stage.hx
+index 26fd32f..e4301bc 100644
+--- a/source/funkin/play/stage/Stage.hx
++++ b/source/funkin/play/stage/Stage.hx
+@@ -524,6 +524,51 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
+     return new FlxPoint(_data.characters.dad.position[0], _data.characters.dad.position[1]);
+   }
+ 
++  /**
++   * 该舞台的数据是否按 CNE 的坐标体系声明（CNE 的 XML 头 `<!DOCTYPE codename-engine-stage>`）。
++   * 判定结果来自舞台数据的 `cne.positionBasis`，与官方舞台完全隔离。
++   */
++  public function isCNEPositionBasis():Bool
++  {
++    return _data != null && funkin.cne.CneStageBinder.getPositionBasis(_data) == funkin.cne.CneStageBinder.BASIS_CNE;
++  }
++
++  /**
++   * 复刻 CNE 的相机取景：角色中点 +（玩家 -100 / 对手 +150）+ 角色的 cam 偏移，垂直再减 100。
++   * bf 与 dad 取平均，等价于 CNE 里两条 strumline 同时在取景范围的情况。
++   * @param follow 需要被移动的相机跟随点（PlayState.cameraFollowPoint）。
++   */
++  public function applyCNECamera(follow:flixel.FlxObject):Void
++  {
++    if (_data == null || follow == null) return;
++    if (!isCNEPositionBasis()) return;
++
++    var totalX:Float = 0.0;
++    var totalY:Float = 0.0;
++    var count:Int = 0;
++
++    var dad:Null<BaseCharacter> = getDad();
++    if (dad != null && dad.exists && dad.visible)
++    {
++      var off:Array<Float> = _data.characters.dad.cameraOffsets;
++      totalX += dad.x + dad.width * 0.5 + 150.0 + off[0];
++      totalY += dad.y + dad.height * 0.5 - 100.0 + off[1];
++      count++;
++    }
++
++    var bf:Null<BaseCharacter> = getBoyfriend();
++    if (bf != null && bf.exists && bf.visible)
++    {
++      var off:Array<Float> = _data.characters.bf.cameraOffsets;
++      totalX += bf.x + bf.width * 0.5 - 100.0 + off[0];
++      totalY += bf.y + bf.height * 0.5 - 100.0 + off[1];
++      count++;
++    }
++
++    if (count == 0) return;
++    follow.setPosition(totalX / count, totalY / count);
++  }
++
+   /**
+    * Retrieves a given character from the stage.
+    */
