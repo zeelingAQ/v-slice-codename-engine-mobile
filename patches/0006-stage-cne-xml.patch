@@ -1,0 +1,15 @@
+diff --git a/source/funkin/play/stage/Stage.hx b/source/funkin/play/stage/Stage.hx
+index 26fd32f..099b8df 100644
+--- a/source/funkin/play/stage/Stage.hx
++++ b/source/funkin/play/stage/Stage.hx
+@@ -73,6 +73,10 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
+     {
+       throw 'Could not find stage data for stage id: $id';
+     }
++
++    // CNE 舞台：如果数据里声明了 cne.xmlPath，就以 CNE 的舞台 XML 为准，
++    // 覆盖角色坐标、相机偏移、道具顺序与舞台缩放（见 funkin.cne.CneStageXml）。
++    funkin.cne.CneStageXml.applyTo(_data);
+   }
+ 
+   /**
