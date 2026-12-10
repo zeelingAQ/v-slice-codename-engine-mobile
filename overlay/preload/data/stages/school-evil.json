@@ -1,1 +1,156 @@
-{"props":[{"scroll":[0.8,0.9],"name":"bg","color":"#FFFFFF","position":[400,200],"isPixel":false,"scale":6,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"","angleFactor":1,"nodeType":"loop","beatInterval":0,"assetFolder":"stages/school/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":0,"danceEvery":0,"alpha":1,"angle":0,"assetPath":"animatedEvilSchool","blend":""}],"name":"school-evil","characters":{"bf":{"scroll":[1,1],"position":[770,100],"cameraOffsets":[-100,-100],"scale":1,"cne":{"fromXml":false,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[770,100],"skewX":0,"skewY":0,"camxoffset":-100,"camyoffset":-100,"zoomFactor":1},"flipX":true,"zIndex":0,"alpha":1,"angle":0},"gf":{"scroll":[1,1],"position":[400,130],"cameraOffsets":[0,0],"scale":1,"cne":{"fromXml":false,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[400,130],"skewX":0,"skewY":0,"camxoffset":0,"camyoffset":0,"zoomFactor":1},"flipX":false,"zIndex":0,"alpha":1,"angle":0},"dad":{"scroll":[1,1],"position":[100,100],"cameraOffsets":[100,-100],"scale":1,"cne":{"fromXml":false,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[100,100],"skewX":0,"skewY":0,"camxoffset":100,"camyoffset":-100,"zoomFactor":1},"flipX":false,"zIndex":0,"alpha":1,"angle":0}},"version":"1.0.2","cne":{"offsetNote":"按 CNE 偏差：运行时 position = raw + characterOrigin","characterAnchor":"topleft","cameraStart":[600,550],"assetFolder":"stages/school/","positionBasis":"cne","declaredCne":true,"source":"/home/user/cem/assets/data/stages/school-evil.xml"},"cameraZoom":1}
+{
+  "props": [
+    {
+      "scroll": [
+        0.8,
+        0.9
+      ],
+      "name": "bg",
+      "color": "#FFFFFF",
+      "position": [
+        400,
+        200
+      ],
+      "isPixel": false,
+      "scale": 6,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "loop",
+        "beatInterval": 0,
+        "assetFolder": "stages/school/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 0,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/school/animatedEvilSchool",
+      "blend": ""
+    }
+  ],
+  "name": "school-evil",
+  "characters": {
+    "bf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        770,
+        100
+      ],
+      "cameraOffsets": [
+        -100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": false,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          770,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": -100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": true,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "gf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        400,
+        130
+      ],
+      "cameraOffsets": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": false,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          400,
+          130
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 0,
+        "camyoffset": 0,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "dad": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        100,
+        100
+      ],
+      "cameraOffsets": [
+        100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": false,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          100,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    }
+  },
+  "version": "1.0.2",
+  "cne": {
+    "offsetNote": "按 CNE 偏差：运行时 position = raw + characterOrigin",
+    "characterAnchor": "topleft",
+    "cameraStart": [
+      600,
+      550
+    ],
+    "assetFolder": "stages/school/",
+    "positionBasis": "cne",
+    "declaredCne": true,
+    "source": "/home/user/cem/assets/data/stages/school-evil.xml"
+  },
+  "cameraZoom": 1
+}

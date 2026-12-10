@@ -1,1 +1,354 @@
-{"props":[{"scroll":[0.2,0.2],"name":"bg","color":"#FFFFFF","position":[-1380,-620],"isPixel":false,"scale":0.8,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"","angleFactor":1,"nodeType":"","beatInterval":0,"assetFolder":"stages/mall/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":0,"danceEvery":0,"alpha":1,"angle":0,"assetPath":"bgWalls","blend":""},{"scroll":[0.33,0.33],"name":"upperBoppers","color":"#FFFFFF","position":[-400,-60],"isPixel":false,"scale":0.85,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"high","angleFactor":1,"nodeType":"onbeat","beatInterval":1,"assetFolder":"stages/mall/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":1,"danceEvery":1,"alpha":1,"angle":0,"assetPath":"upperBop","blend":""},{"scroll":[0.3,0.3],"name":"bgEscalator","color":"#FFFFFF","position":[-1090,-540],"isPixel":false,"scale":0.9,"cne":{"updateHitbox":true,"beatOffset":0,"memoryTier":"","angleFactor":1,"nodeType":"","beatInterval":0,"assetFolder":"stages/mall/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":2,"danceEvery":0,"alpha":1,"angle":0,"assetPath":"bgEscalator","blend":""},{"scroll":[0.4,0.4],"name":"tree","color":"#FFFFFF","position":[370,-250],"isPixel":false,"scale":1,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"","angleFactor":1,"nodeType":"","beatInterval":0,"assetFolder":"stages/mall/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":3,"danceEvery":0,"alpha":1,"angle":0,"assetPath":"christmasTree","blend":""},{"scroll":[0.9,0.9],"name":"bottomBoppers","color":"#FFFFFF","position":[-297,120],"isPixel":false,"scale":1,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"","angleFactor":1,"nodeType":"onbeat","beatInterval":1,"assetFolder":"stages/mall/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":4,"danceEvery":1,"alpha":1,"angle":0,"assetPath":"bottomBop","blend":""},{"scroll":[1,1],"name":"fgSnow","color":"#FFFFFF","position":[-600,680],"isPixel":false,"scale":1,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"","angleFactor":1,"nodeType":"","beatInterval":0,"assetFolder":"stages/mall/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":5,"danceEvery":0,"alpha":1,"angle":0,"assetPath":"fgSnow","blend":""},{"scroll":[1,1],"name":"santa","color":"#FFFFFF","position":[-840,150],"isPixel":false,"scale":1,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"high","angleFactor":1,"nodeType":"onbeat","beatInterval":1,"assetFolder":"stages/mall/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[],"zIndex":6,"danceEvery":1,"alpha":1,"angle":0,"assetPath":"santa","blend":""}],"name":"mall","characters":{"bf":{"scroll":[1,1],"position":[1030,100],"cameraOffsets":[-150,-150],"scale":1,"cne":{"fromXml":true,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[1030,100],"skewX":0,"skewY":0,"camxoffset":-150,"camyoffset":-150,"zoomFactor":1},"flipX":true,"zIndex":0,"alpha":1,"angle":0},"gf":{"scroll":[1,1],"position":[440,110],"cameraOffsets":[0,0],"scale":1,"cne":{"fromXml":true,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[440,110],"skewX":0,"skewY":0,"camxoffset":0,"camyoffset":0,"zoomFactor":1},"flipX":false,"zIndex":0,"alpha":1,"angle":0},"dad":{"scroll":[1,1],"position":[100,100],"cameraOffsets":[100,-100],"scale":1,"cne":{"fromXml":true,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[100,100],"skewX":0,"skewY":0,"camxoffset":100,"camyoffset":-100,"zoomFactor":1},"flipX":false,"zIndex":0,"alpha":1,"angle":0}},"version":"1.0.2","cne":{"offsetNote":"按 CNE 偏差：运行时 position = raw + characterOrigin","characterAnchor":"topleft","cameraStart":[500,450],"assetFolder":"stages/mall/","positionBasis":"cne","declaredCne":true,"source":"/home/user/cem/assets/data/stages/mall.xml"},"cameraZoom":0.8}
+{
+  "props": [
+    {
+      "scroll": [
+        0.2,
+        0.2
+      ],
+      "name": "bg",
+      "color": "#FFFFFF",
+      "position": [
+        -1380,
+        -620
+      ],
+      "isPixel": false,
+      "scale": 0.8,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/mall/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 0,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/mall/bgWalls",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.33,
+        0.33
+      ],
+      "name": "upperBoppers",
+      "color": "#FFFFFF",
+      "position": [
+        -400,
+        -60
+      ],
+      "isPixel": false,
+      "scale": 0.85,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 1,
+        "assetFolder": "stages/mall/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 1,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/mall/upperBop",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.3,
+        0.3
+      ],
+      "name": "bgEscalator",
+      "color": "#FFFFFF",
+      "position": [
+        -1090,
+        -540
+      ],
+      "isPixel": false,
+      "scale": 0.9,
+      "cne": {
+        "updateHitbox": true,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/mall/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 2,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/mall/bgEscalator",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "name": "tree",
+      "color": "#FFFFFF",
+      "position": [
+        370,
+        -250
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/mall/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 3,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/mall/christmasTree",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.9,
+        0.9
+      ],
+      "name": "bottomBoppers",
+      "color": "#FFFFFF",
+      "position": [
+        -297,
+        120
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 1,
+        "assetFolder": "stages/mall/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 4,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/mall/bottomBop",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1,
+        1
+      ],
+      "name": "fgSnow",
+      "color": "#FFFFFF",
+      "position": [
+        -600,
+        680
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/mall/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 5,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/mall/fgSnow",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1,
+        1
+      ],
+      "name": "santa",
+      "color": "#FFFFFF",
+      "position": [
+        -840,
+        150
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 1,
+        "assetFolder": "stages/mall/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 6,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/mall/santa",
+      "blend": ""
+    }
+  ],
+  "name": "mall",
+  "characters": {
+    "bf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        1030,
+        100
+      ],
+      "cameraOffsets": [
+        -150,
+        -150
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          1030,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": -150,
+        "camyoffset": -150,
+        "zoomFactor": 1
+      },
+      "flipX": true,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "gf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        440,
+        110
+      ],
+      "cameraOffsets": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          440,
+          110
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 0,
+        "camyoffset": 0,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "dad": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        100,
+        100
+      ],
+      "cameraOffsets": [
+        100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          100,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    }
+  },
+  "version": "1.0.2",
+  "cne": {
+    "offsetNote": "按 CNE 偏差：运行时 position = raw + characterOrigin",
+    "characterAnchor": "topleft",
+    "cameraStart": [
+      500,
+      450
+    ],
+    "assetFolder": "stages/mall/",
+    "positionBasis": "cne",
+    "declaredCne": true,
+    "source": "/home/user/cem/assets/data/stages/mall.xml"
+  },
+  "cameraZoom": 0.8
+}

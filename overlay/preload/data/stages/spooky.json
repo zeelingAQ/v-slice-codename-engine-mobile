@@ -1,1 +1,181 @@
-{"props":[{"scroll":[1,1],"name":"bg","color":"#FFFFFF","position":[-200,-100],"isPixel":false,"scale":1.05,"cne":{"updateHitbox":false,"beatOffset":0,"memoryTier":"","angleFactor":1,"nodeType":"none","beatInterval":0,"assetFolder":"stages/spooky/","zoomFactor":1},"flipX":false,"flipY":false,"animations":[{"name":"idle","offsets":[0,0],"looped":true,"animType":"framelabel","frameIndices":[],"prefix":"halloweem bg0","frameRate":24},{"name":"lightning","offsets":[0,0],"looped":false,"animType":"framelabel","frameIndices":[],"prefix":"halloweem bg lightning strike","frameRate":24}],"zIndex":0,"danceEvery":0,"alpha":1,"angle":0,"assetPath":"halloween_bg","blend":""}],"name":"spooky","characters":{"bf":{"scroll":[1,1],"position":[770,100],"cameraOffsets":[-100,-100],"scale":1,"cne":{"fromXml":false,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[770,100],"skewX":0,"skewY":0,"camxoffset":-100,"camyoffset":-100,"zoomFactor":1},"flipX":true,"zIndex":0,"alpha":1,"angle":0},"gf":{"scroll":[1,1],"position":[400,130],"cameraOffsets":[0,0],"scale":1,"cne":{"fromXml":false,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[400,130],"skewX":0,"skewY":0,"camxoffset":0,"camyoffset":0,"zoomFactor":1},"flipX":false,"zIndex":0,"alpha":1,"angle":0},"dad":{"scroll":[1,1],"position":[100,100],"cameraOffsets":[100,-100],"scale":1,"cne":{"fromXml":false,"charSpacingX":20,"charSpacingY":0,"anchor":"topleft","rawPosition":[100,100],"skewX":0,"skewY":0,"camxoffset":100,"camyoffset":-100,"zoomFactor":1},"flipX":false,"zIndex":0,"alpha":1,"angle":0}},"version":"1.0.2","cne":{"offsetNote":"按 CNE 偏差：运行时 position = raw + characterOrigin","characterAnchor":"topleft","cameraStart":[600,400],"assetFolder":"stages/spooky/","positionBasis":"cne","declaredCne":true,"source":"/home/user/cem/assets/data/stages/spooky.xml"},"cameraZoom":1.05}
+{
+  "props": [
+    {
+      "scroll": [
+        1,
+        1
+      ],
+      "name": "bg",
+      "color": "#FFFFFF",
+      "position": [
+        -200,
+        -100
+      ],
+      "isPixel": false,
+      "scale": 1.05,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "none",
+        "beatInterval": 0,
+        "assetFolder": "stages/spooky/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [
+        {
+          "name": "idle",
+          "offsets": [
+            0,
+            0
+          ],
+          "looped": true,
+          "animType": "framelabel",
+          "frameIndices": [],
+          "prefix": "halloweem bg0",
+          "frameRate": 24
+        },
+        {
+          "name": "lightning",
+          "offsets": [
+            0,
+            0
+          ],
+          "looped": false,
+          "animType": "framelabel",
+          "frameIndices": [],
+          "prefix": "halloweem bg lightning strike",
+          "frameRate": 24
+        }
+      ],
+      "zIndex": 0,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "stages/spooky/halloween_bg",
+      "blend": ""
+    }
+  ],
+  "name": "spooky",
+  "characters": {
+    "bf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        770,
+        100
+      ],
+      "cameraOffsets": [
+        -100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": false,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          770,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": -100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": true,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "gf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        400,
+        130
+      ],
+      "cameraOffsets": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": false,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          400,
+          130
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 0,
+        "camyoffset": 0,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "dad": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        100,
+        100
+      ],
+      "cameraOffsets": [
+        100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": false,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          100,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    }
+  },
+  "version": "1.0.2",
+  "cne": {
+    "offsetNote": "按 CNE 偏差：运行时 position = raw + characterOrigin",
+    "characterAnchor": "topleft",
+    "cameraStart": [
+      600,
+      400
+    ],
+    "assetFolder": "stages/spooky/",
+    "positionBasis": "cne",
+    "declaredCne": true,
+    "source": "/home/user/cem/assets/data/stages/spooky.xml"
+  },
+  "cameraZoom": 1.05
+}
