@@ -53,12 +53,15 @@ jobs:
           chmod +x tools/install_deps.sh
           ./tools/install_deps.sh "$ENGINE"
 
-      - name: Build hxcpp tools
+      - name: Prepare hxcpp
         run: |
           set -euo pipefail
           cd "$HOME/hmm-libs/hxcpp/git"
-          haxe compile.hxml
-          ls -la run.n || true
+          ls -la
+          # 4.3.0 的 git 版自带预编译 run.n，只有存在 hxml 时才需要现编工具
+          if [ -f compile.hxml ]; then haxe compile.hxml; fi
+          if [ -f tools/haxe/compile.hxml ]; then (cd tools/haxe && haxe compile.hxml); fi
+          haxelib --global run hxcpp 2>&1 | head -5 || true
 
       - name: Bootstrap + rebuild lime host binary
         run: |
