@@ -22,7 +22,7 @@ class CneStageXml
 {
   public static inline var FIELD_XML_PATH = 'xmlPath';
 
-  static inline var CHAR_TAGS:Array<String> = ['boyfriend', 'bf', 'dad', 'opponent', 'girlfriend', 'gf'];
+  static var CHAR_TAGS:Array<String> = ['boyfriend', 'bf', 'dad', 'opponent', 'girlfriend', 'gf'];
 
   /**
    * 从舞台数据里读出 XML 键；没有就返回 null。
