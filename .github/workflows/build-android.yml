@@ -50,9 +50,8 @@ jobs:
           set -euo pipefail
           haxelib --global update haxelib || true
           haxelib setup "$HOME/haxelib"
-          haxelib git hmm https://github.com/FunkinCrew/hmm --quiet
-          cd "$ENGINE"
-          haxelib run hmm install --no-interactive || haxelib run hmm install
+          chmod +x tools/install_deps.sh
+          ./tools/install_deps.sh "$ENGINE"
 
       - name: Configure Android toolchain
         run: |
