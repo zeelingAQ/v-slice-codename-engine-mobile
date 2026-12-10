@@ -1,0 +1,216 @@
+{
+  "singTime": 4,
+  "name": "bf",
+  "offsets": [
+    0,
+    350
+  ],
+  "isPixel": false,
+  "cameraOffsets": [
+    0,
+    0
+  ],
+  "renderType": "sparrow",
+  "startingAnimation": "idle",
+  "scale": 1,
+  "version": "1.0.2",
+  "cne": {
+    "sprite": "bf",
+    "declared": true,
+    "color": "#31B0D1",
+    "centerCam": false,
+    "gameOverChar": "",
+    "animCount": 15,
+    "isPlayer": true,
+    "source": "/home/user/cem/assets/data/characters/bf.xml"
+  },
+  "healthIcon": {
+    "id": "bf"
+  },
+  "flipX": true,
+  "animations": [
+    {
+      "name": "idle",
+      "offsets": [
+        -5,
+        0
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF idle dance",
+      "frameRate": 24
+    },
+    {
+      "name": "singUP",
+      "offsets": [
+        -39,
+        27
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE UP0",
+      "frameRate": 24
+    },
+    {
+      "name": "singLEFT",
+      "offsets": [
+        6,
+        -7
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE LEFT0",
+      "frameRate": 24
+    },
+    {
+      "name": "singRIGHT",
+      "offsets": [
+        -48,
+        -6
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE RIGHT0",
+      "frameRate": 24
+    },
+    {
+      "name": "singDOWN",
+      "offsets": [
+        -17,
+        -50
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE DOWN0",
+      "frameRate": 24
+    },
+    {
+      "name": "singUPmiss",
+      "offsets": [
+        -35,
+        27
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE UP MISS",
+      "frameRate": 24
+    },
+    {
+      "name": "singLEFTmiss",
+      "offsets": [
+        6,
+        19
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE LEFT MISS",
+      "frameRate": 24
+    },
+    {
+      "name": "singRIGHTmiss",
+      "offsets": [
+        -44,
+        22
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE RIGHT MISS",
+      "frameRate": 24
+    },
+    {
+      "name": "singDOWNmiss",
+      "offsets": [
+        -16,
+        -19
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF NOTE DOWN MISS",
+      "frameRate": 24
+    },
+    {
+      "name": "hey",
+      "offsets": [
+        -3,
+        6
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF HEY",
+      "frameRate": 24
+    },
+    {
+      "name": "scared",
+      "offsets": [
+        -6,
+        1
+      ],
+      "looped": true,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF idle shaking",
+      "frameRate": 24
+    },
+    {
+      "name": "hit",
+      "offsets": [
+        13,
+        19
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF hit",
+      "frameRate": 24
+    },
+    {
+      "name": "pre-attack",
+      "offsets": [
+        -47,
+        -36
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "bf pre attack",
+      "frameRate": 24
+    },
+    {
+      "name": "attack",
+      "offsets": [
+        289,
+        270
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "boyfriend attack",
+      "frameRate": 24
+    },
+    {
+      "name": "dodge",
+      "offsets": [
+        -8,
+        -13
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "boyfriend dodge",
+      "frameRate": 24
+    }
+  ],
+  "applyStageMatrix": false,
+  "danceEvery": 1,
+  "assetPath": "cne/characters/bf/bf"
+}

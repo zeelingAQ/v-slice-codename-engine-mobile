@@ -1,0 +1,144 @@
+{
+  "singTime": 4,
+  "name": "pico",
+  "offsets": [
+    100,
+    300
+  ],
+  "isPixel": false,
+  "cameraOffsets": [
+    -100,
+    0
+  ],
+  "renderType": "sparrow",
+  "startingAnimation": "idle",
+  "scale": 1,
+  "version": "1.0.2",
+  "cne": {
+    "sprite": "pico",
+    "declared": true,
+    "color": "#B7D855",
+    "centerCam": false,
+    "gameOverChar": "",
+    "animCount": 9,
+    "isPlayer": false,
+    "source": "/home/user/cem/assets/data/characters/pico.xml"
+  },
+  "healthIcon": {
+    "id": "pico"
+  },
+  "flipX": true,
+  "animations": [
+    {
+      "name": "idle",
+      "offsets": [
+        0,
+        0
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Pico Idle Dance",
+      "frameRate": 24
+    },
+    {
+      "name": "singLEFT",
+      "offsets": [
+        56,
+        1
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Pico Note Right0",
+      "frameRate": 24
+    },
+    {
+      "name": "singDOWN",
+      "offsets": [
+        193,
+        -82
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Pico Down Note0",
+      "frameRate": 24
+    },
+    {
+      "name": "singUP",
+      "offsets": [
+        -31,
+        30
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "pico Up note0",
+      "frameRate": 24
+    },
+    {
+      "name": "singRIGHT",
+      "offsets": [
+        -83,
+        -11
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Pico NOTE LEFT0",
+      "frameRate": 24
+    },
+    {
+      "name": "singLEFTmiss",
+      "offsets": [
+        57,
+        47
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Pico Note Right Miss",
+      "frameRate": 24
+    },
+    {
+      "name": "singDOWNmiss",
+      "offsets": [
+        193,
+        -40
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Pico Down Note MISS",
+      "frameRate": 24
+    },
+    {
+      "name": "singUPmiss",
+      "offsets": [
+        -19,
+        67
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "pico Up note miss",
+      "frameRate": 24
+    },
+    {
+      "name": "singRIGHTmiss",
+      "offsets": [
+        -77,
+        25
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Pico NOTE LEFT miss",
+      "frameRate": 24
+    }
+  ],
+  "applyStageMatrix": false,
+  "danceEvery": 1,
+  "assetPath": "cne/characters/pico/pico"
+}

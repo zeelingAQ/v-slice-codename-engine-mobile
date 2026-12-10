@@ -1,0 +1,36 @@
+{
+  "generatedBy": "cne2vslice (CNE -> V-Slice bridge)",
+  "charter": "Converted from CNE",
+  "version": "2.2.4",
+  "timeFormat": "ms",
+  "playData": {
+    "noteStyle": "funkin",
+    "characters": {
+      "opponent": "cne-dad",
+      "girlfriend": "cne-gf",
+      "player": "cne-bf",
+      "altInstrumentals": [],
+      "opponentVocals": [],
+      "playerVocals": []
+    },
+    "ratings": {
+      "normal": 0
+    },
+    "difficulties": [
+      "normal"
+    ],
+    "stage": "cne-tank",
+    "songVariations": []
+  },
+  "songName": "test",
+  "artist": "Unknown",
+  "timeChanges": [
+    {
+      "d": 4,
+      "n": 4,
+      "t": 0,
+      "bt": 0,
+      "bpm": 150
+    }
+  ]
+}

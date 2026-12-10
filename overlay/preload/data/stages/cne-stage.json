@@ -1,0 +1,222 @@
+{
+  "props": [
+    {
+      "scroll": [
+        0.9,
+        0.9
+      ],
+      "name": "bg",
+      "color": "#FFFFFF",
+      "position": [
+        -600,
+        -200
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/default/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 0,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/stage/stageback",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.9,
+        0.9
+      ],
+      "name": "stageFront",
+      "color": "#FFFFFF",
+      "position": [
+        -600,
+        600
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/default/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 1,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/stage/stagefront",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1.3,
+        1.3
+      ],
+      "name": "stageCurtains",
+      "color": "#FFFFFF",
+      "position": [
+        -500,
+        -300
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/default/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 2,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/stage/stagecurtains",
+      "blend": ""
+    }
+  ],
+  "name": "cne-stage",
+  "characters": {
+    "cne-bf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        770,
+        100
+      ],
+      "cameraOffsets": [
+        -100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          770,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": -100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": true,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "cne-gf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        400,
+        130
+      ],
+      "cameraOffsets": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          400,
+          130
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 0,
+        "camyoffset": 0,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "cne-dad": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        100,
+        100
+      ],
+      "cameraOffsets": [
+        100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          100,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    }
+  },
+  "version": "1.0.2",
+  "cne": {
+    "offsetNote": "按 CNE 偏差：运行时 position = raw + characterOrigin",
+    "characterAnchor": "topleft",
+    "cameraStart": [
+      1000,
+      600
+    ],
+    "assetFolder": "stages/default/",
+    "positionBasis": "cne",
+    "declaredCne": true,
+    "source": "/home/user/cem/assets/data/stages/stage.xml"
+  },
+  "cameraZoom": 0.9
+}

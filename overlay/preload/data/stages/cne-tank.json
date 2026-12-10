@@ -1,0 +1,651 @@
+{
+  "props": [
+    {
+      "scroll": [
+        0,
+        0
+      ],
+      "name": "tankSky",
+      "color": "#FFFFFF",
+      "position": [
+        -400,
+        -600
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 0,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankSky",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.1,
+        0.1
+      ],
+      "name": "tankClouds",
+      "color": "#FFFFFF",
+      "position": [
+        -350,
+        0
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 1,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankClouds",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.2,
+        0.2
+      ],
+      "name": "tankMountains",
+      "color": "#FFFFFF",
+      "position": [
+        -300,
+        -20
+      ],
+      "isPixel": false,
+      "scale": 1.2,
+      "cne": {
+        "updateHitbox": true,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0.1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 2,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankMountains",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.3,
+        0.3
+      ],
+      "name": "tankBuildings",
+      "color": "#FFFFFF",
+      "position": [
+        -300,
+        -20
+      ],
+      "isPixel": false,
+      "scale": 1.1,
+      "cne": {
+        "updateHitbox": true,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0.25
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 3,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankBuildings",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.35,
+        0.35
+      ],
+      "name": "tankRuins",
+      "color": "#FFFFFF",
+      "position": [
+        -200,
+        0
+      ],
+      "isPixel": false,
+      "scale": 1.1,
+      "cne": {
+        "updateHitbox": true,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0.35
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 4,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankRuins",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "name": "smokeLeft",
+      "color": "#FFFFFF",
+      "position": [
+        -200,
+        -100
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0.6
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 5,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/smokeLeft",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "name": "smokeRight",
+      "color": "#FFFFFF",
+      "position": [
+        1100,
+        -100
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0.6
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 6,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/smokeRight",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.5,
+        0.5
+      ],
+      "name": "tankWatchtower",
+      "color": "#FFFFFF",
+      "position": [
+        100,
+        50
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0.7
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 7,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankWatchtower",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        0.5,
+        0.5
+      ],
+      "name": "tankRolling",
+      "color": "#FFFFFF",
+      "position": [
+        300,
+        300
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "loop",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 0.8
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 8,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankRolling",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1,
+        1
+      ],
+      "name": "tankGround",
+      "color": "#FFFFFF",
+      "position": [
+        -420,
+        -150
+      ],
+      "isPixel": false,
+      "scale": 1.15,
+      "cne": {
+        "updateHitbox": true,
+        "beatOffset": 0,
+        "memoryTier": "",
+        "angleFactor": 1,
+        "nodeType": "",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 9,
+      "danceEvery": 0,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tankGround",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1.7,
+        1.5
+      ],
+      "name": "tank0",
+      "color": "#FFFFFF",
+      "position": [
+        -500,
+        650
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 1.25
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 10,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tank0",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        2,
+        0.2
+      ],
+      "name": "tank1",
+      "color": "#FFFFFF",
+      "position": [
+        -300,
+        750
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 1.25
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 11,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tank1",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1.5,
+        1.5
+      ],
+      "name": "tank2",
+      "color": "#FFFFFF",
+      "position": [
+        450,
+        940
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 1.25
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 12,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tank2",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1.5,
+        1.5
+      ],
+      "name": "tank4",
+      "color": "#FFFFFF",
+      "position": [
+        1300,
+        900
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 1.25
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 13,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tank4",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        1.5,
+        1.5
+      ],
+      "name": "tank5",
+      "color": "#FFFFFF",
+      "position": [
+        1620,
+        700
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 1.25
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 14,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tank5",
+      "blend": ""
+    },
+    {
+      "scroll": [
+        3.5,
+        2.5
+      ],
+      "name": "tank3",
+      "color": "#FFFFFF",
+      "position": [
+        1300,
+        1200
+      ],
+      "isPixel": false,
+      "scale": 1,
+      "cne": {
+        "updateHitbox": false,
+        "beatOffset": 0,
+        "memoryTier": "high",
+        "angleFactor": 1,
+        "nodeType": "onbeat",
+        "beatInterval": 0,
+        "assetFolder": "stages/tank/",
+        "zoomFactor": 1.25
+      },
+      "flipX": false,
+      "flipY": false,
+      "animations": [],
+      "zIndex": 15,
+      "danceEvery": 1,
+      "alpha": 1,
+      "angle": 0,
+      "assetPath": "cne/stages/tank/tank3",
+      "blend": ""
+    }
+  ],
+  "name": "cne-tank",
+  "characters": {
+    "cne-bf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        810,
+        100
+      ],
+      "cameraOffsets": [
+        -100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          810,
+          100
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": -100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": true,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "cne-gf": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        305,
+        105
+      ],
+      "cameraOffsets": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          305,
+          105
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 0,
+        "camyoffset": 0,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    },
+    "cne-dad": {
+      "scroll": [
+        1,
+        1
+      ],
+      "position": [
+        20,
+        160
+      ],
+      "cameraOffsets": [
+        100,
+        -100
+      ],
+      "scale": 1,
+      "cne": {
+        "fromXml": true,
+        "charSpacingX": 20,
+        "charSpacingY": 0,
+        "anchor": "topleft",
+        "rawPosition": [
+          20,
+          160
+        ],
+        "skewX": 0,
+        "skewY": 0,
+        "camxoffset": 100,
+        "camyoffset": -100,
+        "zoomFactor": 1
+      },
+      "flipX": false,
+      "zIndex": 0,
+      "alpha": 1,
+      "angle": 0
+    }
+  },
+  "version": "1.0.2",
+  "cne": {
+    "offsetNote": "按 CNE 偏差：运行时 position = raw + characterOrigin",
+    "characterAnchor": "topleft",
+    "cameraStart": [
+      300,
+      400
+    ],
+    "assetFolder": "stages/tank/",
+    "positionBasis": "cne",
+    "declaredCne": true,
+    "source": "/home/user/cem/assets/data/stages/tank.xml"
+  },
+  "cameraZoom": 0.9
+}

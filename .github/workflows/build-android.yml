@@ -57,8 +57,8 @@ jobs:
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
         run: |
-          python tools/fix_assets.py C:\w\engine
-          if ($LASTEXITCODE -ne 0) { throw 'overlay 收尾修正失败' }
+          python tools/verify_assets.py C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw 'overlay 资源校验失败（官方数据被覆盖或 cne 图路径不对）' }
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master

@@ -1,0 +1,72 @@
+{
+  "singTime": 4,
+  "name": "bf-pixel-dead",
+  "offsets": [
+    200,
+    570
+  ],
+  "isPixel": true,
+  "cameraOffsets": [
+    0,
+    0
+  ],
+  "renderType": "sparrow",
+  "startingAnimation": "idle",
+  "scale": 6,
+  "version": "1.0.2",
+  "cne": {
+    "sprite": "bf-pixel-dead",
+    "declared": true,
+    "color": "#7BD6F6",
+    "centerCam": false,
+    "gameOverChar": "",
+    "animCount": 3,
+    "isPlayer": true,
+    "source": "/home/user/cem/assets/data/characters/bf-pixel-dead.xml"
+  },
+  "healthIcon": {
+    "id": "bf-pixel-dead"
+  },
+  "flipX": true,
+  "animations": [
+    {
+      "name": "firstDeath",
+      "offsets": [
+        0,
+        0
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "BF Dies pixel",
+      "frameRate": 24
+    },
+    {
+      "name": "deathLoop",
+      "offsets": [
+        -5,
+        -2
+      ],
+      "looped": true,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "Retry Loop",
+      "frameRate": 24
+    },
+    {
+      "name": "deathConfirm",
+      "offsets": [
+        -5,
+        -2
+      ],
+      "looped": false,
+      "animType": "framelabel",
+      "frameIndices": null,
+      "prefix": "RETRY CONFIRM",
+      "frameRate": 24
+    }
+  ],
+  "applyStageMatrix": false,
+  "danceEvery": 1,
+  "assetPath": "cne/characters/bf-pixel-dead/bf-pixel-dead"
+}
