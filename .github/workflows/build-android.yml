@@ -1,113 +1,116 @@
 name: build-android
 
-# 手机版独立工作流（与 Windows 电脑版完全解耦，互不影响）。
-# 参照 QQQEB159/CodenameEngine-Mobile 的安卓构建方式：macOS arm64 runner + lime config 注入 Android SDK/NDK。
-# 官方触屏模式已关闭（-DNO_FEATURE_TOUCH_CONTROLS），触摸输入由 CNE 兼容层自带模块提供。
+# 手机版独立仓库 / 独立工作流，与电脑版仓库完全解耦，互不影响。
+# 构建主机沿用已验证可行的 windows-2022（lime fork 的宿主二进制在这条链上能编出来），
+# 再用同一套工具链交叉编译 Android arm64。
+# 官方触屏模式关闭：-DNO_FEATURE_TOUCH_CONTROLS
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
 
-env:
-  HAXE_VERSION: 4.3.7
-  HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
-
 jobs:
   android:
-    name: Android Build
-    runs-on: macos-26
+    runs-on: windows-2022
     timeout-minutes: 240
     steps:
       - name: Checkout overlay repo
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+
+      - name: Enable long path support
+        shell: pwsh
+        run: |
+          Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -Type DWord -Force
+          git config --system core.longpaths true
+          git config --global core.autocrlf false
+          git config --global core.eol lf
 
       - name: Clone FunkinCrew/Funkin (official source)
+        shell: pwsh
         run: |
-          set -euo pipefail
-          ENGINE="$RUNNER_TEMP/engine"
-          echo "ENGINE=$ENGINE" >> "$GITHUB_ENV"
-          git clone --depth 1 https://github.com/FunkinCrew/Funkin.git "$ENGINE"
-          cd "$ENGINE"
-          git submodule update --init --depth 1 --recommend-shallow assets || true
-          # art 是私有子模块，拉不到时写占位（project.hxp 只要求该路径存在）
-          mkdir -p art && printf 'placeholder\n' > art/readme.txt
+          New-Item -ItemType Directory -Force -Path C:\w | Out-Null
+          git -c core.autocrlf=false clone --depth 1 https://github.com/FunkinCrew/Funkin.git C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw '克隆 Funkin 失败' }
+          Write-Host "HEAD: $(git -C C:\w\engine rev-parse --short HEAD)"
+
+      - name: Fetch official assets submodule
+        shell: pwsh
+        run: |
+          Push-Location C:\w\engine
+          git -c core.autocrlf=false submodule update --init --depth 1 --recommend-shallow assets
+          if ($LASTEXITCODE -ne 0) { throw 'assets 子模块拉取失败' }
+          git submodule update --init --depth 1 --recommend-shallow art 2>$null
+          if (-not (Test-Path 'art\readme.txt')) {
+            New-Item -ItemType Directory -Force -Path 'art' | Out-Null
+            Set-Content -Path 'art\readme.txt' -Value 'placeholder'
+          }
+          Pop-Location
 
       - name: Apply CNE overlay
-        run: |
-          chmod +x tools/apply_overlay.sh
-          ./tools/apply_overlay.sh "$ENGINE"
+        shell: pwsh
+        run: ./tools/apply_overlay.ps1 -Engine "C:\w\engine"
 
       - name: Setup Haxe
-        uses: krdlab/setup-haxe@v2
+        uses: krdlab/setup-haxe@master
         with:
-          haxe-version: ${{ env.HAXE_VERSION }}
+          haxe-version: 4.3.7
 
-      - name: Install Haxe libraries
+      - name: Install libraries
+        shell: pwsh
         run: |
-          set -euo pipefail
-          haxelib --global update haxelib || true
-          haxelib setup "$HOME/haxelib"
-          chmod +x tools/install_deps.sh
-          ./tools/install_deps.sh "$ENGINE"
+          haxelib setup C:\haxelib
+          if (Test-Path C:\w\engine\.haxelib) { Remove-Item -Recurse -Force C:\w\engine\.haxelib }
+          ./tools/install_deps.ps1 -Engine "C:\w\engine"
+          Push-Location C:\w\libs\hxcpp\git\tools\hxcpp
+          haxe compile.hxml
+          if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
+          Pop-Location
 
-      - name: Prepare hxcpp
+      - name: Build lime native
+        shell: pwsh
         run: |
-          set -euo pipefail
-          cd "$HOME/hmm-libs/hxcpp/git"
-          ls -la
-          # 4.3.0 的 git 版自带预编译 run.n，只有存在 hxml 时才需要现编工具
-          if [ -f compile.hxml ]; then haxe compile.hxml; fi
-          if [ -f tools/haxe/compile.hxml ]; then (cd tools/haxe && haxe compile.hxml); fi
-          haxelib --global run hxcpp 2>&1 | head -5 || true
+          $lime = 'C:\w\libs\lime\git'
+          git -C $lime submodule update --init --recursive --depth 1
+          if ($LASTEXITCODE -ne 0) { throw 'lime 子模块拉取失败' }
+          $env:CL = '/std:c++20 /EHsc'
+          Push-Location C:\w\engine
+          haxelib --global run lime setup
+          haxelib --global run lime rebuild cpp -64
+          if ($LASTEXITCODE -ne 0) { throw 'lime 原生库编译失败' }
+          Pop-Location
+          Get-ChildItem "$lime\ndll\Windows64" | Select-Object Name, Length
 
-      - name: Bootstrap + rebuild lime host binary
+      - name: Configure Android SDK / NDK
+        shell: pwsh
         run: |
-          set -euo pipefail
-          LIME_DIR="$HOME/hmm-libs/lime/git"
-          mkdir -p "$LIME_DIR/ndll/MacArm64"
-          # git 版 lime 不带 lime.ndll，先用官方 haxelib 发行包的 MacArm64 ndll 引导，
-          # 再用 fork 源码重建，保证 C++ 原语与 fork 的 Haxe 侧一致。
-          curl -fsSL -o /tmp/lime-official.zip https://lib.haxe.org/p/lime/8.3.1/download/
-          rm -rf /tmp/lime-official && mkdir -p /tmp/lime-official
-          unzip -q /tmp/lime-official.zip -d /tmp/lime-official
-          SRC_NDLL="$(find /tmp/lime-official -path '*MacArm64*' -name 'lime.ndll' | head -1)"
-          echo "bootstrap ndll: $SRC_NDLL"
-          cp "$SRC_NDLL" "$LIME_DIR/ndll/MacArm64/lime.ndll"
-          cd "$LIME_DIR" && git submodule update --init --recursive --depth 1 || true
-          cd "$ENGINE"
-          haxelib run lime setup || true
-          haxelib run lime rebuild cpp -64
-
-      - name: Configure Android toolchain
-        run: |
-          set -euo pipefail
-          echo "SDK=$ANDROID_HOME"
-          echo "NDK=$ANDROID_NDK_LATEST_HOME"
-          echo "JAVA=$JAVA_HOME_21_arm64"
-          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
-          haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_NDK_LATEST_HOME"
-          haxelib run lime config JAVA_HOME "$JAVA_HOME_21_arm64"
+          Write-Host "SDK=$env:ANDROID_HOME"
+          Write-Host "NDK=$env:ANDROID_NDK_LATEST_HOME"
+          if (-not $env:ANDROID_NDK_LATEST_HOME) { throw '缺少 Android NDK' }
+          Push-Location C:\w\engine
+          haxelib run lime config ANDROID_SDK $env:ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT $env:ANDROID_NDK_LATEST_HOME
           haxelib run lime config ANDROID_SETUP true
+          Pop-Location
 
       - name: Build APK (touch controls OFF)
+        shell: pwsh
         run: |
-          set -euo pipefail
-          cd "$ENGINE"
-          haxelib run lime build android -final \
-            -DEXCLUDE_ARMV7 \
-            -DNO_FEATURE_TOUCH_CONTROLS \
-            -DNO_FEATURE_MOBILE_ADVERTISEMENTS
+          Push-Location C:\w\engine
+          haxelib run lime build android -final -DEXCLUDE_ARMV7 -DNO_FEATURE_TOUCH_CONTROLS
+          if ($LASTEXITCODE -ne 0) { throw '安卓编译失败' }
+          Pop-Location
 
       - name: Collect APK
         if: always()
+        shell: pwsh
         run: |
-          set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          find "$ENGINE/export" -type f \( -name '*.apk' -o -name '*.aab' \) -print -exec cp {} "$GITHUB_WORKSPACE/out/" \; || true
-          ls -la "$GITHUB_WORKSPACE/out" || true
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Get-ChildItem -Path C:\w\engine\export -Recurse -Include *.apk,*.aab -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "$($_.FullName)  $([math]::Round($_.Length/1MB,1)) MB"
+            Copy-Item $_.FullName out\
+          }
+          Get-ChildItem out | Select-Object Name, Length
 
       - name: Upload artifact
         if: always()
