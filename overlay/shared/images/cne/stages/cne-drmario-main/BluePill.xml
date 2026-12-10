@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="BluePill.png">
+	<!-- Created using the Spritesheet and XML generator -->
+	<!-- https://uncertainprod.github.io/FNF-Spritesheet-XML-generator-Web -->
+	<SubTexture name="BluePill0000" x="0" y="204" width="236" height="147" frameX="-83" frameY="-97" frameWidth="417" frameHeight="299"/>
+	<SubTexture name="BluePill0001" x="222" y="0" width="220" height="178" frameX="-95" frameY="-66" frameWidth="417" frameHeight="299"/>
+	<SubTexture name="BluePill0002" x="0" y="0" width="222" height="204" frameX="-94" frameY="-40" frameWidth="417" frameHeight="299"/>
+	<SubTexture name="BluePill0003" x="222" y="0" width="220" height="178" frameX="-95" frameY="-66" frameWidth="417" frameHeight="299"/>
+</TextureAtlas>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="drmariopixel.png">
+	<!-- Created using the Spritesheet and XML generator -->
+	<!-- https://uncertainprod.github.io/FNF-Spritesheet-XML-generator-Web -->
+	<SubTexture name="idle0000" x="0" y="148" width="104" height="152" frameX="-74" frameY="-78" frameWidth="256" frameHeight="228"/>
+	<SubTexture name="right0000" x="344" y="0" width="92" height="156" frameX="-82" frameY="-74" frameWidth="256" frameHeight="228"/>
+	<SubTexture name="left0000" x="252" y="0" width="92" height="156" frameX="-78" frameY="-74" frameWidth="256" frameHeight="228"/>
+	<SubTexture name="up0000" x="0" y="0" width="152" height="148" frameX="-50" frameY="-82" frameWidth="256" frameHeight="228"/>
+	<SubTexture name="down0000" x="152" y="0" width="100" height="148" frameX="-74" frameY="-82" frameWidth="256" frameHeight="228"/>
+</TextureAtlas>

@@ -1,0 +1,85 @@
+{
+  "version": "1.0.0",
+  "name": "cne-dr-mario-pixel",
+  "renderType": "sparrow",
+  "assetPath": "cne/characters/cne-dr-mario-pixel/drmariopixel",
+  "scale": 2.5,
+  "isPixel": true,
+  "flipX": true,
+  "startingAnimation": "idle",
+  "healthIcon": {
+    "id": "bf"
+  },
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "idle",
+      "offsets": [
+        -29.6,
+        -146.4
+      ],
+      "frameRate": 24,
+      "looped": true,
+      "flipX": false,
+      "flipY": false,
+      "animType": "framelabel",
+      "frameIndices": null
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "down",
+      "offsets": [
+        -29.6,
+        -146.4
+      ],
+      "frameRate": 24,
+      "looped": false,
+      "flipX": false,
+      "flipY": false,
+      "animType": "framelabel",
+      "frameIndices": null
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "right",
+      "offsets": [
+        -29.6,
+        -146.4
+      ],
+      "frameRate": 24,
+      "looped": false,
+      "flipX": false,
+      "flipY": false,
+      "animType": "framelabel",
+      "frameIndices": null
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "left",
+      "offsets": [
+        -25.6,
+        -146.4
+      ],
+      "frameRate": 24,
+      "looped": false,
+      "flipX": false,
+      "flipY": false,
+      "animType": "framelabel",
+      "frameIndices": null
+    },
+    {
+      "name": "singUP",
+      "prefix": "up",
+      "offsets": [
+        -29.6,
+        -146.4
+      ],
+      "frameRate": 24,
+      "looped": false,
+      "flipX": false,
+      "flipY": false,
+      "animType": "framelabel",
+      "frameIndices": null
+    }
+  ]
+}

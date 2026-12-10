@@ -1,0 +1,40 @@
+{
+  "version": "2.2.4",
+  "songName": "Dr Mario Versus Victory",
+  "artist": "brentalfloss",
+  "charter": "CNE mod",
+  "offsets": {},
+  "playData": {
+    "songVariations": [],
+    "difficulties": [
+      "hard"
+    ],
+    "characters": {
+      "player": "cne-dr-mario",
+      "girlfriend": "gf",
+      "opponent": "cne-red-germ",
+      "altInstrumentals": [],
+      "opponentVocals": [],
+      "playerVocals": []
+    },
+    "stage": "cne-pixelverses",
+    "noteStyle": "funkin",
+    "ratings": {
+      "hard": 0
+    }
+  },
+  "generatedBy": "cne-mod converter",
+  "timeChanges": [
+    {
+      "t": 0,
+      "b": 0,
+      "bpm": 75.0,
+      "bt": [
+        4,
+        4,
+        4,
+        4
+      ]
+    }
+  ]
+}
