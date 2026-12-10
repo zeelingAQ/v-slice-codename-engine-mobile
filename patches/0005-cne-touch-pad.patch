@@ -1,0 +1,16 @@
+diff --git a/source/funkin/play/PlayState.hx b/source/funkin/play/PlayState.hx
+index 225608c..e8d3a91 100644
+--- a/source/funkin/play/PlayState.hx
++++ b/source/funkin/play/PlayState.hx
+@@ -842,6 +842,11 @@ class PlayState extends MusicBeatSubState
+ 
+     if (!assertChartExists()) return;
+ 
++    #if CNE_TOUCH
++    // CNE 风格虚拟按键：默认 RIGHT_FULL（左手方向区 / 右手音符区），不启用官方 FEATURE_TOUCH_CONTROLS
++    funkin.cne.touch.CneTouchPad.install(this);
++    #end
++
+     #if mobile
+     // Force allowScreenTimeout to be disabled
+     lime.system.System.allowScreenTimeout = false;

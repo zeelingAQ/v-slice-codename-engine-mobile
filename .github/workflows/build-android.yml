@@ -107,7 +107,7 @@ jobs:
         shell: pwsh
         run: |
           Push-Location C:\w\engine
-          haxelib run lime build android -final -DEXCLUDE_ARMV7 -DNO_FEATURE_TOUCH_CONTROLS
+          haxelib run lime build android -final -DEXCLUDE_ARMV7 -DNO_FEATURE_TOUCH_CONTROLS -DCNE_TOUCH
           if ($LASTEXITCODE -ne 0) { throw '安卓编译失败' }
           Pop-Location
 
