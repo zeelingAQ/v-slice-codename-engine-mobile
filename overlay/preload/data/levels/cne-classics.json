@@ -1,0 +1,40 @@
+{
+  "version": "1.0.2",
+  "name": "CNE Classics",
+  "capsule": {
+    "name": "CNE",
+    "offsets": [
+      0,
+      0
+    ]
+  },
+  "titleAsset": "cne/stages/cne-drmario-main/bgend",
+  "visible": false,
+  "background": "#241028",
+  "props": [],
+  "songs": [
+    "cne-tutorial",
+    "cne-bopeebo",
+    "cne-fresh",
+    "cne-dadbattle",
+    "cne-spookeez",
+    "cne-south",
+    "cne-monster",
+    "cne-philly-nice",
+    "cne-satin-panties",
+    "cne-high",
+    "cne-milf",
+    "cne-cocoa",
+    "cne-eggnog",
+    "cne-winter-horrorland",
+    "cne-senpai",
+    "cne-roses",
+    "cne-thorns",
+    "cne-ugh",
+    "cne-guns",
+    "cne-stress",
+    "cne-pico",
+    "cne-blammed",
+    "cne-test"
+  ]
+}
