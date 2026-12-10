@@ -73,19 +73,35 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
           Pop-Location
 
-      - name: Build lime native
+      - name: Get lime native libs (prebuilt first, fallback to source build)
+        id: limendll
         shell: pwsh
         run: |
           $lime = 'C:\w\libs\lime\git'
           git -C $lime submodule update --init --recursive --depth 1
           if ($LASTEXITCODE -ne 0) { throw 'lime 子模块拉取失败' }
-          $env:CL = '/std:c++20 /EHsc'
-          Push-Location C:\w\engine
-          haxelib --global run lime setup
-          haxelib --global run lime rebuild cpp -64
-          if ($LASTEXITCODE -ne 0) { throw 'lime 原生库编译失败' }
-          Pop-Location
-          Get-ChildItem "$lime\ndll\Windows64" | Select-Object Name, Length
+
+          $prebuilt = $false
+          $url = 'https://github.com/zeelingAQ/funkin-lime-ndll/releases/download/lime-268dacfb/lime-ndll.zip'
+          try {
+            Invoke-WebRequest -Uri $url -OutFile lime-ndll.zip -UseBasicParsing
+            Expand-Archive lime-ndll.zip -DestinationPath "$lime\ndll" -Force
+            $prebuilt = (Test-Path "$lime\ndll\Windows64\lime.ndll") -and (Test-Path "$lime\ndll\Android")
+            Write-Host "预编译包: Windows64=$(Test-Path "$lime\ndll\Windows64\lime.ndll") Android=$(Test-Path "$lime\ndll\Android")"
+          } catch {
+            Write-Host "预编译包不可用，回退到源码编译: $_"
+          }
+
+          if (-not $prebuilt) {
+            $env:CL = '/std:c++20 /EHsc'
+            Push-Location C:\w\engine
+            haxelib --global run lime setup
+            haxelib --global run lime rebuild cpp -64
+            if ($LASTEXITCODE -ne 0) { throw 'lime 原生库编译失败' }
+            Pop-Location
+          }
+          "prebuilt=$($prebuilt.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Get-ChildItem "$lime\ndll" -Recurse -Filter *.ndll | Select-Object FullName, Length
 
       - name: Configure Android SDK / NDK
         shell: pwsh
@@ -100,7 +116,8 @@ jobs:
           haxelib run lime config ANDROID_SETUP true
           Pop-Location
 
-      - name: Build lime native for Android
+      - name: Build lime native for Android (only if prebuilt missing)
+        if: steps.limendll.outputs.prebuilt != 'true'
         shell: pwsh
         run: |
           $lime = 'C:\w\libs\lime\git'
