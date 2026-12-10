@@ -3,7 +3,7 @@ name: build-android
 # 手机版独立仓库 / 独立工作流，与电脑版仓库完全解耦，互不影响。
 # 构建主机沿用已验证可行的 windows-2022（lime fork 的宿主二进制在这条链上能编出来），
 # 再用同一套工具链交叉编译 Android arm64。
-# 官方触屏模式关闭：-DNO_FEATURE_TOUCH_CONTROLS
+# 官方触屏模式启用：-DFEATURE_TOUCH_CONTROLS（自定义 CNE 触屏不再参与编译）
 
 on:
   workflow_dispatch:
@@ -50,6 +50,12 @@ jobs:
       - name: Apply CNE overlay
         shell: pwsh
         run: ./tools/apply_overlay.ps1 -Engine "C:\w\engine"
+
+      - name: Post-overlay fixes (drop conflicting hxc, repair stage paths)
+        shell: pwsh
+        run: |
+          python tools/post_overlay.py C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw 'overlay 收尾修正失败' }
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
@@ -127,11 +133,11 @@ jobs:
           Pop-Location
           Get-ChildItem "$lime\ndll\Android" | Select-Object Name, Length
 
-      - name: Build APK (touch controls OFF)
+      - name: Build APK (official touch controls ON)
         shell: pwsh
         run: |
           Push-Location C:\w\engine
-          haxelib run lime build android -final -DEXCLUDE_ARMV7 -DNO_FEATURE_TOUCH_CONTROLS -DCNE_TOUCH
+          haxelib run lime build android -final -DEXCLUDE_ARMV7 -DFEATURE_TOUCH_CONTROLS
           if ($LASTEXITCODE -ne 0) { throw '安卓编译失败' }
           Pop-Location
 
