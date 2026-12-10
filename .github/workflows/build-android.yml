@@ -53,6 +53,31 @@ jobs:
           chmod +x tools/install_deps.sh
           ./tools/install_deps.sh "$ENGINE"
 
+      - name: Build hxcpp tools
+        run: |
+          set -euo pipefail
+          cd "$HOME/hmm-libs/hxcpp/git"
+          haxe compile.hxml
+          ls -la run.n || true
+
+      - name: Bootstrap + rebuild lime host binary
+        run: |
+          set -euo pipefail
+          LIME_DIR="$HOME/hmm-libs/lime/git"
+          mkdir -p "$LIME_DIR/ndll/MacArm64"
+          # git 版 lime 不带 lime.ndll，先用官方 haxelib 发行包的 MacArm64 ndll 引导，
+          # 再用 fork 源码重建，保证 C++ 原语与 fork 的 Haxe 侧一致。
+          curl -fsSL -o /tmp/lime-official.zip https://lib.haxe.org/p/lime/8.3.1/download/
+          rm -rf /tmp/lime-official && mkdir -p /tmp/lime-official
+          unzip -q /tmp/lime-official.zip -d /tmp/lime-official
+          SRC_NDLL="$(find /tmp/lime-official -path '*MacArm64*' -name 'lime.ndll' | head -1)"
+          echo "bootstrap ndll: $SRC_NDLL"
+          cp "$SRC_NDLL" "$LIME_DIR/ndll/MacArm64/lime.ndll"
+          cd "$LIME_DIR" && git submodule update --init --recursive --depth 1 || true
+          cd "$ENGINE"
+          haxelib run lime setup || true
+          haxelib run lime rebuild cpp -64
+
       - name: Configure Android toolchain
         run: |
           set -euo pipefail
