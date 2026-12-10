@@ -65,10 +65,28 @@ def strip_scripts(engine, dry):
     return removed
 
 
-def images_root_candidates(engine, rel):
-    """某个库相对路径对应的图片目录（包内既可能在 assets/shared/images，也可能在 assets/images）"""
+IMAGE_ROOTS = ('assets/shared/images', 'assets/images', 'assets/preload/images')
+
+
+def data_dirs(engine, name):
+    """找出 assets 下所有 <...>/data/<name> 目录。
+
+    引擎源码树里数据在 assets/preload/data/<name>，
+    而导出后的包会把它改名为 assets/data/<name>，两种都要覆盖。
+    """
     out = []
-    for base in ('assets/shared/images', 'assets/images'):
+    for root, dirs, _files in os.walk(os.path.join(engine, 'assets')):
+        if os.path.basename(root) != 'data':
+            continue
+        if name in dirs:
+            out.append(os.path.join(root, name))
+    return out
+
+
+def images_root_candidates(engine, rel):
+    """某个库相对路径对应的图片目录"""
+    out = []
+    for base in IMAGE_ROOTS:
         p = os.path.join(engine, *(base.split('/') + rel.split('/')))
         if os.path.isdir(p):
             out.append(p)
@@ -112,11 +130,10 @@ def strip_library(key):
 
 def fix_character_paths(engine, dry):
     """改写 sparrow 角色的 assetPath；无解的挪到 disabled 目录。返回 (改写列表, 回退列表)"""
-    chars_dir = os.path.join(engine, 'assets', 'data', 'characters')
-    if not os.path.isdir(chars_dir):
-        return [], []
+    dirs = data_dirs(engine, 'characters')
     changed, dropped = [], []
-    for f in sorted(os.listdir(chars_dir)):
+    for chars_dir in dirs:
+      for f in sorted(os.listdir(chars_dir)):
         if not f.endswith('.json'):
             continue
         full = os.path.join(chars_dir, f)
@@ -131,7 +148,7 @@ def fix_character_paths(engine, dry):
         rel = strip_library(old)
         # 已经是「png + xml 同名」的正确写法就直接跳过（保证脚本可重复执行）
         already = False
-        for base in ('assets/shared/images', 'assets/images'):
+        for base in IMAGE_ROOTS:
             stem = os.path.join(engine, *(base.split('/') + rel.split('/')))
             if os.path.isfile(stem + '.png') and os.path.isfile(stem + '.xml'):
                 already = True
@@ -143,7 +160,7 @@ def fix_character_paths(engine, dry):
         if key is None:
             # 没有可用的 sparrow 图集，回退官方数据
             if not dry:
-                aside = os.path.join(engine, 'assets', 'data', '_cne_disabled_characters')
+                aside = os.path.join(engine, 'assets', '_cne_disabled_characters')
                 os.makedirs(aside, exist_ok=True)
                 shutil.move(full, os.path.join(aside, f))
             dropped.append((f[:-5], old))
@@ -160,10 +177,8 @@ def fix_character_paths(engine, dry):
 def drop_unused_atlas(engine, dry):
     """sparrow 角色目录里，官方 atlas（Animation.json / spritemap*）已无用，删掉省体积"""
     removed = []
-    chars_dir = os.path.join(engine, 'assets', 'data', 'characters')
-    if not os.path.isdir(chars_dir):
-        return removed
-    for f in sorted(os.listdir(chars_dir)):
+    for chars_dir in data_dirs(engine, 'characters'):
+      for f in sorted(os.listdir(chars_dir)):
         if not f.endswith('.json'):
             continue
         with open(os.path.join(chars_dir, f), encoding='utf-8') as fh:
@@ -177,7 +192,7 @@ def drop_unused_atlas(engine, dry):
         if not rel:
             continue
         folder_rel = os.path.dirname(rel)
-        for base in ('assets/shared/images', 'assets/images'):
+        for base in IMAGE_ROOTS:
             folder = os.path.join(engine, *(base.split('/') + folder_rel.split('/')))
             if not os.path.isdir(folder):
                 continue
