@@ -1,0 +1,17 @@
+--- a/source/funkin/play/stage/Stage.hx
++++ b/source/funkin/play/stage/Stage.hx
+@@ -452,8 +452,12 @@
+       // Subtracting the origin ensures characters are positioned relative to their feet.
+       // Subtracting the global offset allows positioning on a per-character basis.
+       // We previously applied the global offset here but that is now done elsewhere.
+-      character.x = stageCharData.position[0] - character.characterOrigin.x;
+-      character.y = stageCharData.position[1] - character.characterOrigin.y;
++      // CNE 兼容：positionBasis = cne 时，舞台数据里的坐标是精灵左上角，
++      // 需要按 characterOrigin 换算成 feet 锚点；未声明 CNE 的舞台原样透传。
++      var cnePosition:Array<Float> = funkin.cne.CneStageBinder.resolveCharacterPosition(_data, stageCharData,
++        character.characterOrigin.x, character.characterOrigin.y);
++      character.x = cnePosition[0] - character.characterOrigin.x;
++      character.y = cnePosition[1] - character.characterOrigin.y;
+ 
+       var finalScale = character.getBaseScale() * stageCharData.scale;
+       character.setScale(finalScale); // Don't use scale.set for characters!

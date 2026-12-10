@@ -1,0 +1,20 @@
+--- a/source/funkin/modding/module/ModuleHandler.hx
++++ b/source/funkin/modding/module/ModuleHandler.hx
+@@ -45,6 +45,17 @@
+         trace('   Failed to instantiate module: ${moduleCls}');
+       }
+     }
++    // 内置 CNE 兼容模块：不依赖脚本加载，失败也不影响启动。
++    try
++    {
++      var cneModule:funkin.modding.module.Module = new funkin.cne.CneCompatModule();
++      if (cneModule != null) addToModuleCache(cneModule);
++    }
++    catch (e:Dynamic)
++    {
++      trace('   [CNE] module registration failed: ' + Std.string(e));
++    }
++
+     reorderModuleCache();
+ 
+     trace('[MODULEHANDLER] Module cache loaded.');

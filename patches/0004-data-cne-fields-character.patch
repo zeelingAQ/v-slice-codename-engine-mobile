@@ -1,0 +1,15 @@
+--- a/source/funkin/data/character/CharacterData.hx
++++ b/source/funkin/data/character/CharacterData.hx
+@@ -712,6 +712,12 @@
+ typedef CharacterData =
+ {
+   /**
++   * CNE 兼容：CNE 角色 XML 里的原始属性（颜色、isPlayer、centerCam 等）。
++   */
++  @:optional
++  var cne:Null<Dynamic>;
++
++  /**
+    * The semantic version number of the character data JSON format.
+    */
+   var version:String;

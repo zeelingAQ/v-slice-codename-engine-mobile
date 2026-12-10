@@ -1,0 +1,41 @@
+--- a/source/funkin/data/stage/StageData.hx
++++ b/source/funkin/data/stage/StageData.hx
+@@ -20,6 +20,12 @@
+   @:default('shared') @:optional
+   public var directory:Null<String>;
+ 
++  /**
++   * CNE 兼容：CNE 舞台 XML 里的原始信息（坐标基准、摄像机起点、资源目录等）。
++   */
++  @:optional
++  public var cne:Null<Dynamic> = null;
++
+   public function new()
+   {
+     this.version = StageRegistry.STAGE_DATA_VERSION;
+@@ -78,6 +84,12 @@
+ typedef StageDataProp =
+ {
+   /**
++   * CNE 兼容：该道具在 CNE 舞台 XML 里的原始属性。
++   */
++  @:optional
++  var cne:Null<Dynamic>;
++
++  /**
+    * The name of the prop for later lookup by scripts.
+    * Optional; if unspecified, the prop can't be referenced by scripts.
+    */
+@@ -268,6 +280,12 @@
+ typedef StageDataCharacter =
+ {
+   /**
++   * CNE 兼容：该角色在 CNE XML 里的原始属性。
++   */
++  @:optional
++  var cne:Null<Dynamic>;
++
++  /**
+    * A number determining the stack order of the character, relative to props and other characters in the stage.
+    * Again, just like CSS.
+    * @default 0
