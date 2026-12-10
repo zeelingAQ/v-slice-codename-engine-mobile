@@ -15,40 +15,44 @@ import openfl.utils.Assets;
  * camxoffset/camyoffset、舞台的 zoom。这里在 Stage 构造时直接把 XML 读进来，
  * 覆盖掉 JSON 里的同名数据，后续 buildStage / addCharacter 完全按 CNE 的语义走。
  *
- * 判定入口：舞台 JSON 里 `cne.xmlPath`（相对 `data/` 的键，例如 "stages/kbstage"）。
- * 没有这个键的舞台一行都不改。
+ * 判定入口：舞台 id（歌曲 metadata 的 `playData.stage`）在同目录下有同名 XML
+ * （`assets/data/stages/<id>.xml`）。没有 XML 的舞台一行都不改。
  */
 class CneStageXml
 {
-  public static inline var FIELD_XML_PATH = 'xmlPath';
 
   static var CHAR_TAGS:Array<String> = ['boyfriend', 'bf', 'dad', 'opponent', 'girlfriend', 'gf'];
 
   /**
-   * 从舞台数据里读出 XML 键；没有就返回 null。
+   * 舞台 id 对应的 CNE XML 是否存在：`assets/data/stages/<id>.xml`。
+   * 舞台 id 就是歌曲 metadata 里的 `playData.stage`（CNE 的舞台名）。
    */
-  public static function getXmlKey(data:StageData):Null<String>
+  public static function existsFor(id:String):Bool
   {
-    if (data == null) return null;
-    var cne:Dynamic = Reflect.field(data, 'cne');
-    if (cne == null) return null;
+    if (id == null || id.length == 0) return false;
+    return Assets.exists(Paths.xml('stages/' + id), AssetType.TEXT);
+  }
 
-    var key:Dynamic = Reflect.field(cne, FIELD_XML_PATH);
-    if (key == null) return null;
-
-    var value:String = Std.string(key);
-    return value.length == 0 ? null : value;
+  /**
+   * 只有 XML、没有 JSON 的舞台：直接建一份空的舞台数据，再用 XML 填满。
+   */
+  public static function buildFor(id:String):Null<StageData>
+  {
+    if (!existsFor(id)) return null;
+    var data:StageData = new StageData();
+    data.name = id;
+    if (!applyTo(id, data)) return null;
+    return data;
   }
 
   /**
    * 把 CNE XML 的内容写回舞台数据。返回 true 表示确实读到了 XML。
    */
-  public static function applyTo(data:StageData):Bool
+  public static function applyTo(id:String, data:StageData):Bool
   {
-    var key:Null<String> = getXmlKey(data);
-    if (key == null) return false;
+    if (id == null || data == null) return false;
 
-    var path:String = Paths.xml(key);
+    var path:String = Paths.xml('stages/' + id);
     if (!Assets.exists(path, AssetType.TEXT)) return false;
 
     var text:String = Assets.getText(path);
