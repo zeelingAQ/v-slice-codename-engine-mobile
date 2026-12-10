@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextureAtlas imagePath="YellowPill.png">
-	<!-- Created using the Spritesheet and XML generator -->
-	<!-- https://uncertainprod.github.io/FNF-Spritesheet-XML-generator-Web -->
-	<SubTexture name="YellowPill0000" x="0" y="0" width="203" height="234" frameX="-121" frameY="-10" frameWidth="417" frameHeight="299"/>
-	<SubTexture name="YellowPill0001" x="0" y="234" width="228" height="187" frameX="-116" frameY="-57" frameWidth="417" frameHeight="299"/>
-	<SubTexture name="YellowPill0002" x="203" y="0" width="245" height="176" frameX="-108" frameY="-68" frameWidth="417" frameHeight="299"/>
-	<SubTexture name="YellowPill0003" x="448" y="0" width="228" height="187" frameX="-116" frameY="-57" frameWidth="417" frameHeight="299"/>
-</TextureAtlas>
