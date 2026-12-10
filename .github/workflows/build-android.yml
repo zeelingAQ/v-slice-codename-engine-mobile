@@ -93,6 +93,16 @@ jobs:
           haxelib run lime config ANDROID_SETUP true
           Pop-Location
 
+      - name: Build lime native for Android
+        shell: pwsh
+        run: |
+          $lime = 'C:\w\libs\lime\git'
+          Push-Location C:\w\engine
+          haxelib run lime rebuild android -64
+          if ($LASTEXITCODE -ne 0) { throw 'lime android 原生库编译失败' }
+          Pop-Location
+          Get-ChildItem "$lime\ndll\Android" | Select-Object Name, Length
+
       - name: Build APK (touch controls OFF)
         shell: pwsh
         run: |
