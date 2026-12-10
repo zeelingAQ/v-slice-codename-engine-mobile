@@ -1,0 +1,33 @@
+diff --git a/source/funkin/data/character/CharacterData.hx b/source/funkin/data/character/CharacterData.hx
+index 0928778..57d4761 100644
+--- a/source/funkin/data/character/CharacterData.hx
++++ b/source/funkin/data/character/CharacterData.hx
+@@ -56,6 +56,11 @@ class CharacterDataParser
+     // UNSCRIPTED CHARACTERS
+     //
+     var charIdList:Array<String> = DataAssets.listDataFilesInPath('characters/');
++    // CNE 兼容层：只有 XML、没有 JSON 的角色也要进列表。
++    for (xmlCharId in DataAssets.listDataFilesInPath('characters/', '.xml'))
++    {
++      if (!charIdList.contains(xmlCharId)) charIdList.push(xmlCharId);
++    }
+     var unscriptedCharIds:Array<String> = charIdList.filter(function(charId:String):Bool
+     {
+       return !characterCache.exists(charId);
+@@ -404,9 +409,14 @@ class CharacterDataParser
+    */
+   public static function parseCharacterData(charId:String):Null<CharacterData>
+   {
+-    var rawJson:String = loadCharacterFile(charId);
++    // CNE 兼容层：同名 XML 存在时以 XML 为准（见 funkin.cne.CneCharXml）。
++    var charData:Null<CharacterData> = funkin.cne.CneCharXml.buildFor(charId);
+ 
+-    var charData:Null<CharacterData> = migrateCharacterData(rawJson, charId);
++    if (charData == null)
++    {
++      var rawJson:String = loadCharacterFile(charId);
++      charData = migrateCharacterData(rawJson, charId);
++    }
+ 
+     return validateCharacterData(charId, charData);
+   }
