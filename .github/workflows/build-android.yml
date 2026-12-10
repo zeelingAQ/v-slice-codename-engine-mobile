@@ -53,6 +53,9 @@ jobs:
 
       - name: Post-overlay fixes (hxc / character assetPath / stage paths)
         shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: 'utf-8'
         run: |
           python tools/fix_assets.py C:\w\engine
           if ($LASTEXITCODE -ne 0) { throw 'overlay 收尾修正失败' }

@@ -27,6 +27,13 @@ import os
 import shutil
 import sys
 
+# Windows 控制台默认 cp1252，直接 print 中文会 UnicodeEncodeError
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
+
 IMG_EXT = ('.png', '.jpg', '.jpeg', '.astc', '.dds', '.ktx', '.webp')
 SPARROW_XML = '.xml'
 
@@ -122,6 +129,15 @@ def fix_character_paths(engine, dry):
             continue
         old = data.get('assetPath') or ''
         rel = strip_library(old)
+        # 已经是「png + xml 同名」的正确写法就直接跳过（保证脚本可重复执行）
+        already = False
+        for base in ('assets/shared/images', 'assets/images'):
+            stem = os.path.join(engine, *(base.split('/') + rel.split('/')))
+            if os.path.isfile(stem + '.png') and os.path.isfile(stem + '.xml'):
+                already = True
+                break
+        if already:
+            continue
         folders = images_root_candidates(engine, rel)
         key = find_sparrow_sheet(folders)
         if key is None:
