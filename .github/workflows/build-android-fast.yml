@@ -8,7 +8,7 @@ name: build-android-fast
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [fast-build]
 
 jobs:
   android:
