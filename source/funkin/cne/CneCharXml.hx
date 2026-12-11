@@ -111,6 +111,10 @@ class CneCharXml
     // 这里按图集 XML 的真实内容去掉「连续同图」的重复帧，只用去重后的索引。
     var sparrowFrames:Null<SparrowFrames> = isAtlas ? null : loadSparrowFrames(assetPath);
 
+    // atlas 动画按 symbol 名整段取，没有帧区间概念；手写 XML 里符号名常带首尾空格（"GF FEAR "），
+    // 这里用 trim 后的名字回查 Animation.json 里的真实符号名，避免动画静默变空。
+    var atlasSymbols:Map<String, String> = isAtlas ? loadAtlasSymbols(assetPath) : new Map<String, String>();
+
     var anims:Array<AnimationData> = [];
     for (node in root.elements())
     {
@@ -121,6 +125,12 @@ class CneCharXml
 
       var prefix:Null<String> = attr(node, 'anim');
       if (prefix == null || prefix.length == 0) prefix = animName;
+
+      if (isAtlas && prefix != null)
+      {
+        var trimmed:String = StringTools.trim(prefix);
+        prefix = atlasSymbols.exists(trimmed) ? atlasSymbols.get(trimmed) : trimmed;
+      }
 
       // 跟 CNE 一致：只有显式写 loop="true" 才循环，其余一律播一遍停住。
       // CNE 的 idle 也不循环——它靠每 interval 拍重播一次 idle 来「动」。
@@ -135,7 +145,9 @@ class CneCharXml
         flipX: attr(node, 'flipX') == 'true',
         flipY: attr(node, 'flipY') == 'true',
         frameRate: intAttr(node, 'fps', 24),
-        frameIndices: parseIndices(attr(node, 'indices')) ?? ((sparrowFrames != null) ? lookupFrameIndices(sparrowFrames, prefix) : null),
+        // atlas 的 frameIndices 是「符号内的帧下标」，不是符号序号；CNE 的 indices 是帧区间，
+        // 语义不同，硬套只会取空，所以 atlas 一律不传 indices，直接整段播该符号。
+        frameIndices: isAtlas ? null : (parseIndices(attr(node, 'indices')) ?? ((sparrowFrames != null) ? lookupFrameIndices(sparrowFrames, prefix) : null)),
         animType: dataAnimType,
         renderType: '',
         atlasSettings: null
@@ -349,6 +361,41 @@ class CneCharXml
     {
       return null;
     }
+  }
+
+  // Animation.json 里的符号名表：trim 后的名 → 真实名
+  static function loadAtlasSymbols(assetPath:Null<String>):Map<String, String>
+  {
+    var out:Map<String, String> = new Map<String, String>();
+    if (assetPath == null) return out;
+
+    var raw:Null<String> = null;
+    try
+    {
+      raw = Assets.getText(Paths.file('images/$assetPath/Animation.json', TEXT));
+    }
+    catch (e:Dynamic)
+    {
+      return out;
+    }
+    if (raw == null) return out;
+
+    try
+    {
+      var parsed:Dynamic = haxe.Json.parse(raw);
+      var sd:Dynamic = parsed.SD;
+      if (sd == null || sd.S == null) return out;
+      for (sym in cast(sd.S, Array<Dynamic>))
+      {
+        var name:Dynamic = sym.SN;
+        if (name == null) continue;
+        var s:String = Std.string(name);
+        out.set(StringTools.trim(s), s);
+      }
+    }
+    catch (e:Dynamic) {}
+
+    return out;
   }
 
   // CNE 的 indices="0..14" / "0,2,4" 帧区间 → V-Slice 的 frameIndices（atlas 图集按 symbol 取帧区间）
