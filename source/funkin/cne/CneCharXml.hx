@@ -79,6 +79,15 @@ class CneCharXml
     var dataRenderType:CharacterRenderType = isAtlas ? CharacterRenderType.AnimateAtlas : CharacterRenderType.Sparrow;
     var dataAnimType:String = isAtlas ? 'symbol' : 'framelabel';
 
+    // 两套偏移体系：
+    //   cne（默认）  x/y + 每条 anim 的 x/y 全部照 CNE 数值直接用；
+    //   vslice       x/y 弃用，改用 vx/vy（V-Slice 的 offsets），anim 偏移一律归零。
+    // 同一份 XML 两套数都写，改 offsetMode 就能换，不用重打资源。
+    var offsetMode:Null<String> = attr(root, 'offsetMode');
+    var vsliceMode:Bool = (offsetMode == 'vslice');
+    var vsliceX:Float = num(root, 'vx', 0);
+    var vsliceY:Float = num(root, 'vy', 0);
+
     var anims:Array<AnimationData> = [];
     for (node in root.elements())
     {
@@ -98,7 +107,7 @@ class CneCharXml
         name: animName,
         prefix: prefix,
         assetPath: null,
-        offsets: [num(node, 'x', 0), num(node, 'y', 0)],
+        offsets: vsliceMode ? [0.0, 0.0] : [num(node, 'x', 0), num(node, 'y', 0)],
         looped: loops,
         flipX: attr(node, 'flipX') == 'true',
         flipY: attr(node, 'flipY') == 'true',
@@ -156,7 +165,7 @@ class CneCharXml
         offsets: null
       },
       death: null,
-      offsets: [num(root, 'x', 0), num(root, 'y', 0)],
+      offsets: vsliceMode ? [vsliceX, vsliceY] : [num(root, 'x', 0), num(root, 'y', 0)],
       cameraOffsets: [num(root, 'camx', 0), num(root, 'camy', 0)],
       isPixel: pixel,
       danceEvery: interval / STEPS_PER_BEAT,
