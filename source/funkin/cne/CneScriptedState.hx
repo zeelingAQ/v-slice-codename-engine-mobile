@@ -55,10 +55,21 @@ class CneScriptedState extends MusicBeatState
 
   function loadScript():Bool
   {
-    var path:String = Paths.file('data/states/' + scriptName + '.hx', AssetType.TEXT);
-    if (!Assets.exists(path, AssetType.TEXT))
+    // 先找 .hx，再找 .hxc（Polymod 的脚本类格式）。
+    var path:Null<String> = null;
+    for (ext in ['.hx', '.hxc'])
     {
-      trace('WARN: CNE 状态脚本不存在: $scriptName.hx');
+      var candidate:String = Paths.file('data/states/' + scriptName + ext, AssetType.TEXT);
+      if (Assets.exists(candidate, AssetType.TEXT))
+      {
+        path = candidate;
+        break;
+      }
+    }
+
+    if (path == null)
+    {
+      trace('WARN: CNE 状态脚本不存在: $scriptName.hx/.hxc');
       failed = true;
       return false;
     }
