@@ -175,10 +175,11 @@ class CneCharXml
         offsets: null
       },
       death: null,
-      // CNE 的 character 级 x/y 是「舞台上相对默认站位的 globalOffset」，它的基准位置跟 V-Slice 舞台的
-      // position 不是同一个原点；直接叠进 offsets 会把角色整体压到舞台下方（bf 的 y=350 就是这种情况）。
-      // 舞台位置由 Stage 负责，这里只认 vslice 模式下显式给的 vx/vy。
-      offsets: vsliceMode ? [vsliceX, vsliceY] : [0.0, 0.0],
+      // CNE 的 globalOffset 是写进 flixel sprite.offset 的，而且 y 取了负号：
+      //   Character.hx:310  offset.set(playerFlip ? globalOffset.x : -globalOffset.x, -globalOffset.y)
+      // 所以 XML 里 bf 的 y="350" 在 CNE 是「视觉上移 350」，直接当 V-Slice 的 offsets 会变成下移 350。
+      // 这里按 CNE 的方向换算：offsets = [-x, -y]。
+      offsets: vsliceMode ? [vsliceX, vsliceY] : [-num(root, 'x', 0), -num(root, 'y', 0)],
       cameraOffsets: [num(root, 'camx', 0), num(root, 'camy', 0)],
       isPixel: pixel,
       danceEvery: interval / STEPS_PER_BEAT,
