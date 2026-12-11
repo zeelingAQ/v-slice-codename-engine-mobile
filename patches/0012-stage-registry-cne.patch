@@ -1,0 +1,85 @@
+diff --git a/source/funkin/data/BaseRegistry.hx b/source/funkin/data/BaseRegistry.hx
+index 4b65f95..ea22dd1 100644
+--- a/source/funkin/data/BaseRegistry.hx
++++ b/source/funkin/data/BaseRegistry.hx
+@@ -191,6 +191,19 @@ abstract class BaseRegistry<T:(IRegistryEntry<J> & Constructible<EntryConstructo
+     return entries.get(id);
+   }
+ 
++  /**
++   * Manually register an entry.
++   *
++   * Used by the CNE compat layer for stages which only exist as CNE XML
++   * (`assets/data/cne/stages/<id>.xml`) and have no JSON file, so the
++   * regular directory scan never creates an entry for them.
++   */
++  public function registerEntry(entry:Null<T>):Void
++  {
++    if (entry == null) return;
++    entries.set(entry.id, entry);
++  }
++
+   /**
+    * A list of all entries included in the base game.
+    * The actual function exists and is auto-generated on each registry at build time.
+diff --git a/source/funkin/data/stage/StageRegistry.hx b/source/funkin/data/stage/StageRegistry.hx
+index 3fd913a..50c3943 100644
+--- a/source/funkin/data/stage/StageRegistry.hx
++++ b/source/funkin/data/stage/StageRegistry.hx
+@@ -21,6 +21,34 @@ class StageRegistry extends BaseRegistry<Stage, StageData, StageEntryParams> imp
+   {
+     super('STAGE', 'stages', STAGE_DATA_VERSION_RULE);
+   }
++
++  /**
++   * 除了扫描 `data/stages/*.json`，把只有 CNE XML 的舞台也注册进来。
++   *
++   * CNE 模组只给 `data/cne/stages/<id>.xml`、没有 JSON，注册表扫不到，
++   * `fetchEntry()` 返回 null，PlayState 直接弹 “Unable to load stage”。
++   * 这里补一遍：有 XML 没 JSON 的舞台，交给 Stage 自己的构造流程建条目
++   * （Stage 构造里会调 CneStageXml.buildFor 把 XML 变成舞台数据）。
++   */
++  override public function loadEntries():Void
++  {
++    super.loadEntries();
++
++    if (!funkin.Preferences.cneCompat) return;
++
++    for (id in funkin.cne.CneStageXml.listIds())
++    {
++      if (hasEntry(id)) continue;
++      try
++      {
++        registerEntry(new Stage(id));
++      }
++      catch (e:Dynamic)
++      {
++        trace('[CNE] 舞台 ' + id + ' 只有 XML，但构造失败：' + Std.string(e));
++      }
++    }
++  }
+ }
+ 
+ typedef StageEntryParams =
+diff --git a/source/funkin/play/stage/Stage.hx b/source/funkin/play/stage/Stage.hx
+index ce39fa7..8b4d08c 100644
+--- a/source/funkin/play/stage/Stage.hx
++++ b/source/funkin/play/stage/Stage.hx
+@@ -70,7 +70,16 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
+     super();
+ 
+     this.id = id;
+-    _data = _fetchData(id);
++    // 没有 JSON 时 _fetchData 会抛（BaseRegistry.parseEntryDataWithMigration 版本号为 null），
++    // 只有 CNE XML 的舞台靠这一步兜住，再走下面的 XML 分支。
++    try
++    {
++      _data = _fetchData(id);
++    }
++    catch (e:Dynamic)
++    {
++      _data = null;
++    }
+ 
+     // 只有 CNE 舞台 XML、没有 JSON 的舞台：直接按 XML 造一份数据。
+     if (_data == null && funkin.cne.CneStageXml.existsFor(id))

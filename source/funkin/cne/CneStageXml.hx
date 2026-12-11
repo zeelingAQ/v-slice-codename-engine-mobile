@@ -24,6 +24,15 @@ class CneStageXml
   static var CHAR_TAGS:Array<String> = ['boyfriend', 'bf', 'dad', 'opponent', 'girlfriend', 'gf'];
 
   /**
+   * 列出所有带 CNE XML 的舞台 id：`assets/data/cne/stages/*.xml`。
+   * 用于把这些「只有 XML、没有 JSON」的舞台补注册进 StageRegistry。
+   */
+  public static function listIds():Array<String>
+  {
+    return funkin.util.assets.DataAssets.listDataFilesInPath('cne/stages/', '.xml');
+  }
+
+  /**
    * 舞台 id 对应的 CNE XML 是否存在：`assets/data/cne/stages/<id>.xml`。
    * 舞台 id 就是歌曲 metadata 里的 `playData.stage`（CNE 的舞台名）。
    */
@@ -95,6 +104,10 @@ class CneStageXml
     // 道具：按 XML 里的出现顺序重建，坐标/缩放/滚动/翻转全部取 XML 原值
     var folder:String = readStr(root, 'folder');
     if (folder == null) folder = '';
+    if (folder.length > 0 && !folder.endsWith('/')) folder += '/';
+    // CNE 里图片是 `images/<folder><sprite>`，本引擎对应 `shared/images/cne/<folder><sprite>`，
+    // 所以资源键统一是 `cne/<folder><sprite>`。
+    var assetBase:String = 'cne/' + folder;
 
     var rebuilt:Array<StageDataProp> = [];
     for (node in root.elements())
@@ -109,7 +122,7 @@ class CneStageXml
       var prop:StageDataProp = findByName(data.props, propName);
       if (prop == null)
       {
-        prop = makeProp('cne/stages/' + folder + image, rebuilt.length);
+        prop = makeProp(assetBase + image, rebuilt.length);
       }
       prop.name = propName;
 
