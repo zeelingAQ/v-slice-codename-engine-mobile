@@ -7,7 +7,6 @@ import flixel.math.FlxPoint;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
-import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import funkin.Conductor;
 import funkin.Paths;
@@ -105,7 +104,6 @@ class CneScriptedState extends MusicBeatState
       interp.variables.set('FlxText', FlxText);
       interp.variables.set('FlxTween', FlxTween);
       interp.variables.set('FlxEase', FlxEase);
-      interp.variables.set('FlxColor', FlxColor);
       interp.variables.set('FlxPoint', FlxPoint);
       interp.variables.set('FlxTimer', FlxTimer);
 

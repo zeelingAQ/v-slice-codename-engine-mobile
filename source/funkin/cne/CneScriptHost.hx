@@ -5,7 +5,6 @@ import flixel.FlxSprite;
 import flixel.math.FlxPoint;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
-import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import funkin.Conductor;
 import funkin.Paths;
@@ -104,7 +103,6 @@ class CneScriptHost
       interp.variables.set('FlxSprite', FlxSprite);
       interp.variables.set('FlxTween', FlxTween);
       interp.variables.set('FlxEase', FlxEase);
-      interp.variables.set('FlxColor', FlxColor);
       interp.variables.set('FlxPoint', FlxPoint);
       interp.variables.set('FlxTimer', FlxTimer);
 
