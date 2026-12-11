@@ -79,6 +79,11 @@ class CneCharXml
     var dataRenderType:CharacterRenderType = isAtlas ? CharacterRenderType.AnimateAtlas : CharacterRenderType.Sparrow;
     var dataAnimType:String = isAtlas ? 'symbol' : 'framelabel';
 
+    // flxanimate 走 Paths.getLibrary()，assetPath 不带 "库:路径" 时会被当成 preload，
+    // 解析成 assets/images/...（引擎内置），mod 的 shared/images 永远找不到，图集静默不加载。
+    // 这里只给 atlas 补 shared 前缀，sparrow 仍走 Paths.image 的 null 库回退，不受影响。
+    if (isAtlas && assetPath.indexOf(':') < 0) assetPath = 'shared:' + assetPath;
+
     // 两套偏移体系：
     //   cne（默认）  x/y + 每条 anim 的 x/y 全部照 CNE 数值直接用；
     //   vslice       x/y 弃用，改用 vx/vy（V-Slice 的 offsets），anim 偏移一律归零。
@@ -87,6 +92,11 @@ class CneCharXml
     var vsliceMode:Bool = (offsetMode == 'vslice');
     var vsliceX:Float = num(root, 'vx', 0);
     var vsliceY:Float = num(root, 'vy', 0);
+
+    // CNE 的 Sparrow 图集常把同一张图重复填满整段：bf 的 "BF NOTE RIGHT0015..0061" 坐标与 0014
+    // 一模一样，照前缀全取会把 15 帧的动作播成 62 帧，看上去像卡在某个表情上（miss 脸的错觉）。
+    // 这里按图集 XML 的真实内容去掉「连续同图」的重复帧，只用去重后的索引。
+    var sparrowFrames:Null<SparrowFrames> = isAtlas ? null : loadSparrowFrames(assetPath);
 
     var anims:Array<AnimationData> = [];
     for (node in root.elements())
@@ -112,7 +122,7 @@ class CneCharXml
         flipX: attr(node, 'flipX') == 'true',
         flipY: attr(node, 'flipY') == 'true',
         frameRate: intAttr(node, 'fps', 24),
-        frameIndices: parseIndices(attr(node, 'indices')),
+        frameIndices: parseIndices(attr(node, 'indices')) ?? ((sparrowFrames != null) ? lookupFrameIndices(sparrowFrames, prefix) : null),
         animType: dataAnimType,
         renderType: '',
         atlasSettings: null
@@ -165,7 +175,10 @@ class CneCharXml
         offsets: null
       },
       death: null,
-      offsets: vsliceMode ? [vsliceX, vsliceY] : [num(root, 'x', 0), num(root, 'y', 0)],
+      // CNE 的 character 级 x/y 是「舞台上相对默认站位的 globalOffset」，它的基准位置跟 V-Slice 舞台的
+      // position 不是同一个原点；直接叠进 offsets 会把角色整体压到舞台下方（bf 的 y=350 就是这种情况）。
+      // 舞台位置由 Stage 负责，这里只认 vslice 模式下显式给的 vx/vy。
+      offsets: vsliceMode ? [vsliceX, vsliceY] : [0.0, 0.0],
       cameraOffsets: [num(root, 'camx', 0), num(root, 'camy', 0)],
       isPixel: pixel,
       danceEvery: interval / STEPS_PER_BEAT,
@@ -202,6 +215,79 @@ class CneCharXml
     if (v == null) return def;
     var i:Null<Int> = Std.parseInt(v);
     return i == null ? def : i;
+  }
+
+  // 一张 Sparrow 图集的帧名单 + 每帧「图片矩形签名」，用于识别重复填充帧
+  private typedef SparrowFrames = {names:Array<String>, sigs:Array<String>};
+
+  static function loadSparrowFrames(assetPath:Null<String>):Null<SparrowFrames>
+  {
+    if (assetPath == null) return null;
+    var raw:Null<String> = null;
+    try
+    {
+      raw = Assets.getText(Paths.file('images/$assetPath.xml', TEXT));
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+    if (raw == null) return null;
+
+    try
+    {
+      var atlasRoot:Xml = Xml.parse(raw).firstElement();
+      if (atlasRoot == null) return null;
+
+      var names:Array<String> = [];
+      var sigs:Array<String> = [];
+      for (sub in atlasRoot.elements())
+      {
+        if (sub.nodeName != 'SubTexture') continue;
+        names.push(sub.get('name') ?? '');
+        sigs.push('${sub.get('x')},${sub.get('y')},${sub.get('width')},${sub.get('height')}');
+      }
+      if (names.length == 0) return null;
+      return {names: names, sigs: sigs};
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+  }
+
+  // 按 prefix+数字 取帧索引，再把「和上一帧同一张图」的连续重复帧压掉；
+  // 没有重复（或压根取不到）就返回 null，交回原来的 prefix 行为。
+  static function lookupFrameIndices(f:SparrowFrames, prefix:String):Null<Array<Int>>
+  {
+    if (f == null || f.names == null) return null;
+
+    var picked:Array<Int> = [];
+    for (i in 0...f.names.length)
+    {
+      var n:Null<String> = f.names[i];
+      if (n == null || !n.startsWith(prefix)) continue;
+      if (Std.parseInt(n.substr(prefix.length)) == null) continue;
+      picked.push(i);
+    }
+    if (picked.length == 0) return null;
+
+    // 注意：FlxAnimationController.addByIndices 的 Indices 是「prefix 匹配结果里的下标」，
+    // 不是整张图集的全局帧号，所以这里输出的是 picked 数组内的位置。
+    var out:Array<Int> = [];
+    var last:String = '';
+    var first:Bool = true;
+    for (k in 0...picked.length)
+    {
+      var sig:String = f.sigs[picked[k]];
+      if (first || sig != last)
+      {
+        out.push(k);
+        last = sig;
+        first = false;
+      }
+    }
+    return out.length == picked.length ? null : out;
   }
 
   // CNE 的 indices="0..14" / "0,2,4" 帧区间 → V-Slice 的 frameIndices（atlas 图集按 symbol 取帧区间）
