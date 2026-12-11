@@ -1,0 +1,104 @@
+--- a/source/funkin/play/stage/Stage.hx
++++ b/source/funkin/play/stage/Stage.hx
+@@ -30,6 +30,9 @@
+  */
+ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements IRegistryEntry<StageData>
+ {
++  /** CNE 舞台脚本宿主（`data/cne/stages/<id>.hx`），没有脚本时为 null。 */
++  var _cneScript:Null<funkin.cne.CneScriptHost> = null;
++
+   public var stageName(get, never):String;
+ 
+   function get_stageName():String
+@@ -83,6 +86,9 @@
+     // CNE 舞台：同名 XML 存在时以 XML 为准，覆盖角色坐标、相机偏移、
+     // 道具顺序与舞台缩放（见 funkin.cne.CneStageXml）。
+     funkin.cne.CneStageXml.applyTo(id, _data);
++
++    // 同名 CNE 舞台脚本：data/cne/stages/<id>.hx。
++    _cneScript = funkin.cne.CneScriptHost.create(this, id);
+   }
+ 
+   /**
+@@ -539,6 +545,51 @@
+   }
+ 
+   /**
++   * 该舞台的数据是否按 CNE 的坐标体系声明（CNE 的 XML 头 `<!DOCTYPE codename-engine-stage>`）。
++   * 判定结果来自舞台数据的 `cne.positionBasis`，与官方舞台完全隔离。
++   */
++  public function isCNEPositionBasis():Bool
++  {
++    return _data != null && funkin.cne.CneStageBinder.getPositionBasis(_data) == funkin.cne.CneStageBinder.BASIS_CNE;
++  }
++
++  /**
++   * 复刻 CNE 的相机取景：角色中点 +（玩家 -100 / 对手 +150）+ 角色的 cam 偏移，垂直再减 100。
++   * bf 与 dad 取平均，等价于 CNE 里两条 strumline 同时在取景范围的情况。
++   * @param follow 需要被移动的相机跟随点（PlayState.cameraFollowPoint）。
++   */
++  public function applyCNECamera(follow:flixel.FlxObject):Void
++  {
++    if (_data == null || follow == null) return;
++    if (!isCNEPositionBasis()) return;
++
++    var totalX:Float = 0.0;
++    var totalY:Float = 0.0;
++    var count:Int = 0;
++
++    var dad:Null<BaseCharacter> = getDad();
++    if (dad != null && dad.exists && dad.visible)
++    {
++      var off:Array<Float> = _data.characters.dad.cameraOffsets;
++      totalX += dad.x + dad.width * 0.5 + 150.0 + off[0];
++      totalY += dad.y + dad.height * 0.5 - 100.0 + off[1];
++      count++;
++    }
++
++    var bf:Null<BaseCharacter> = getBoyfriend();
++    if (bf != null && bf.exists && bf.visible)
++    {
++      var off:Array<Float> = _data.characters.bf.cameraOffsets;
++      totalX += bf.x + bf.width * 0.5 - 100.0 + off[0];
++      totalY += bf.y + bf.height * 0.5 - 100.0 + off[1];
++      count++;
++    }
++
++    if (count == 0) return;
++    follow.setPosition(totalX / count, totalY / count);
++  }
++
++  /**
+    * Retrieves a given character from the stage.
+    */
+   public function getCharacter(id:String):BaseCharacter
+@@ -810,6 +861,7 @@
+    */
+   public function onStepHit(event:SongTimeScriptEvent):Void
+   {
++    if (_cneScript != null) _cneScript.stepHit(event.step);
+   }
+ 
+   /**
+@@ -818,14 +870,21 @@
+    */
+   public function onBeatHit(event:SongTimeScriptEvent):Void
+   {
++    if (_cneScript != null) _cneScript.beatHit(event.beat);
+   }
+ 
+   public function onUpdate(event:UpdateScriptEvent)
+   {
++    if (_cneScript != null) _cneScript.update(event.elapsed);
+   }
+ 
+   override public function kill()
+   {
++    if (_cneScript != null)
++    {
++      _cneScript.destroy();
++      _cneScript = null;
++    }
+     _skipTransformChildren = true;
+     alive = false;
+     exists = false;
