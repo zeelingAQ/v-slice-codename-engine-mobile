@@ -1,0 +1,25 @@
+--- a/source/funkin/util/macro/GitCommit.hx
++++ b/source/funkin/util/macro/GitCommit.hx
+@@ -71,16 +71,11 @@
+    */
+   public static macro function getGitHasLocalChanges():haxe.macro.Expr.ExprOf<Bool>
+   {
+-    if (!haxe.macro.Context.defined('display'))
+-    {
+-      var branchProcess = new sys.io.Process('git', ['diff', '--quiet']);
+-
+-      return macro $v{branchProcess.exitCode(true) == 1};
+-    }
+-    else
+-    {
+-      // `display` is used for code completion. In this case we just assume true.
+-      return macro true;
+-    }
++    // CI 补丁：与 project.hxp 的 getGitModified() 同一个死锁——sys.io.Process 起了
++    // git diff --quiet 之后从不读 stdout/stderr，Windows runner 上这条命令会把大量
++    // “LF will be replaced by CRLF” 写进 stderr，管道写满即阻塞，haxe 进程就一直在等
++    // 一个永远不会退出的子进程（表现为 CPU 时间冻结在启动后的几秒、cpp 数为 0）。
++    // 这个宏只用于版本号/调试显示，直接返回 false。
++    return macro false;
+   }
+ }
