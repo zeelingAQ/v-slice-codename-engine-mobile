@@ -85,13 +85,18 @@ class CneCharXml
     if (isAtlas && assetPath.indexOf(':') < 0) assetPath = 'shared:' + assetPath;
 
     // 两套偏移体系：
-    //   cne（默认）  x/y + 每条 anim 的 x/y 全部照 CNE 数值直接用；
+    //   cne（默认）  character 级 x/y 按 CNE 的方向取负（见下面 offsets），每条 anim 的 x/y 原样；
     //   vslice       x/y 弃用，改用 vx/vy（V-Slice 的 offsets），anim 偏移一律归零。
     // 同一份 XML 两套数都写，改 offsetMode 就能换，不用重打资源。
     var offsetMode:Null<String> = attr(root, 'offsetMode');
+    var flipOffsets:Bool = attr(root, 'flipOffsets') == 'true';
     var vsliceMode:Bool = (offsetMode == 'vslice');
     var vsliceX:Float = num(root, 'vx', 0);
     var vsliceY:Float = num(root, 'vy', 0);
+
+    // CNE 的 isFlippedOffsets()（Character.hx:236）在「运行时角色类型 != XML isPlayer」时把 x 偏移翻正。
+    // CharacterData 层拿不到运行时 characterType，所以这里按 XML 的 isPlayer 走默认（-x），
+    // 换位/镜像场景用 flipOffsets="true" 手动翻。
 
     // CNE 的 Sparrow 图集常把同一张图重复填满整段：bf 的 "BF NOTE RIGHT0015..0061" 坐标与 0014
     // 一模一样，照前缀全取会把 15 帧的动作播成 62 帧，看上去像卡在某个表情上（miss 脸的错觉）。
@@ -160,6 +165,22 @@ class CneCharXml
     var holdTime:Float = num(root, 'holdTime', DEFAULT_HOLD_TIME);
     var interval:Float = num(root, 'interval', DEFAULT_INTERVAL);
 
+    // centercam="false"：CNE 用角色左上角当相机焦点（Character.hx:316 getPosition()），
+    // V-Slice 固定用 charCenter（BaseCharacter.hx:355），两者差半个角色尺寸。
+    // atlas 的尺寸能直接从 Animation.json 的 MD.W/H 拿到，这里静态补偿到 cameraOffsets 上。
+    var camOffsetX:Float = num(root, 'camx', 0);
+    var camOffsetY:Float = num(root, 'camy', 0);
+    var centeredCam:Bool = attr(root, 'centercam') != 'false';
+    if (!centeredCam && isAtlas)
+    {
+      var atlasSize:Null<Array<Float>> = loadAtlasSize(stripLib(assetPath));
+      if (atlasSize != null)
+      {
+        camOffsetX -= atlasSize[0] * 0.5;
+        camOffsetY -= atlasSize[1] * 0.5;
+      }
+    }
+
     var data:CharacterData = {
       version: CharacterDataParser.CHARACTER_DATA_VERSION,
       name: id,
@@ -179,8 +200,8 @@ class CneCharXml
       //   Character.hx:310  offset.set(playerFlip ? globalOffset.x : -globalOffset.x, -globalOffset.y)
       // 所以 XML 里 bf 的 y="350" 在 CNE 是「视觉上移 350」，直接当 V-Slice 的 offsets 会变成下移 350。
       // 这里按 CNE 的方向换算：offsets = [-x, -y]。
-      offsets: vsliceMode ? [vsliceX, vsliceY] : [-num(root, 'x', 0), -num(root, 'y', 0)],
-      cameraOffsets: [num(root, 'camx', 0), num(root, 'camy', 0)],
+      offsets: vsliceMode ? [vsliceX, vsliceY] : [(flipOffsets ? num(root, 'x', 0) : -num(root, 'x', 0)), -num(root, 'y', 0)],
+      cameraOffsets: [camOffsetX, camOffsetY],
       isPixel: pixel,
       danceEvery: interval / STEPS_PER_BEAT,
       singTime: holdTime,
@@ -289,6 +310,40 @@ class CneCharXml
       }
     }
     return out.length == picked.length ? null : out;
+  }
+
+  static inline function stripLib(path:Null<String>):Null<String>
+  {
+    if (path == null) return null;
+    return Paths.stripLibrary(path);
+  }
+
+  // atlas 的舞台尺寸（Animation.json 里的 MD.W/H），用于 centercam=false 的相机补偿
+  static function loadAtlasSize(assetPath:Null<String>):Null<Array<Float>>
+  {
+    if (assetPath == null) return null;
+    var raw:Null<String> = null;
+    try
+    {
+      raw = Assets.getText(Paths.file('images/$assetPath/Animation.json', TEXT));
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+    if (raw == null) return null;
+
+    try
+    {
+      var parsed:Dynamic = haxe.Json.parse(raw);
+      var md:Dynamic = parsed.MD;
+      if (md == null || md.W == null || md.H == null) return null;
+      return [md.W, md.H];
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
   }
 
   // CNE 的 indices="0..14" / "0,2,4" 帧区间 → V-Slice 的 frameIndices（atlas 图集按 symbol 取帧区间）
