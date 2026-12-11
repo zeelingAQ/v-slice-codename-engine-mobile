@@ -34,8 +34,8 @@ import openfl.utils.Assets;
 // Haxe 的 typedef 只能放 module 级，类体内不合法。
 typedef SparrowFrames =
 {
-  names:Array<String>;
-  sigs:Array<String>;
+  var names:Array<String>;
+  var sigs:Array<String>;
 }
 
 class CneCharXml
