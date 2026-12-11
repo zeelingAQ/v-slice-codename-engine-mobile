@@ -30,6 +30,14 @@ import openfl.utils.Assets;
  *   dance 原样保留：CNE 的 Character.dance() 也只在有 danceLeft+danceRight 时交替，
  *   否则只重播 idle，所以单条 dance 在两边都是死数据，不能自己造 danceLeft
  */
+// 一张 Sparrow 图集的帧名单 + 每帧「图片矩形签名」，用于识别重复填充帧
+// Haxe 的 typedef 只能放 module 级，类体内不合法。
+typedef SparrowFrames =
+{
+  names:Array<String>;
+  sigs:Array<String>;
+}
+
 class CneCharXml
 {
   static inline var DEFAULT_HOLD_TIME:Float = 4;
@@ -239,9 +247,6 @@ class CneCharXml
     return i == null ? def : i;
   }
 
-  // 一张 Sparrow 图集的帧名单 + 每帧「图片矩形签名」，用于识别重复填充帧
-  typedef SparrowFrames = {names:Array<String>, sigs:Array<String>};
-
   static function loadSparrowFrames(assetPath:Null<String>):Null<SparrowFrames>
   {
     if (assetPath == null) return null;
@@ -280,7 +285,7 @@ class CneCharXml
 
   // 按 prefix+数字 取帧索引，再把「和上一帧同一张图」的连续重复帧压掉；
   // 没有重复（或压根取不到）就返回 null，交回原来的 prefix 行为。
-  static function lookupFrameIndices(f:SparrowFrames, prefix:String):Null<Array<Int>>
+  static function lookupFrameIndices(f:Null<SparrowFrames>, prefix:String):Null<Array<Int>>
   {
     if (f == null || f.names == null) return null;
 
