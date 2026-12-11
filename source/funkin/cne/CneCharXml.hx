@@ -72,6 +72,13 @@ class CneCharXml
       return null;
     }
 
+    // V-Slice 里角色分两类：sparrow（按帧名前缀取帧）与 animateatlas（flxanimate 图集）。
+    // CNE 的 XML 没有这个概念，用 type="animateatlas" 显式声明；不写默认 sparrow。
+    var charType:Null<String> = attr(root, 'type');
+    var isAtlas:Bool = (charType == 'animateatlas');
+    var dataRenderType:CharacterRenderType = isAtlas ? CharacterRenderType.AnimateAtlas : CharacterRenderType.Sparrow;
+    var dataAnimType:String = isAtlas ? 'symbol' : 'framelabel';
+
     var anims:Array<AnimationData> = [];
     for (node in root.elements())
     {
@@ -96,8 +103,8 @@ class CneCharXml
         flipX: attr(node, 'flipX') == 'true',
         flipY: attr(node, 'flipY') == 'true',
         frameRate: intAttr(node, 'fps', 24),
-        frameIndices: null,
-        animType: 'framelabel',
+        frameIndices: parseIndices(attr(node, 'indices')),
+        animType: dataAnimType,
         renderType: '',
         atlasSettings: null
       });
@@ -117,9 +124,13 @@ class CneCharXml
 
     var startingAnimation:String = 'idle';
     var hasIdle:Bool = false;
+    var hasDanceRight:Bool = false;
     for (a in anims)
+    {
       if (a.name == 'idle') hasIdle = true;
-    if (!hasIdle) startingAnimation = anims[0].name;
+      if (a.name == 'danceRight') hasDanceRight = true;
+    }
+    if (!hasIdle) startingAnimation = hasDanceRight ? 'danceRight' : anims[0].name;
 
     var icon:Null<String> = attr(root, 'icon');
     if (icon == null || icon.length == 0) icon = (sprite != null) ? sprite : id;
@@ -133,7 +144,7 @@ class CneCharXml
     var data:CharacterData = {
       version: CharacterDataParser.CHARACTER_DATA_VERSION,
       name: id,
-      renderType: CharacterRenderType.Sparrow,
+      renderType: dataRenderType,
       assetPath: assetPath,
       scale: scale,
       healthIcon: {
@@ -182,5 +193,33 @@ class CneCharXml
     if (v == null) return def;
     var i:Null<Int> = Std.parseInt(v);
     return i == null ? def : i;
+  }
+
+  // CNE 的 indices="0..14" / "0,2,4" 帧区间 → V-Slice 的 frameIndices（atlas 图集按 symbol 取帧区间）
+  static function parseIndices(v:Null<String>):Null<Array<Int>>
+  {
+    if (v == null) return null;
+    var out:Array<Int> = [];
+    for (part in v.split(','))
+    {
+      var p:String = StringTools.trim(part);
+      if (p.length == 0) continue;
+      var dots:Int = p.indexOf('..');
+      if (dots >= 0)
+      {
+        var a:Null<Int> = Std.parseInt(p.substr(0, dots));
+        var b:Null<Int> = Std.parseInt(p.substr(dots + 2));
+        if (a == null || b == null) continue;
+        var lo:Int = cast ((a < b) ? a : b);
+        var hi:Int = cast ((a < b) ? b : a);
+        for (i in lo...(hi + 1)) out.push(i);
+      }
+      else
+      {
+        var n:Null<Int> = Std.parseInt(p);
+        if (n != null) out.push(n);
+      }
+    }
+    return out.length == 0 ? null : out;
   }
 }
