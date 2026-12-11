@@ -151,8 +151,17 @@ jobs:
         shell: pwsh
         run: |
           Push-Location C:\w\engine
-          haxelib run lime build android -final -DEXCLUDE_ARMV7 -DFEATURE_TOUCH_CONTROLS -DNO_FEATURE_COMPRESSED_TEXTURES
-          if ($LASTEXITCODE -ne 0) { throw '安卓编译失败' }
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $args = @('run','lime','build','android','-final','-DEXCLUDE_ARMV7','-DFEATURE_TOUCH_CONTROLS','-DNO_FEATURE_COMPRESSED_TEXTURES')
+          $p = Start-Process -FilePath 'haxelib' -ArgumentList $args -NoNewWindow -PassThru
+          while (-not $p.HasExited) {
+            Start-Sleep -Seconds 30
+            if (-not $p.HasExited) {
+              Write-Host ("[{0}] 编译进行中，已运行 {1:N1} 分钟" -f (Get-Date -Format 'HH:mm:ss'), $sw.Elapsed.TotalMinutes)
+            }
+          }
+          Write-Host ("[{0}] 编译结束，退出码 {1}，总耗时 {2:N1} 分钟" -f (Get-Date -Format 'HH:mm:ss'), $p.ExitCode, $sw.Elapsed.TotalMinutes)
+          if ($p.ExitCode -ne 0) { throw "安卓编译失败 exit=$($p.ExitCode)" }
           Pop-Location
 
       - name: Collect APK
