@@ -379,13 +379,17 @@ class CneStageXml
    */
   static function markBasisCne(data:StageData):Void
   {
+    // 背景/人物分两套坐标系：道具的 <sprite x y> 本来就是屏幕绝对左上角，
+    // V-Slice 的 prop.position 也按左上角放，两边语义一致，原样保留即可；
+    // 人物则交给 V-Slice 自己的 feet 体系（舞台 position 当脚底，角色 XML 的 x/y 当视觉位移），
+    // 所以这里只标记 vslice，CneStageBinder 不会对角色做 origin 换算。
     var cne:Dynamic = Reflect.field(data, 'cne');
     if (cne == null)
     {
       cne = {};
       Reflect.setField(data, 'cne', cne);
     }
-    Reflect.setField(cne, 'positionBasis', 'cne');
+    Reflect.setField(cne, 'positionBasis', 'vslice');
   }
 
   static function findByName(props:Array<StageDataProp>, name:String):Null<StageDataProp>

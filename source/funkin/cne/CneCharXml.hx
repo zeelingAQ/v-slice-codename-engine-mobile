@@ -219,8 +219,10 @@ class CneCharXml
       // CNE 的 globalOffset 是写进 flixel sprite.offset 的，而且 y 取了负号：
       //   Character.hx:310  offset.set(playerFlip ? globalOffset.x : -globalOffset.x, -globalOffset.y)
       // 所以 XML 里 bf 的 y="350" 在 CNE 是「视觉上移 350」，直接当 V-Slice 的 offsets 会变成下移 350。
-      // 这里按 CNE 的方向换算：offsets = [-x, -y]。
-      offsets: vsliceMode ? [vsliceX, vsliceY] : [(flipOffsets ? num(root, 'x', 0) : -num(root, 'x', 0)), -num(root, 'y', 0)],
+      // 这里按 CNE 的方向换算：offsets = [+x, +y]。
+      // 人物自成一套坐标：CNE 的 offset 是“绘制减量”，视觉等价于右移 gx、下移 gy，
+      // 和 V-Slice 把 globalOffsets 直接加到 x/y 上同向，所以这里取正号。
+      offsets: vsliceMode ? [vsliceX, vsliceY] : [(flipOffsets ? -num(root, 'x', 0) : num(root, 'x', 0)), num(root, 'y', 0)],
       cameraOffsets: [camOffsetX, camOffsetY],
       isPixel: pixel,
       danceEvery: interval / STEPS_PER_BEAT,
