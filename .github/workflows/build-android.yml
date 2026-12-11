@@ -26,13 +26,23 @@ jobs:
           git config --global core.autocrlf false
           git config --global core.eol lf
 
-      - name: Clone FunkinCrew/Funkin (official source)
+      - name: Clone Funkin (zeelingAQ fork, pinned)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path C:\w | Out-Null
-          git -c core.autocrlf=false clone --depth 1 https://github.com/FunkinCrew/Funkin.git C:\w\engine
-          if ($LASTEXITCODE -ne 0) { throw '克隆 Funkin 失败' }
-          Write-Host "HEAD: $(git -C C:\w\engine rev-parse --short HEAD)"
+          git init C:\w\engine | Out-Null
+          git -C C:\w\engine remote add origin https://github.com/zeelingAQ/Funkin.git
+          git -C C:\w\engine -c core.autocrlf=false fetch --depth 1 origin 309c0aa36f049fa56c550611c269e67ba5764bf1
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host '按 SHA 拉取失败，回退到分支 main'
+            git -C C:\w\engine -c core.autocrlf=false fetch --depth 1 origin main
+          }
+          if ($LASTEXITCODE -ne 0) { throw '拉取 Funkin fork 失败' }
+          git -C C:\w\engine checkout FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw '检出 fork 失败' }
+          $head = git -C C:\w\engine rev-parse HEAD
+          Write-Host "HEAD: $($head.Substring(0,7))"
+          if ($head -notlike '309c0aa36f049fa56c550611c269e67ba5764bf1*') { Write-Host '警告: HEAD 与预期 pin 不一致' }
 
       - name: Fetch official assets submodule
         shell: pwsh
@@ -137,6 +147,7 @@ jobs:
           Get-ChildItem "$lime\ndll\Android" | Select-Object Name, Length
 
       - name: Build APK (official touch controls ON)
+        timeout-minutes: 60
         shell: pwsh
         run: |
           Push-Location C:\w\engine
