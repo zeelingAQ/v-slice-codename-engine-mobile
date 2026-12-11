@@ -83,22 +83,34 @@ class CneStageXml
     var zoom:Null<Float> = readFloat(root, 'zoom');
     if (zoom != null) data.cameraZoom = zoom;
 
+    // 画层顺序：CNE 是按 XML 里的出现顺序往舞台上塞对象的，
+    // 所以「角色站在几个道具之后」就等于它的 zIndex。
+    // 不排这个的话，角色会停在默认 zIndex=0，被 bg / fg / tv 这些道具整片盖住。
+    var zCursor:Int = 0;
+    var charZ:Map<String, Int> = new Map<String, Int>();
+    var propZ:Map<String, Int> = new Map<String, Int>();
+    for (node in root.elements())
+    {
+      var tag:String = node.nodeName.toLowerCase();
+      if (CHAR_TAGS.contains(tag))
+      {
+        charZ.set(charSide(tag), zCursor++);
+      }
+      else if (tag == 'sprite' || tag == 'spr' || tag == 'sparrow')
+      {
+        var pname:Null<String> = readStr(node, 'name');
+        if (pname != null && !propZ.exists(pname)) propZ.set(pname, zCursor++);
+      }
+    }
+
     // 角色坐标与相机偏移
     for (node in root.elements())
     {
       var tag:String = node.nodeName.toLowerCase();
       if (!CHAR_TAGS.contains(tag)) continue;
 
-      switch (tag)
-      {
-        case 'boyfriend' | 'bf':
-          applyChar(data, 'bf', node);
-        case 'dad' | 'opponent':
-          applyChar(data, 'dad', node);
-        case 'girlfriend' | 'gf':
-          applyChar(data, 'gf', node);
-        default:
-      }
+      var side:String = charSide(tag);
+      applyChar(data, side, node, charZ.exists(side) ? charZ.get(side) : 0);
     }
 
     // 道具：按 XML 里的出现顺序重建，坐标/缩放/滚动/翻转全部取 XML 原值
@@ -119,12 +131,14 @@ class CneStageXml
       var image:Null<String> = readStr(node, 'sprite');
       if (propName == null || image == null) continue;
 
+      var zIndex:Int = propZ.exists(propName) ? propZ.get(propName) : rebuilt.length;
       var prop:StageDataProp = findByName(data.props, propName);
       if (prop == null)
       {
-        prop = makeProp(assetBase + image, rebuilt.length);
+        prop = makeProp(assetBase + image, zIndex);
       }
       prop.name = propName;
+      prop.zIndex = zIndex;
 
       var px:Null<Float> = readFloat(node, 'x');
       var py:Null<Float> = readFloat(node, 'y');
@@ -175,6 +189,49 @@ class CneStageXml
       var blend:Null<String> = readStr(node, 'blend');
       if (blend != null) prop.blend = blend;
 
+      // 图集道具：CNE 里这类 sprite 旁边放一份同名 .xml（Sparrow 图集），
+      // 没有 type="none" 的会被当成动画播；带 type="none" 的才是静态图。
+      // 不处理的话，整张 spritesheet 会被当成一张图铺在背景上（雪花/灯效糊成一片）。
+      var animType:Null<String> = readStr(node, 'type');
+      var isStatic:Bool = animType == 'none';
+      if (isStatic)
+      {
+        // 静态图：清掉可能从默认舞台数据里继承来的动画，否则会去加载不存在的图集
+        prop.animations = [];
+        prop.startingAnimation = null;
+      }
+      else
+      {
+        // 图集 XML 跟 png 同级：images/<assetBase><image>.xml
+        var atlasPath:String = Paths.file('images/' + assetBase + image + '.xml', AssetType.TEXT);
+        var atlasText:Null<String> = readText(atlasPath);
+        if (atlasText != null)
+        {
+          var prefix:Null<String> = framePrefix(atlasText);
+          if (prefix != null)
+          {
+            prop.animations = [{
+              name: prefix,
+              prefix: prefix,
+              assetPath: null,
+              offsets: [0.0, 0.0],
+              looped: true,
+              flipX: false,
+              flipY: false,
+              frameRate: 24,
+              frameIndices: null,
+              animType: 'framelabel',
+              renderType: '',
+              atlasSettings: null
+            }];
+            prop.startingAnimation = prefix;
+            prop.animType = 'sparrow';
+            var fps:Null<Float> = readFloat(node, 'fps');
+            if (fps != null) prop.animations[0].frameRate = Std.int(fps);
+          }
+        }
+      }
+
       rebuilt.push(prop);
     }
 
@@ -184,7 +241,17 @@ class CneStageXml
     return true;
   }
 
-  static function applyChar(data:StageData, side:String, node:Xml):Void
+  static function charSide(tag:String):String
+  {
+    return switch (tag)
+    {
+      case 'boyfriend' | 'bf': 'bf';
+      case 'dad' | 'opponent': 'dad';
+      default: 'gf';
+    }
+  }
+
+  static function applyChar(data:StageData, side:String, node:Xml, zIndex:Int):Void
   {
     if (data.characters == null) return;
 
@@ -206,6 +273,7 @@ class CneStageXml
       default: [400.0, 130.0];
     }
     charData.position = [x == null ? def[0] : x, y == null ? def[1] : y];
+    charData.zIndex = zIndex;
 
     var camX:Null<Float> = readFloat(node, 'camxoffset');
     var camY:Null<Float> = readFloat(node, 'camyoffset');
@@ -243,6 +311,44 @@ class CneStageXml
       if (prop != null && prop.name == name) return prop;
     }
     return null;
+  }
+
+  /**
+   * 从 Sparrow 图集 XML 里取帧名前缀（去掉结尾的数字）。
+   * `static anim0000` / `static anim0001` → `static anim`。
+   */
+  static function framePrefix(xmlText:String):Null<String>
+  {
+    var root:Xml = null;
+    try
+    {
+      root = Xml.parse(xmlText).firstElement();
+    }
+    catch (e:Dynamic)
+    {
+      return null;
+    }
+    if (root == null) return null;
+
+    for (node in root.elements())
+    {
+      if (node.nodeName != 'SubTexture') continue;
+      var name:Null<String> = node.get('name');
+      if (name == null) continue;
+      var i:Int = name.length;
+      while (i > 0 && name.charCodeAt(i - 1) >= 48 && name.charCodeAt(i - 1) <= 57)
+        i--;
+      if (i <= 0) continue;
+      return name.substr(0, i);
+    }
+    return null;
+  }
+
+  static function readText(path:String):Null<String>
+  {
+    if (path == null) return null;
+    if (!Assets.exists(path, AssetType.TEXT)) return null;
+    return Assets.getText(path);
   }
 
   static function makeProp(assetPath:String, zIndex:Int):StageDataProp
