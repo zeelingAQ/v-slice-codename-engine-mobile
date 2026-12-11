@@ -33,6 +33,11 @@ import openfl.utils.Assets;
  */
 class CneScriptHost
 {
+  /**
+   * 全局开关：为 false 时任何舞台脚本都不加载，整套脚本层等于不存在。
+   */
+  public static var enabled:Bool = true;
+
   public var stageId(default, null):String;
   public var failed(default, null):Bool = false;
 
@@ -40,6 +45,13 @@ class CneScriptHost
   var entry:Expr;
   var stage:Stage;
   var created:Bool = false;
+
+  // 载入时就把"脚本到底实现了哪几个回调"记下来，没实现的一律不进入每帧路径。
+  var hasCreate:Bool = false;
+  var hasUpdate:Bool = false;
+  var hasStep:Bool = false;
+  var hasBeat:Bool = false;
+  var hasDestroy:Bool = false;
 
   public function new(stage:Stage, stageId:String)
   {
@@ -52,6 +64,7 @@ class CneScriptHost
    */
   public static function create(stage:Stage, stageId:String):Null<CneScriptHost>
   {
+    if (!enabled) return null;
     if (stageId == null || stageId.length == 0) return null;
 
     var path:String = Paths.file('data/cne/stages/' + stageId + '.hx', AssetType.TEXT);
@@ -104,6 +117,20 @@ class CneScriptHost
       interp.variables.set('elapsed', 0.0);
 
       interp.execute(entry);
+
+      hasCreate = interp.variables.get('onCreate') != null;
+      hasUpdate = interp.variables.get('onUpdate') != null;
+      hasStep = interp.variables.get('onStepHit') != null;
+      hasBeat = interp.variables.get('onBeatHit') != null;
+      hasDestroy = interp.variables.get('onDestroy') != null;
+
+      // 一个回调都没实现，等于空脚本，直接不挂宿主。
+      if (!hasCreate && !hasUpdate && !hasStep && !hasBeat && !hasDestroy)
+      {
+        trace('WARN: CNE 舞台脚本没有任何回调，已跳过: $stageId');
+        return false;
+      }
+
       return true;
     }
     catch (e:Dynamic)
@@ -167,17 +194,21 @@ class CneScriptHost
 
   public function onCreate():Void
   {
+    if (!hasCreate) return;
     refreshBindings();
     call('onCreate', [], false);
     created = true;
   }
 
+  /**
+   * 每帧只有一个分支：脚本没写 onUpdate 就直接返回，不做任何解释器操作。
+   */
   public function update(elapsed:Float):Void
   {
     if (failed) return;
 
     if (!created) onCreate();
-    if (failed) return;
+    if (failed || !hasUpdate) return;
 
     refreshBindings();
     interp.variables.set('elapsed', elapsed);
@@ -186,21 +217,25 @@ class CneScriptHost
 
   public function stepHit(step:Int):Void
   {
-    if (failed) return;
+    if (failed || !hasStep) return;
     refreshBindings();
     call('onStepHit', [step], false);
   }
 
   public function beatHit(beat:Int):Void
   {
-    if (failed) return;
+    if (failed || !hasBeat) return;
     refreshBindings();
     call('onBeatHit', [beat], false);
   }
 
   public function destroy():Void
   {
-    if (failed) return;
+    if (!hasDestroy)
+    {
+      failed = true;
+      return;
+    }
     call('onDestroy', [], false);
     failed = true;
   }
