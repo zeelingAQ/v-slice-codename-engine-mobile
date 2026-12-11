@@ -248,9 +248,12 @@ class CneStageXml
       }
       else
       {
-        // 图集 XML 跟 png 同级：images/<assetBase><image>.xml
-        var atlasPath:String = Paths.file('images/' + assetBase + image + '.xml', AssetType.TEXT);
-        var atlasText:Null<String> = readText(atlasPath);
+        // 图集 XML 跟 png 同级：和 resolveAssetPath 一样做双布局探测
+        var atlasText:Null<String> = readText(Paths.file('images/cne/' + folder + image + '.xml', AssetType.TEXT));
+        if (atlasText == null)
+        {
+          atlasText = readText(Paths.file('images/' + folder + image + '.xml', AssetType.TEXT));
+        }
         if (atlasText != null)
         {
           var prefix:Null<String> = framePrefix(atlasText);
