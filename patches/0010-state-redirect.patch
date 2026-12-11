@@ -1,0 +1,388 @@
+diff --git a/source/funkin/InitState.hx b/source/funkin/InitState.hx
+index 6c2d647..8082aa2 100644
+--- a/source/funkin/InitState.hx
++++ b/source/funkin/InitState.hx
+@@ -370,25 +370,25 @@ class InitState extends FlxState
+     startLevel(defineLevel(), defineDifficulty());
+     #elseif FREEPLAY
+     // -DFREEPLAY
+-    FlxG.switchState(() -> new funkin.ui.freeplay.FreeplayState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('FreeplayState', () -> new funkin.ui.freeplay.FreeplayState()));
+     #elseif DIALOGUE
+     // -DDIALOGUE
+-    FlxG.switchState(() -> new funkin.ui.debug.dialogue.ConversationDebugState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('ConversationDebugState', () -> new funkin.ui.debug.dialogue.ConversationDebugState()));
+     #elseif ANIMATE
+     // -DANIMATE
+-    FlxG.switchState(() -> new funkin.ui.debug.anim.FlxAnimateTest());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('FlxAnimateTest', () -> new funkin.ui.debug.anim.FlxAnimateTest()));
+     #elseif WAVEFORM
+     // -DWAVEFORM
+-    FlxG.switchState(() -> new funkin.ui.debug.WaveformTestState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('WaveformTestState', () -> new funkin.ui.debug.WaveformTestState()));
+     #elseif CHARTING
+     // -DCHARTING
+-    FlxG.switchState(() -> new funkin.ui.debug.charting.ChartEditorState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('ChartEditorState', () -> new funkin.ui.debug.charting.ChartEditorState()));
+     #elseif STAGING
+     // -DSTAGING
+-    FlxG.switchState(() -> new funkin.ui.debug.stageeditor.StageEditorState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('StageEditorState', () -> new funkin.ui.debug.stageeditor.StageEditorState()));
+     #elseif STAGEBUILD
+     // -DSTAGEBUILD
+-    FlxG.switchState(() -> new funkin.ui.debug.stage.StageBuilderState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('StageBuilderState', () -> new funkin.ui.debug.stage.StageBuilderState()));
+     #elseif RESULTS
+     // -DRESULTS
+     FlxG.switchState(() -> new funkin.play.ResultState({
+@@ -421,10 +421,10 @@ class InitState extends FlxState
+     }));
+     #elseif ANIMDEBUG
+     // -DANIMDEBUG
+-    FlxG.switchState(() -> new funkin.ui.debug.anim.DebugBoundingState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('DebugBoundingState', () -> new funkin.ui.debug.anim.DebugBoundingState()));
+     #elseif LATENCY
+     // -DLATENCY
+-    FlxG.switchState(() -> new funkin.LatencyState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('LatencyState', () -> new funkin.LatencyState()));
+     #else
+     startGameNormally();
+     #end
+@@ -444,7 +444,7 @@ class InitState extends FlxState
+         fnfcTargetPath: params.chart.chartPath,
+       }));
+       #else
+-      FlxG.switchState(() -> new TitleState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('TitleState', () -> new TitleState()));
+       #end
+     }
+     else if (params.stage.shouldLoadStage)
+@@ -454,7 +454,7 @@ class InitState extends FlxState
+         fnfsTargetPath: params.stage.stagePath,
+       }));
+       #else
+-      FlxG.switchState(() -> new TitleState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('TitleState', () -> new TitleState()));
+       #end
+     }
+     else if (params.song.shouldLoadSong && params.song.songPath != null)
+@@ -462,7 +462,7 @@ class InitState extends FlxState
+       #if sys
+       FlxG.switchState(() -> new ChartPlaytestMenu(params.song.songPath));
+       #else
+-      FlxG.switchState(() -> new TitleState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('TitleState', () -> new TitleState()));
+       #end
+     }
+     else
+@@ -490,10 +490,10 @@ class InitState extends FlxState
+       }
+       else
+       {
+-        FlxG.switchState(() -> new TitleState());
++        FlxG.switchState(funkin.cne.CneStateRedirect.wrap('TitleState', () -> new TitleState()));
+       }
+       #else
+-      FlxG.switchState(() -> new TitleState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('TitleState', () -> new TitleState()));
+       #end
+     }
+   }
+diff --git a/source/funkin/mobile/ui/options/ControlsSchemeMenu.hx b/source/funkin/mobile/ui/options/ControlsSchemeMenu.hx
+index 9b47a6f..9246ea6 100644
+--- a/source/funkin/mobile/ui/options/ControlsSchemeMenu.hx
++++ b/source/funkin/mobile/ui/options/ControlsSchemeMenu.hx
+@@ -215,7 +215,7 @@ class ControlsSchemeMenu extends MusicBeatSubState
+     FlxTransitionableState.skipNextTransIn = true;
+     FlxTransitionableState.skipNextTransOut = true;
+ 
+-    FlxG.switchState(() -> new funkin.ui.options.OptionsState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('OptionsState', () -> new funkin.ui.options.OptionsState()));
+   }
+ 
+   /**
+diff --git a/source/funkin/play/GitarooPause.hx b/source/funkin/play/GitarooPause.hx
+index bc7aaf9..259767b 100644
+--- a/source/funkin/play/GitarooPause.hx
++++ b/source/funkin/play/GitarooPause.hx
+@@ -85,7 +85,7 @@ class GitarooPause extends MusicBeatState
+       }
+       else
+       {
+-        FlxG.switchState(() -> new MainMenuState());
++        FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+       }
+     }
+ 
+diff --git a/source/funkin/play/PlayState.hx b/source/funkin/play/PlayState.hx
+index 225608c..33f00bf 100644
+--- a/source/funkin/play/PlayState.hx
++++ b/source/funkin/play/PlayState.hx
+@@ -1020,7 +1020,7 @@ class PlayState extends MusicBeatSubState
+       else
+       {
+         if (currentStage != null) this.remove(currentStage);
+-        FlxG.switchState(() -> new MainMenuState());
++        FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+       }
+       return false;
+     }
+diff --git a/source/funkin/ui/MusicBeatState.hx b/source/funkin/ui/MusicBeatState.hx
+index d8ec584..cc46e7d 100644
+--- a/source/funkin/ui/MusicBeatState.hx
++++ b/source/funkin/ui/MusicBeatState.hx
+@@ -162,7 +162,7 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
+     // Emergency exit button.
+     if (FlxG.keys.justPressed.F4)
+     {
+-      FlxG.switchState(() -> new MainMenuState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+       WindowUtil.setWindowTitle('Friday Night Funkin\'');
+     }
+   }
+diff --git a/source/funkin/ui/MusicBeatSubState.hx b/source/funkin/ui/MusicBeatSubState.hx
+index ddc29b3..1b85301 100644
+--- a/source/funkin/ui/MusicBeatSubState.hx
++++ b/source/funkin/ui/MusicBeatSubState.hx
+@@ -141,7 +141,7 @@ class MusicBeatSubState extends FlxSubState implements IEventHandler
+     // Emergency exit button.
+     if (FlxG.keys.justPressed.F4)
+     {
+-      FlxG.switchState(() -> new MainMenuState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+       WindowUtil.setWindowTitle('Friday Night Funkin\'');
+     }
+ 
+diff --git a/source/funkin/ui/credits/CreditsState.hx b/source/funkin/ui/credits/CreditsState.hx
+index 451c200..1da5cb0 100644
+--- a/source/funkin/ui/credits/CreditsState.hx
++++ b/source/funkin/ui/credits/CreditsState.hx
+@@ -294,7 +294,7 @@ class CreditsState extends MusicBeatState
+   function exit():Void
+   {
+     FlxG.keys.enabled = false;
+-    FlxG.switchState(() -> new MainMenuState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+   }
+ 
+   override public function destroy():Void
+diff --git a/source/funkin/ui/debug/DebugMenuSubState.hx b/source/funkin/ui/debug/DebugMenuSubState.hx
+index 1ddb113..903e8b5 100644
+--- a/source/funkin/ui/debug/DebugMenuSubState.hx
++++ b/source/funkin/ui/debug/DebugMenuSubState.hx
+@@ -107,19 +107,19 @@ class DebugMenuSubState extends MusicBeatSubState
+   {
+     FlxTransitionableState.skipNextTransIn = true;
+ 
+-    FlxG.switchState(() -> new ChartEditorState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('ChartEditorState', () -> new ChartEditorState()));
+   }
+   #end
+ 
+   function openCharSelect():Void
+   {
+-    FlxG.switchState(() -> new funkin.ui.charSelect.CharSelectSubState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('CharSelectSubState', () -> new funkin.ui.charSelect.CharSelectSubState()));
+   }
+ 
+   #if FEATURE_ANIMATION_EDITOR
+   function openAnimationEditor():Void
+   {
+-    FlxG.switchState(() -> new funkin.ui.debug.anim.DebugBoundingState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('DebugBoundingState', () -> new funkin.ui.debug.anim.DebugBoundingState()));
+     trace('Animation Editor');
+   }
+   #end
+@@ -135,14 +135,14 @@ class DebugMenuSubState extends MusicBeatSubState
+   function openStageEditor():Void
+   {
+     trace('Stage Editor');
+-    FlxG.switchState(() -> new funkin.ui.debug.stageeditor.StageEditorState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('StageEditorState', () -> new funkin.ui.debug.stageeditor.StageEditorState()));
+   }
+   #end
+ 
+   #if FEATURE_RESULTS_DEBUG
+   function openTestResultsScreen():Void
+   {
+-    FlxG.switchState(() -> new funkin.ui.debug.results.ResultsDebugSubState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('ResultsDebugSubState', () -> new funkin.ui.debug.results.ResultsDebugSubState()));
+   }
+   #end
+ 
+diff --git a/source/funkin/ui/debug/anim/DebugBoundingState.hx b/source/funkin/ui/debug/anim/DebugBoundingState.hx
+index e879f6b..35ddaf1 100644
+--- a/source/funkin/ui/debug/anim/DebugBoundingState.hx
++++ b/source/funkin/ui/debug/anim/DebugBoundingState.hx
+@@ -323,7 +323,7 @@ class DebugBoundingState extends FlxState
+     if (FlxG.keys.justPressed.F4)
+     {
+       resetWindowTitle();
+-      FlxG.switchState(() -> new MainMenuState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+     }
+ 
+     if (FlxG.mouse.justPressed || FlxG.mouse.justPressedMiddle) FunkinSound.playOnce(Paths.sound("chartingSounds/ClickDown"));
+diff --git a/source/funkin/ui/debug/charting/ChartEditorState.hx b/source/funkin/ui/debug/charting/ChartEditorState.hx
+index 82ec990..cafb293 100644
+--- a/source/funkin/ui/debug/charting/ChartEditorState.hx
++++ b/source/funkin/ui/debug/charting/ChartEditorState.hx
+@@ -6167,7 +6167,7 @@ class ChartEditorState extends UIState // UIState derives from MusicBeatState
+     stopWelcomeMusic();
+     // TODO: PR Flixel to make onComplete nullable.
+     if (audioInstTrack != null) audioInstTrack.onComplete = null;
+-    FlxG.switchState(() -> new MainMenuState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+ 
+     resetWindowTitle();
+ 
+diff --git a/source/funkin/ui/debug/dialogue/ConversationDebugState.hx b/source/funkin/ui/debug/dialogue/ConversationDebugState.hx
+index bb8fc6e..972a0f0 100644
+--- a/source/funkin/ui/debug/dialogue/ConversationDebugState.hx
++++ b/source/funkin/ui/debug/dialogue/ConversationDebugState.hx
+@@ -74,7 +74,7 @@ class ConversationDebugState extends MusicBeatState
+         remove(conversation);
+         conversation = null;
+ 
+-        FlxG.switchState(() -> new ConversationDebugState());
++        FlxG.switchState(funkin.cne.CneStateRedirect.wrap('ConversationDebugState', () -> new ConversationDebugState()));
+       }
+     }
+   }
+diff --git a/source/funkin/ui/debug/stageeditor/StageEditorState.hx b/source/funkin/ui/debug/stageeditor/StageEditorState.hx
+index 483600f..b1ebab7 100644
+--- a/source/funkin/ui/debug/stageeditor/StageEditorState.hx
++++ b/source/funkin/ui/debug/stageeditor/StageEditorState.hx
+@@ -1375,7 +1375,7 @@ class StageEditorState extends UIState
+         CrashHandler.criticalErrorSignal.remove(autosavePerCrash);
+ 
+         Cursor.hide();
+-        FlxG.switchState(() -> new MainMenuState());
++        FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+         FlxG.sound.music.stop();
+ 
+       case 'switch mode':
+diff --git a/source/funkin/ui/freeplay/FreeplayState.hx b/source/funkin/ui/freeplay/FreeplayState.hx
+index 43102e3..ee432ba 100644
+--- a/source/funkin/ui/freeplay/FreeplayState.hx
++++ b/source/funkin/ui/freeplay/FreeplayState.hx
+@@ -2302,7 +2302,7 @@ class FreeplayState extends MusicBeatSubState
+       }
+       else
+       {
+-        FlxG.switchState(() -> new MainMenuState());
++        FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+       }
+     });
+   }
+diff --git a/source/funkin/ui/haxeui/HaxeUISubState.hx b/source/funkin/ui/haxeui/HaxeUISubState.hx
+index f602183..f606cf5 100644
+--- a/source/funkin/ui/haxeui/HaxeUISubState.hx
++++ b/source/funkin/ui/haxeui/HaxeUISubState.hx
+@@ -45,7 +45,7 @@ class HaxeUISubState extends MusicBeatSubState
+     super.update(elapsed);
+ 
+     // Force quit.
+-    if (FlxG.keys.justPressed.F4) FlxG.switchState(() -> new MainMenuState());
++    if (FlxG.keys.justPressed.F4) FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+ 
+     // Refresh the component.
+     if (FlxG.keys.justPressed.F5)
+diff --git a/source/funkin/ui/mainmenu/MainMenuState.hx b/source/funkin/ui/mainmenu/MainMenuState.hx
+index 10f52e5..cba780b 100644
+--- a/source/funkin/ui/mainmenu/MainMenuState.hx
++++ b/source/funkin/ui/mainmenu/MainMenuState.hx
+@@ -627,6 +627,6 @@ class MainMenuState extends MusicBeatState
+     rememberedSelectedIndex = menuItems?.selectedIndex ?? 0;
+     FunkinSound.playOnce(Paths.sound('cancelMenu'));
+ 
+-    FlxG.switchState(() -> new TitleState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('TitleState', () -> new TitleState()));
+   }
+ }
+diff --git a/source/funkin/ui/options/OptionsState.hx b/source/funkin/ui/options/OptionsState.hx
+index ad20c6c..f6be61a 100644
+--- a/source/funkin/ui/options/OptionsState.hx
++++ b/source/funkin/ui/options/OptionsState.hx
+@@ -142,7 +142,7 @@ class OptionsState extends MusicBeatState
+     optionsCodex.currentPage.enabled = false;
+     // TODO: Animate this transition?
+     FlxG.keys.enabled = false;
+-    FlxG.switchState(() -> new MainMenuState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+   }
+ }
+ 
+diff --git a/source/funkin/ui/options/SaveDataMenu.hx b/source/funkin/ui/options/SaveDataMenu.hx
+index 9f39703..071f9a6 100644
+--- a/source/funkin/ui/options/SaveDataMenu.hx
++++ b/source/funkin/ui/options/SaveDataMenu.hx
+@@ -114,7 +114,7 @@ class SaveDataMenu extends Page<OptionsState.OptionsMenuPageName>
+       // Clear the save data.
+       Save.clearData();
+ 
+-      FlxG.switchState(() -> new funkin.InitState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('InitState', () -> new funkin.InitState()));
+     });
+   }
+ 
+diff --git a/source/funkin/ui/story/StoryMenuState.hx b/source/funkin/ui/story/StoryMenuState.hx
+index dc9ce19..101b82d 100644
+--- a/source/funkin/ui/story/StoryMenuState.hx
++++ b/source/funkin/ui/story/StoryMenuState.hx
+@@ -722,7 +722,7 @@ class StoryMenuState extends MusicBeatState
+ 
+     exitingMenu = true;
+     FlxG.keys.enabled = false;
+-    FlxG.switchState(() -> new MainMenuState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+     FunkinSound.playOnce(Paths.sound('cancelMenu'));
+   }
+ 
+diff --git a/source/funkin/ui/title/AttractState.hx b/source/funkin/ui/title/AttractState.hx
+index 6bffe6a..65c0e4d 100644
+--- a/source/funkin/ui/title/AttractState.hx
++++ b/source/funkin/ui/title/AttractState.hx
+@@ -202,6 +202,6 @@ class AttractState extends MusicBeatState
+     vid = null;
+     #end
+ 
+-    FlxG.switchState(() -> new TitleState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('TitleState', () -> new TitleState()));
+   }
+ }
+diff --git a/source/funkin/ui/title/TitleState.hx b/source/funkin/ui/title/TitleState.hx
+index ad908ad..c352e90 100644
+--- a/source/funkin/ui/title/TitleState.hx
++++ b/source/funkin/ui/title/TitleState.hx
+@@ -200,7 +200,7 @@ class TitleState extends MusicBeatState
+     FlxG.sound.music.fadeOut(2.0, 0);
+     FlxG.camera.fade(FlxColor.BLACK, 2.0, false, function()
+     {
+-      FlxG.switchState(() -> new AttractState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('AttractState', () -> new AttractState()));
+     });
+   }
+ 
+@@ -328,7 +328,7 @@ class TitleState extends MusicBeatState
+     #end
+ 
+     funkin.FunkinMemory.purgeCache();
+-    FlxG.switchState(() -> new MainMenuState());
++    FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new MainMenuState()));
+   }
+ 
+   override function draw()
+diff --git a/source/funkin/util/plugins/EvacuateDebugPlugin.hx b/source/funkin/util/plugins/EvacuateDebugPlugin.hx
+index c376d4a..fc380f2 100644
+--- a/source/funkin/util/plugins/EvacuateDebugPlugin.hx
++++ b/source/funkin/util/plugins/EvacuateDebugPlugin.hx
+@@ -25,7 +25,7 @@ class EvacuateDebugPlugin extends FlxBasic
+ 
+     if (FlxG.keys.justPressed.F4)
+     {
+-      FlxG.switchState(() -> new funkin.ui.mainmenu.MainMenuState());
++      FlxG.switchState(funkin.cne.CneStateRedirect.wrap('MainMenuState', () -> new funkin.ui.mainmenu.MainMenuState()));
+     }
+   }
+ 
