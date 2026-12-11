@@ -24,6 +24,15 @@ class CneStageXml
   static var CHAR_TAGS:Array<String> = ['boyfriend', 'bf', 'dad', 'opponent', 'girlfriend', 'gf'];
 
   /**
+   * `assets/data/cne/stages/` 下所有舞台 XML 的 id。
+   * `StageRegistry` 用它把「只有 XML、没有 JSON」的 CNE 舞台补注册进来。
+   */
+  public static function listIds():Array<String>
+  {
+    return funkin.util.assets.DataAssets.listDataFilesInPath('cne/stages/', '.xml');
+  }
+
+  /**
    * 舞台 id 对应的 CNE XML 是否存在：`assets/data/cne/stages/<id>.xml`。
    * 舞台 id 就是歌曲 metadata 里的 `playData.stage`（CNE 的舞台名）。
    */
