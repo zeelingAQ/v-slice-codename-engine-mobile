@@ -1,0 +1,74 @@
+name: diag-git
+'on':
+  workflow_dispatch: null
+jobs:
+  d:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+    - name: Checkout overlay repo
+      uses: actions/checkout@v4
+    - name: Enable long path support
+      shell: pwsh
+      run: 'Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -Type DWord -Force
+
+        git config --system core.longpaths true
+
+        git config --global core.autocrlf false
+
+        git config --global core.eol lf
+
+        '
+    - name: Clone Funkin (zeelingAQ fork, pinned)
+      shell: pwsh
+      run: "New-Item -ItemType Directory -Force -Path C:\\w | Out-Null\ngit init C:\\w\\engine | Out-Null\ngit -C C:\\w\\engine remote add origin https://github.com/zeelingAQ/Funkin.git\ngit -C C:\\w\\engine -c core.autocrlf=false fetch --depth 1 origin 309c0aa36f049fa56c550611c269e67ba5764bf1\nif ($LASTEXITCODE -ne 0) {\n  Write-Host '按 SHA 拉取失败，回退到分支 main'\n  git -C C:\\w\\engine -c core.autocrlf=false fetch --depth 1 origin main\n}\nif ($LASTEXITCODE -ne 0) { throw '拉取 Funkin fork 失败' }\ngit -C C:\\w\\engine checkout FETCH_HEAD\nif ($LASTEXITCODE -ne 0) { throw '检出 fork 失败' }\n$head = git -C C:\\w\\engine rev-parse HEAD\nWrite-Host \"HEAD: $($head.Substring(0,7))\"\nif ($head -notlike '309c0aa36f049fa56c550611c269e67ba5764bf1*') { Write-Host '警告: HEAD 与预期 pin 不一致' }\n"
+    - name: Fetch official assets submodule
+      shell: pwsh
+      run: "Push-Location C:\\w\\engine\ngit -c core.autocrlf=false submodule update --init --depth 1 --recommend-shallow assets\nif ($LASTEXITCODE -ne 0) { throw 'assets 子模块拉取失败' }\ngit submodule update --init --depth 1 --recommend-shallow art 2>$null\nif (-not (Test-Path 'art\\readme.txt')) {\n  New-Item -ItemType Directory -Force -Path 'art' | Out-Null\n  Set-Content -Path 'art\\readme.txt' -Value 'placeholder'\n}\nPop-Location\n"
+    - name: Apply CNE overlay
+      shell: pwsh
+      run: ./tools/apply_overlay.ps1 -Engine "C:\w\engine"
+    - name: Post-overlay fixes (hxc / character assetPath / stage paths)
+      shell: pwsh
+      env:
+        PYTHONUTF8: '1'
+        PYTHONIOENCODING: utf-8
+      run: 'python tools/verify_assets.py C:\w\engine
+
+        if ($LASTEXITCODE -ne 0) { throw ''overlay 资源校验失败（官方数据被覆盖或 cne 图路径不对）'' }
+
+        '
+    - name: Measure git diff / status
+      timeout-minutes: 8
+      shell: pwsh
+      run: '$sw=[Diagnostics.Stopwatch]::StartNew()
+
+        git -C C:\w\engine diff --quiet
+
+        Write-Host "A) git diff --quiet  exit=$LASTEXITCODE  用时 $([math]::Round($sw.Elapsed.TotalSeconds,1))s"
+
+        $sw.Restart()
+
+        git -C C:\w\engine status --porcelain | Out-Null
+
+        Write-Host "B) git status       用时 $([math]::Round($sw.Elapsed.TotalSeconds,1))s"
+
+        $sw.Restart()
+
+        git -C C:\w\engine -c diff.ignoreSubmodules=all diff --quiet
+
+        Write-Host "C) diff 忽略子模块  exit=$LASTEXITCODE  用时 $([math]::Round($sw.Elapsed.TotalSeconds,1))s"
+
+        $sw.Restart()
+
+        git -C C:\w\engine\assets status --porcelain | Out-Null
+
+        Write-Host "D) 子模块内部 status 用时 $([math]::Round($sw.Elapsed.TotalSeconds,1))s"
+
+        $sw.Restart()
+
+        (Get-ChildItem C:\w\engine -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count
+
+        Write-Host "E) 遍历引擎文件树 用时 $([math]::Round($sw.Elapsed.TotalSeconds,1))s"
+
+        '
