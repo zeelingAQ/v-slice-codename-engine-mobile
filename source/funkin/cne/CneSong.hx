@@ -12,7 +12,7 @@ import openfl.utils.Assets;
  *
  *   data/cne/songs/<id>/meta.json         显示名 / bpm / 难度 / customValues
  *   data/cne/songs/<id>/charts/<diff>.json 谱面（1.6.0，按 strumLine 分组）
- *   data/cne/songs/<id>/events.json        事件（暂不转换）
+ *   data/cne/songs/<id>/events.json        事件（转成 V-Slice 事件，见 CneEvents）
  *   songs/<id>/song/Inst.ogg               音频（比 V-Slice 多一层 song/）
  *
  * 本类不直接构造 `SongMetadata` / `SongChartData`，而是把 CNE 的数据**翻译成
@@ -177,14 +177,8 @@ class CneSong
       offsets: {},
       playData: playData,
       generatedBy: 'CNE compat layer',
-      timeChanges: [
-        {
-          t: 0,
-          b: 0,
-          bpm: bpm,
-          bt: [4, 4, 4, 4]
-        }
-      ]
+      timeChanges: CneEvents.buildTimeChanges(id, bpm, Std.int(num(field(meta, 'beatsPerMeasure'), 4)),
+        Std.int(num(field(meta, 'stepsPerBeat'), 4)))
     };
 
     return haxe.Json.stringify(out);
@@ -273,7 +267,7 @@ class CneSong
     var out:Dynamic = {
       version: '2.0.0',
       scrollSpeed: speedOut,
-      events: [],
+      events: CneEvents.buildEvents(id),
       notes: notesOut,
       generatedBy: 'CNE compat layer'
     };
