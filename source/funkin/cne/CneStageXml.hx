@@ -96,6 +96,11 @@ class CneStageXml
       {
         charZ.set(charSide(tag), zCursor++);
       }
+      else if (tag == 'character' || tag == 'char')
+      {
+        var cname:Null<String> = readStr(node, 'name');
+        if (cname != null) charZ.set('char:' + cname.toLowerCase(), zCursor++);
+      }
       else if (tag == 'sprite' || tag == 'spr' || tag == 'sparrow')
       {
         var pname:Null<String> = readStr(node, 'name');
@@ -111,6 +116,28 @@ class CneStageXml
 
       var side:String = charSide(tag);
       applyChar(data, side, node, charZ.exists(side) ? charZ.get(side) : 0);
+    }
+
+    // `<character name="QT"/>`：按**角色 id** 放的锚点。
+    // CNE 的 getCharPos() 先查 characterPoses[角色id]，查不到才退回角色槽，
+    // 所以这一轮放在角色槽之后跑，命中就覆盖。
+    for (node in root.elements())
+    {
+      var tag:String = node.nodeName.toLowerCase();
+      if (tag != 'character' && tag != 'char') continue;
+
+      var charId:Null<String> = readStr(node, 'name');
+      if (charId == null) continue;
+
+      var side:Null<String> = sideForCharacterId(charId);
+      if (side == null)
+      {
+        trace('[CNE] 舞台锚点 <character name="$charId"> 对不上当前歌曲的任何角色，忽略');
+        continue;
+      }
+
+      var key:String = 'char:' + charId.toLowerCase();
+      applyChar(data, side, node, charZ.exists(key) ? charZ.get(key) : 0);
     }
 
     // 道具：按 XML 里的出现顺序重建，坐标/缩放/滚动/翻转全部取 XML 原值
@@ -239,6 +266,34 @@ class CneStageXml
 
     markBasisCne(data);
     return true;
+  }
+
+  /**
+   * 把一个角色 id 换成 V-Slice 的三个槽位之一。
+   * 只认当前歌曲 `playData.characters` 里的 player / opponent / girlfriend，
+   * 因为 V-Slice 的舞台只有 bf / dad / gf 三个位置。
+   */
+  static function sideForCharacterId(charId:String):Null<String>
+  {
+    var chars:Dynamic = null;
+    try
+    {
+      var ps = funkin.play.PlayState.instance;
+      if (ps != null && ps.currentChart != null) chars = ps.currentChart.characters;
+    }
+    catch (e:Dynamic) {}
+
+    if (chars == null) return null;
+
+    var target:String = charId.toLowerCase();
+    var player:Null<String> = Reflect.field(chars, 'player');
+    var opponent:Null<String> = Reflect.field(chars, 'opponent');
+    var girlfriend:Null<String> = Reflect.field(chars, 'girlfriend');
+
+    if (player != null && player.toLowerCase() == target) return 'bf';
+    if (opponent != null && opponent.toLowerCase() == target) return 'dad';
+    if (girlfriend != null && girlfriend.toLowerCase() == target) return 'gf';
+    return null;
   }
 
   static function charSide(tag:String):String
