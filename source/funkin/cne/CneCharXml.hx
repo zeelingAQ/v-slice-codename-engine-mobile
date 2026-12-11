@@ -319,38 +319,62 @@ class CneCharXml
     }
   }
 
-  // 按 prefix+数字 取帧索引，再把「和上一帧同一张图」的连续重复帧压掉；
-  // 没有重复（或压根取不到）就返回 null，交回原来的 prefix 行为。
+  // 按 prefix+数字 取帧，返回「数字后缀」数组（不是图集帧号、也不是匹配结果内的位置）：
+  // FlxAnimationController.byIndicesHelper 会用 findSpriteFrame(prefix, index, suffix) 反拼名字，
+  // 传 5 就去匹配 "BF NOTE LEFT5"（前导零不敏感）。
+  // 三件事一起做：
+  // 1) 只收「prefix 后面紧跟纯数字」的帧 —— 这样 "BF NOTE LEFT MISS0000" 不会被算进 singLEFT；
+  // 2) 按数字排序，图集里的顺序不保证；
+  // 3) 压掉连续同图（同一张图铺满整段是 CNE sparrow 的常规做法）。
+  // 关键是永远返回数组、不再退回 null：一退回 null 就走 FlxAnimation 的前缀全取，
+  // 会顺带把 "…MISS" 帧收进来，播到最后就是 miss 脸。
   static function lookupFrameIndices(f:Null<SparrowFrames>, prefix:String):Null<Array<Int>>
   {
-    if (f == null || f.names == null) return null;
+    if (f == null || f.names == null || f.sigs == null) return null;
 
-    var picked:Array<Int> = [];
+    var nums:Array<Int> = [];
+    var sigs:Array<String> = [];
     for (i in 0...f.names.length)
     {
       var n:Null<String> = f.names[i];
       if (n == null || !n.startsWith(prefix)) continue;
-      if (Std.parseInt(n.substr(prefix.length)) == null) continue;
-      picked.push(i);
+      var rest:String = n.substr(prefix.length);
+      // 只收「prefix 后面整段都是数字」的名字，" MISS0001" 这种直接排除
+      if (!(~/^[0-9]+$/.match(rest))) continue;
+      nums.push(Std.parseInt(rest));
+      sigs.push(f.sigs[i]);
     }
-    if (picked.length == 0) return null;
+    if (nums.length == 0) return null;
 
-    // 注意：FlxAnimationController.addByIndices 的 Indices 是「prefix 匹配结果里的下标」，
-    // 不是整张图集的全局帧号，所以这里输出的是 picked 数组内的位置。
-    var out:Array<Int> = [];
-    var last:String = '';
-    var first:Bool = true;
-    for (k in 0...picked.length)
+    if (nums.length > 1)
     {
-      var sig:String = f.sigs[picked[k]];
-      if (first || sig != last)
+      for (a in 1...nums.length)
       {
-        out.push(k);
-        last = sig;
-        first = false;
+        var kn:Int = nums[a];
+        var ks:String = sigs[a];
+        var b:Int = a - 1;
+        while (b >= 0 && nums[b] > kn)
+        {
+          nums[b + 1] = nums[b];
+          sigs[b + 1] = sigs[b];
+          b--;
+        }
+        nums[b + 1] = kn;
+        sigs[b + 1] = ks;
       }
     }
-    return out.length == picked.length ? null : out;
+
+    var out:Array<Int> = [];
+    var last:String = '';
+    for (k in 0...nums.length)
+    {
+      if (k == 0 || sigs[k] != last)
+      {
+        out.push(nums[k]);
+        last = sigs[k];
+      }
+    }
+    return out.length > 0 ? out : null;
   }
 
   static inline function stripLib(path:Null<String>):Null<String>
@@ -387,11 +411,14 @@ class CneCharXml
     }
   }
 
-  static function libOf(path:Null<String>):String
+  // 返回 null 表示「别指定库，让 Paths 自己按 currentLevel → shared → preload 探测」。
+  // 这点很关键：写死 'preload' 会关掉 shared 回退，CNE 模组放在 shared/images 下的
+  // sparrow xml / png 就一个都读不到（bf 的 62 帧 miss 脸就是这条路走出来的）。
+  static function libOf(path:Null<String>):Null<String>
   {
-    if (path == null) return 'preload';
+    if (path == null) return null;
     var idx:Int = path.indexOf(':');
-    return idx >= 0 ? path.substr(0, idx) : 'preload';
+    return idx >= 0 ? path.substr(0, idx) : null;
   }
 
   // atlas 资源存在性：必须按「库 + images/路径」查。
