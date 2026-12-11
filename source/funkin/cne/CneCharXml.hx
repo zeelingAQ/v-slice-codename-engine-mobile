@@ -27,6 +27,8 @@ import openfl.utils.Assets;
  *   interval（步）     → danceEvery（拍，= interval / 4）
  *   antialiasing=false → isPixel = true
  *   <anim name anim x y loop fps flipX flipY> → animations[]（anim = prefix）
+ *   dance 原样保留：CNE 的 Character.dance() 也只在有 danceLeft+danceRight 时交替，
+ *   否则只重播 idle，所以单条 dance 在两边都是死数据，不能自己造 danceLeft
  */
 class CneCharXml
 {
@@ -81,8 +83,9 @@ class CneCharXml
       var prefix:Null<String> = attr(node, 'anim');
       if (prefix == null || prefix.length == 0) prefix = animName;
 
-      // CNE 的 idle / dance 天然循环（播放时由 playAnim 指定 loop），XML 里通常不写 loop。
-      var loops:Bool = attr(node, 'loop') == 'true' || animName == 'idle' || animName == 'dance';
+      // 跟 CNE 一致：只有显式写 loop="true" 才循环，其余一律播一遍停住。
+      // CNE 的 idle 也不循环——它靠每 interval 拍重播一次 idle 来「动」。
+      var loops:Bool = attr(node, 'loop') == 'true';
 
       anims.push({
         name: animName,
@@ -105,6 +108,12 @@ class CneCharXml
       trace('WARN: CNE 角色 XML 里没有任何 <anim>: $id');
       return null;
     }
+
+    // 排查用：一眼看出这个人物的 XML 到底读到了几条动画、有没有 dance
+    var danceMode:String = 'idle';
+    for (a in anims)
+      if (a.name == 'danceLeft' || a.name == 'danceRight') danceMode = 'danceLeft/Right';
+    trace('[CNE] 角色 XML $id: ${anims.length} 条动画, 待机走 $danceMode');
 
     var startingAnimation:String = 'idle';
     var hasIdle:Bool = false;

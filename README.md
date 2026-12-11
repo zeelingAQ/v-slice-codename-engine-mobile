@@ -60,6 +60,8 @@ assets/data/                      # V-Slice 契约（json）
 | `0009-hscript-dep.patch` | `hmm.json`、`project.hxp` | 引入 `hscript 2.5.0` |
 | `0010-state-redirect.patch` | 21 个文件 / 39 处 | `FlxG.switchState(() -> new X())` 改成 `CneStateRedirect.wrap('X', ...)` |
 | `0011-cne-master-switch.patch` | `Preferences.hx`、`save/Save.hx`、`ui/options/PreferencesMenu.hx` | 设置里加 `CNE Compat` 总开关 |
+| `0012-stage-registry-cne.patch` | `data/BaseRegistry.hx`、`play/stage/StageRegistry.hx`、`play/stage/Stage.hx` | 只有 XML 的舞台也进注册表；`Stage` 构造缺 JSON 时兜底到 `CneStageXml` |
+| `0013-cne-song.patch` | `data/song/SongRegistry.hx`、`data/story/level/LevelRegistry.hx`、`data/story/level/Level.hx` | 直接读 CNE 歌曲目录，Freeplay 自动兜出单曲关卡 |
 
 `0010` 的 39 处都是**单行无参**的 `FlxG.switchState`，带参数的构造（如 `ResultState({...})`）和 `openSubState(...)` 没有包装，保持原样。
 
@@ -67,8 +69,10 @@ assets/data/                      # V-Slice 契约（json）
 
 | 文件 | 职责 |
 | --- | --- |
-| `CneCompatModule` | Polymod Module，挂 CNE 的事件派发 |
-| `CneEventContext` / `CneLegacyEvents` | 事件上下文与老式事件名兼容 |
+| `CneCompatModule` | Polymod Module，早先的事件派发壳；`context` 无注入点，实际空转 |
+| `CneEventContext` / `CneLegacyEvents` | 老式「事件解释器」路线，现由 `CneEvents` 的转换路线取代 |
+| `CneSong` | 把 `data/cne/songs/<id>/`（meta + charts + events）翻译成 V-Slice 的 metadata / chart 文本 |
+| `CneEvents` | 把 CNE `events.json` 翻译成 V-Slice 事件（相机 / 抖动 / 滚速 / 动画），BPM Change 折进 `timeChanges` |
 | `CneStageBinder` | `positionBasis` 判定 + 角色坐标换算 |
 | `CneStageXml` | 读 `data/cne/stages/<id>.xml`，覆盖 `cameraZoom`、角色 x/y 与 `camx/camy`，按 `<sprite>` 顺序重建 props |
 | `CneCharXml` | 读 `data/cne/characters/<id>.xml` 构造 `CharacterData` |
