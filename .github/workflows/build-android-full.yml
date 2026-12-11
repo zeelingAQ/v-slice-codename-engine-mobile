@@ -136,13 +136,29 @@ jobs:
           Pop-Location
           Get-ChildItem "$lime\ndll\Android" | Select-Object Name, Length
 
-      - name: Build APK (official touch controls ON)
+      - name: Build APK (process heartbeat)
         timeout-minutes: 60
         shell: pwsh
         run: |
           Push-Location C:\w\engine
-          haxelib run lime build android -final -DEXCLUDE_ARMV7 -DFEATURE_TOUCH_CONTROLS
-          if ($LASTEXITCODE -ne 0) { throw '安卓编译失败' }
+          $hax = (Get-Command haxelib).Source
+          $p = Start-Process -FilePath $hax -ArgumentList 'run','lime','build','android','-final','-DEXCLUDE_ARMV7','-DFEATURE_TOUCH_CONTROLS' `
+               -NoNewWindow -PassThru -RedirectStandardOutput build.log -RedirectStandardError build.err.txt
+          $t0 = Get-Date
+          while (-not $p.HasExited -and ((Get-Date) - $t0).TotalMinutes -lt 55) {
+            Start-Sleep -Seconds 30
+            $el = [math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
+            $cpp = @(Get-ChildItem 'export/release/android/obj' -Recurse -Filter *.cpp -ErrorAction SilentlyContinue).Count
+            $tail = (Get-Content build.log -Tail 1 -ErrorAction SilentlyContinue | Out-String).Trim()
+            Write-Host "[$el 分] cpp=$cpp | $tail"
+            $procs = Get-Process -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProcessName -match 'haxe|neko|java|clang|g\\+\\+' } |
+              Select-Object ProcessName, Id, @{n='CPU秒';e={[math]::Round($_.CPU,0)}}, @{n='内存MB';e={[math]::Round($_.WorkingSet64/1MB,0)}}
+            if ($procs) { $procs | Format-Table -AutoSize | Out-String -Width 200 | Write-Host }
+          }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; throw '超时强杀' }
+          Write-Host "=== 退出码 $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content build.err.txt -Tail 60; throw '安卓编译失败' }
           Pop-Location
       - name: Collect APK
         if: always()
