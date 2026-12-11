@@ -240,7 +240,7 @@ class CneCharXml
   }
 
   // 一张 Sparrow 图集的帧名单 + 每帧「图片矩形签名」，用于识别重复填充帧
-  private typedef SparrowFrames = {names:Array<String>, sigs:Array<String>};
+  typedef SparrowFrames = {names:Array<String>, sigs:Array<String>};
 
   static function loadSparrowFrames(assetPath:Null<String>):Null<SparrowFrames>
   {
