@@ -30,19 +30,18 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path C:\w | Out-Null
-          git init C:\w\engine | Out-Null
-          git -C C:\w\engine remote add origin https://github.com/zeelingAQ/Funkin.git
-          git -C C:\w\engine -c core.autocrlf=false fetch --depth 1 origin 309c0aa36f049fa56c550611c269e67ba5764bf1
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host '按 SHA 拉取失败，回退到分支 main'
-            git -C C:\w\engine -c core.autocrlf=false fetch --depth 1 origin main
-          }
+          # 必须是「普通分支克隆」：git init + fetch --depth 1 <sha> + checkout FETCH_HEAD 会得到
+          # detached 的浅仓库，lime/hxcpp 在里面的 git 调用会异常拖慢乃至挂死（实测同一台机器
+          # 从 24 分钟退化到 43 分钟还没进 haxe）。
+          git -c core.autocrlf=false clone --depth 1 --branch main https://github.com/zeelingAQ/Funkin.git C:\w\engine
           if ($LASTEXITCODE -ne 0) { throw '拉取 Funkin fork 失败' }
-          git -C C:\w\engine checkout FETCH_HEAD
-          if ($LASTEXITCODE -ne 0) { throw '检出 fork 失败' }
           $head = git -C C:\w\engine rev-parse HEAD
           Write-Host "HEAD: $($head.Substring(0,7))"
-          if ($head -notlike '309c0aa36f049fa56c550611c269e67ba5764bf1*') { Write-Host '警告: HEAD 与预期 pin 不一致' }
+          if ($head -notlike '309c0aa36f049fa56c550611c269e67ba5764bf1*') {
+            Write-Host '主线已前进，切到 pin 提交'
+            git -C C:\w\engine -c core.autocrlf=false fetch --depth 1 origin 309c0aa36f049fa56c550611c269e67ba5764bf1
+            git -C C:\w\engine checkout FETCH_HEAD
+          }
 
       - name: Fetch official assets submodule
         shell: pwsh
