@@ -1,8 +1,8 @@
 diff --git a/source/funkin/Preferences.hx b/source/funkin/Preferences.hx
-index bb8771c..fa2c10b 100644
+index bb8771c..a6cc9b3 100644
 --- a/source/funkin/Preferences.hx
 +++ b/source/funkin/Preferences.hx
-@@ -65,6 +65,29 @@ class Preferences
+@@ -65,6 +65,47 @@ class Preferences
      #end
    }
  
@@ -27,6 +27,24 @@ index bb8771c..fa2c10b 100644
 +    funkin.cne.CneStateRedirect.enabled = value;
 +
 +    return value;
++  }
++
++  /**
++   * 双系统开关，只暴露两个值：
++   *   'CNE'     : CNE 兼容层接管舞台/角色/事件/状态重定向
++   *   'V-Slice' : 完全走原生管线，CNE 层不参与
++   */
++  public static var cneMode(get, set):String;
++
++  static function get_cneMode():String
++  {
++    return cneCompat ? 'CNE' : 'V-Slice';
++  }
++
++  static function set_cneMode(value:String):String
++  {
++    cneCompat = (value == 'CNE');
++    return get_cneMode();
 +  }
 +
    /**
@@ -58,17 +76,20 @@ index 8bfcf36..dbafd54 100644
     * FPS
     * @default `60`
 diff --git a/source/funkin/ui/options/PreferencesMenu.hx b/source/funkin/ui/options/PreferencesMenu.hx
-index 43d79ae..7849f3c 100644
+index 43d79ae..352648c 100644
 --- a/source/funkin/ui/options/PreferencesMenu.hx
 +++ b/source/funkin/ui/options/PreferencesMenu.hx
-@@ -159,6 +159,10 @@ class PreferencesMenu extends Page<OptionsState.OptionsMenuPageName>
+@@ -159,6 +159,13 @@ class PreferencesMenu extends Page<OptionsState.OptionsMenuPageName>
      {
        Preferences.subtitles = value;
      }, Preferences.subtitles);
-+    createPrefItemCheckbox('CNE Compat', 'When disabled, CNE stage/character XML, stage scripts and state redirects are ignored.', function(value:Bool):Void
++    createPrefItemEnum('Game System', 'CNE reads CNE stage/character XML, stage scripts and state redirects. V-Slice uses the native pipeline only.', [
++      "V-Slice" => "V-Slice",
++      "CNE" => "CNE"
++    ], function(key:String, value:String):Void
 +    {
-+      Preferences.cneCompat = value;
-+    }, Preferences.cneCompat);
++      Preferences.cneMode = value;
++    }, Preferences.cneMode);
      #if FEATURE_DEBUG_DISPLAY
      // note: technically we can do DebugDisplayMode.Advanced => DebugDisplayMode.Advanced, etc. here, but that's a bit headache inducing.
      createPrefItemEnum('Debug Display', 'When enabled, FPS and other debug stats are displayed.', [

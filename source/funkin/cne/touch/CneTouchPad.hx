@@ -140,6 +140,8 @@ class CneTouchPad extends FlxGroup
    */
   public static function install(state:FlxState):Void
   {
+    // 双系统：V-Slice 模式下 CNE 层整体不参与，虚拟按键也不装。
+    if (!funkin.Preferences.cneCompat) return;
     if (instance != null) return;
     if (state == null) return;
 
