@@ -1,0 +1,74 @@
+diff --git a/source/funkin/Preferences.hx b/source/funkin/Preferences.hx
+index bb8771c..fa2c10b 100644
+--- a/source/funkin/Preferences.hx
++++ b/source/funkin/Preferences.hx
+@@ -65,6 +65,29 @@ class Preferences
+     #end
+   }
+ 
++  /**
++   * CNE 兼容层总开关。关闭后不读 CNE 的舞台/角色 XML、不跑舞台脚本、不查状态重定向。
++   * @default `true`
++   */
++  public static var cneCompat(get, set):Bool;
++
++  static function get_cneCompat():Bool
++  {
++    return Save?.instance?.options?.cneCompat ?? true;
++  }
++
++  static function set_cneCompat(value:Bool):Bool
++  {
++    var save:Save = Save.instance;
++    save.options.cneCompat = value;
++    Save.system.flush();
++
++    funkin.cne.CneScriptHost.enabled = value;
++    funkin.cne.CneStateRedirect.enabled = value;
++
++    return value;
++  }
++
+   /**
+    * Whether some particularly foul language is displayed.
+    * @default `true`
+diff --git a/source/funkin/save/Save.hx b/source/funkin/save/Save.hx
+index 8bfcf36..dbafd54 100644
+--- a/source/funkin/save/Save.hx
++++ b/source/funkin/save/Save.hx
+@@ -97,6 +97,7 @@ class Save implements ConsoleClass
+       favoriteSongs: [],
+       options: {
+         // Reasonable defaults.
++        cneCompat: true,
+         framerate: #if mobile refreshRate #else 60 #end,
+         naughtyness: true,
+         downscroll: false,
+@@ -1103,6 +1104,12 @@ typedef SaveScoreTallyData =
+  */
+ typedef SaveDataOptions =
+ {
++  /**
++   * CNE 兼容层总开关：舞台/角色 XML、舞台脚本、状态重定向。
++   * @default `true`
++   */
++  @:optional var cneCompat:Null<Bool>;
++
+   /**
+    * FPS
+    * @default `60`
+diff --git a/source/funkin/ui/options/PreferencesMenu.hx b/source/funkin/ui/options/PreferencesMenu.hx
+index 43d79ae..7849f3c 100644
+--- a/source/funkin/ui/options/PreferencesMenu.hx
++++ b/source/funkin/ui/options/PreferencesMenu.hx
+@@ -159,6 +159,10 @@ class PreferencesMenu extends Page<OptionsState.OptionsMenuPageName>
+     {
+       Preferences.subtitles = value;
+     }, Preferences.subtitles);
++    createPrefItemCheckbox('CNE Compat', 'When disabled, CNE stage/character XML, stage scripts and state redirects are ignored.', function(value:Bool):Void
++    {
++      Preferences.cneCompat = value;
++    }, Preferences.cneCompat);
+     #if FEATURE_DEBUG_DISPLAY
+     // note: technically we can do DebugDisplayMode.Advanced => DebugDisplayMode.Advanced, etc. here, but that's a bit headache inducing.
+     createPrefItemEnum('Debug Display', 'When enabled, FPS and other debug stats are displayed.', [

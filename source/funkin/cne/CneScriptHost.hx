@@ -64,7 +64,7 @@ class CneScriptHost
    */
   public static function create(stage:Stage, stageId:String):Null<CneScriptHost>
   {
-    if (!enabled) return null;
+    if (!enabled || !funkin.Preferences.cneCompat) return null;
     if (stageId == null || stageId.length == 0) return null;
 
     var path:String = Paths.file('data/cne/stages/' + stageId + '.hx', AssetType.TEXT);

@@ -42,6 +42,7 @@ class CneCharXml
 
   public static function buildFor(id:String):Null<CharacterData>
   {
+    if (!funkin.Preferences.cneCompat) return null;
     if (!existsFor(id)) return null;
 
     var text:String = Assets.getText(Paths.xml('cne/characters/' + id));

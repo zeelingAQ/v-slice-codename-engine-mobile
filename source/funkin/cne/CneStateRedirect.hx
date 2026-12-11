@@ -123,6 +123,8 @@ class CneStateRedirect
    */
   public static function wrap(stateName:String, factory:Void->FlxState):Void->FlxState
   {
+    if (!enabled || !funkin.Preferences.cneCompat) return factory;
+
     if (PROTECTED.contains(stateName))
     {
       return factory;

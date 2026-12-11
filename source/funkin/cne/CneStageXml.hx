@@ -50,6 +50,7 @@ class CneStageXml
    */
   public static function applyTo(id:String, data:StageData):Bool
   {
+    if (!funkin.Preferences.cneCompat) return false;
     if (id == null || data == null) return false;
 
     var path:String = Paths.xml('cne/stages/' + id);
