@@ -16,7 +16,7 @@ import openfl.utils.Assets;
  * 覆盖掉 JSON 里的同名数据，后续 buildStage / addCharacter 完全按 CNE 的语义走。
  *
  * 判定入口：舞台 id（歌曲 metadata 的 `playData.stage`）在同目录下有同名 XML
- * （`assets/data/stages/<id>.xml`）。没有 XML 的舞台一行都不改。
+ * （`assets/data/cne/stages/<id>.xml`）。没有 XML 的舞台一行都不改。
  */
 class CneStageXml
 {
@@ -24,13 +24,13 @@ class CneStageXml
   static var CHAR_TAGS:Array<String> = ['boyfriend', 'bf', 'dad', 'opponent', 'girlfriend', 'gf'];
 
   /**
-   * 舞台 id 对应的 CNE XML 是否存在：`assets/data/stages/<id>.xml`。
+   * 舞台 id 对应的 CNE XML 是否存在：`assets/data/cne/stages/<id>.xml`。
    * 舞台 id 就是歌曲 metadata 里的 `playData.stage`（CNE 的舞台名）。
    */
   public static function existsFor(id:String):Bool
   {
     if (id == null || id.length == 0) return false;
-    return Assets.exists(Paths.xml('stages/' + id), AssetType.TEXT);
+    return Assets.exists(Paths.xml('cne/stages/' + id), AssetType.TEXT);
   }
 
   /**
@@ -52,7 +52,7 @@ class CneStageXml
   {
     if (id == null || data == null) return false;
 
-    var path:String = Paths.xml('stages/' + id);
+    var path:String = Paths.xml('cne/stages/' + id);
     if (!Assets.exists(path, AssetType.TEXT)) return false;
 
     var text:String = Assets.getText(path);

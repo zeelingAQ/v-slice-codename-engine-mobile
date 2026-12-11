@@ -11,7 +11,7 @@ import openfl.utils.Assets;
 /**
  * 让引擎直接读 CNE 的角色 XML（`<!DOCTYPE codename-engine-character>`）。
  *
- * 入口条件：`assets/data/characters/<角色id>.xml` 存在（角色 id 就是歌曲 metadata
+ * 入口条件：`assets/data/cne/characters/<角色id>.xml` 存在（角色 id 就是歌曲 metadata
  * 里 `playData.characters` 用的那个 id）。有 XML 时优先按 XML 构造角色数据，
  * 没有 XML 的角色完全走原来的 JSON 路径，不受影响。
  *
@@ -37,14 +37,14 @@ class CneCharXml
   public static function existsFor(id:String):Bool
   {
     if (id == null || id.length == 0) return false;
-    return Assets.exists(Paths.xml('characters/' + id), AssetType.TEXT);
+    return Assets.exists(Paths.xml('cne/characters/' + id), AssetType.TEXT);
   }
 
   public static function buildFor(id:String):Null<CharacterData>
   {
     if (!existsFor(id)) return null;
 
-    var text:String = Assets.getText(Paths.xml('characters/' + id));
+    var text:String = Assets.getText(Paths.xml('cne/characters/' + id));
     if (text == null) return null;
 
     var root:Xml = null;

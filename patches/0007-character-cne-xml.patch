@@ -7,7 +7,7 @@ index 0928778..57d4761 100644
      //
      var charIdList:Array<String> = DataAssets.listDataFilesInPath('characters/');
 +    // CNE 兼容层：只有 XML、没有 JSON 的角色也要进列表。
-+    for (xmlCharId in DataAssets.listDataFilesInPath('characters/', '.xml'))
++    for (xmlCharId in DataAssets.listDataFilesInPath('cne/characters/', '.xml'))
 +    {
 +      if (!charIdList.contains(xmlCharId)) charIdList.push(xmlCharId);
 +    }
