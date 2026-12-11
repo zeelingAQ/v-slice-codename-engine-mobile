@@ -1,0 +1,15 @@
+--- a/project.hxp
++++ b/project.hxp
+@@ -2220,9 +2220,9 @@
+ 
+   public function getGitModified():Bool
+   {
+-    var branchProcess = new sys.io.Process('git', ['diff', '--quiet']);
+-
+-    return branchProcess.exitCode(true) == 1;
++    // CI 补丁：Windows runner 上 git diff --quiet 会挂死（sys.io.Process 不读管道，
++    // 子进程写满缓冲区即死锁），此处直接返回 false。该函数只用于日志显示，无功能影响。
++    return false;
+   }
+ 
+   public function buildHxCppTools():Void
