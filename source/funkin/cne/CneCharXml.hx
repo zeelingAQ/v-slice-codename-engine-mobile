@@ -215,7 +215,7 @@ class CneCharXml
     var centeredCam:Bool = attr(root, 'centercam') != 'false';
     if (!centeredCam && isAtlas)
     {
-      var atlasSize:Null<Array<Float>> = loadAtlasSize(stripLib(assetPath));
+      var atlasSize:Null<Array<Float>> = loadAtlasSize(assetPath);
       if (atlasSize != null)
       {
         camOffsetX -= atlasSize[0] * 0.5;
@@ -289,7 +289,7 @@ class CneCharXml
     var raw:Null<String> = null;
     try
     {
-      raw = Assets.getText(Paths.file('images/$assetPath.xml', TEXT));
+      raw = Assets.getText(Paths.file('images/${stripLib(assetPath)}.xml', TEXT, libOf(assetPath)));
     }
     catch (e:Dynamic)
     {
@@ -366,7 +366,7 @@ class CneCharXml
     var raw:Null<String> = null;
     try
     {
-      raw = Assets.getText(Paths.file('images/$assetPath/Animation.json', TEXT));
+      raw = Assets.getText(Paths.file('images/${stripLib(assetPath)}/Animation.json', TEXT, libOf(assetPath)));
     }
     catch (e:Dynamic)
     {
@@ -387,12 +387,38 @@ class CneCharXml
     }
   }
 
-  // atlas 资源存在性：两种查法分别对应 preload 与 shared 库
+  static function libOf(path:Null<String>):String
+  {
+    if (path == null) return 'preload';
+    var idx:Int = path.indexOf(':');
+    return idx >= 0 ? path.substr(0, idx) : 'preload';
+  }
+
+  // atlas 资源存在性：必须按「库 + images/路径」查。
+  // 之前带库分支拼的是 assets/<rest>（少了 images/，还没有库前缀），shared 里的图集永远查不到，
+  // 结果 cne-gf 被判成 sparrow，最后在 Paths.getAnimateAtlas 抛 No Animation.json。
   static function atlasExists(assetPath:String):Bool
   {
-    if (assetPath.indexOf(':') >= 0) return Assets.exists('assets/' + Paths.stripLibrary(assetPath) + '/Animation.json', AssetType.TEXT) || Assets.exists('assets/shared/' + Paths.stripLibrary(assetPath) + '/Animation.json', AssetType.TEXT);
-    return Assets.exists('assets/images/$assetPath/Animation.json', AssetType.TEXT)
-      || Assets.exists('shared:assets/shared/images/$assetPath/Animation.json', AssetType.TEXT);
+    var idx:Int = assetPath.indexOf(':');
+    if (idx >= 0)
+    {
+      var lib:String = assetPath.substr(0, idx);
+      var rest:String = Paths.stripLibrary(assetPath);
+      return atlasIn(lib, rest) || atlasIn('shared', rest);
+    }
+    return atlasIn('preload', assetPath) || atlasIn('shared', assetPath);
+  }
+
+  static function atlasIn(lib:String, rest:String):Bool
+  {
+    try
+    {
+      return Assets.exists(Paths.file('images/$rest/Animation.json', AssetType.TEXT, lib));
+    }
+    catch (e:Dynamic)
+    {
+      return false;
+    }
   }
 
   // Animation.json 里的符号名表：trim 后的名 → 真实名
@@ -404,7 +430,7 @@ class CneCharXml
     var raw:Null<String> = null;
     try
     {
-      raw = Assets.getText(Paths.file('images/$assetPath/Animation.json', TEXT));
+      raw = Assets.getText(Paths.file('images/${stripLib(assetPath)}/Animation.json', TEXT, libOf(assetPath)));
     }
     catch (e:Dynamic)
     {
