@@ -1,0 +1,208 @@
+diff --git a/source/funkin/Paths.hx b/source/funkin/Paths.hx
+index 7aca569..aa10f0d 100644
+--- a/source/funkin/Paths.hx
++++ b/source/funkin/Paths.hx
+@@ -143,7 +143,12 @@ class Paths implements ConsoleClass
+   {
+     if (suffix == null) suffix = ''; // no suffix, for a sorta backwards compatibility with older-ish voice files
+ 
+-    return 'songs:assets/songs/${song.toLowerCase()}/Voices$suffix.${Constants.EXT_SOUND}';
++    var base:String = 'songs:assets/songs/${song.toLowerCase()}/';
++    var primary:String = base + 'Voices' + suffix + '.${Constants.EXT_SOUND}';
++    // CNE 模组的音频放在 songs/<id>/song/ 里，比 V-Slice 多一层。
++    var legacy:String = base + 'song/Voices' + suffix + '.${Constants.EXT_SOUND}';
++    if (!openfl.Assets.exists(primary) && openfl.Assets.exists(legacy)) return legacy;
++    return primary;
+   }
+ 
+   /**
+@@ -155,8 +160,15 @@ class Paths implements ConsoleClass
+    */
+   public static function inst(song:String, ?suffix:String = '', withExtension:Bool = true):String
+   {
++    if (suffix == null) suffix = '';
+     var ext:String = withExtension ? '.${Constants.EXT_SOUND}' : '';
+-    return 'songs:assets/songs/${song.toLowerCase()}/Inst$suffix$ext';
++
++    var base:String = 'songs:assets/songs/${song.toLowerCase()}/';
++    var primary:String = base + 'Inst' + suffix + ext;
++    // CNE 模组的音频放在 songs/<id>/song/ 里，比 V-Slice 多一层。
++    var legacy:String = base + 'song/Inst' + suffix + ext;
++    if (!openfl.Assets.exists(primary) && openfl.Assets.exists(legacy)) return legacy;
++    return primary;
+   }
+ 
+   public static function image(key:String, ?library:String):String
+diff --git a/source/funkin/data/song/SongRegistry.hx b/source/funkin/data/song/SongRegistry.hx
+index 03e7ef4..8739090 100644
+--- a/source/funkin/data/song/SongRegistry.hx
++++ b/source/funkin/data/song/SongRegistry.hx
+@@ -109,6 +109,36 @@ class SongRegistry extends BaseRegistry<Song, SongMetadata, SongEntryParams> imp
+         continue;
+       }
+     }
++
++    //
++    // CNE 歌曲（data/cne/songs/<id>/meta.json）
++    //
++    // 这些歌没有 V-Slice 的 `<id>-metadata.json`，上面两轮扫描都扫不到，
++    // 这里补注册一遍。`Song` 构造时 metadata 走 parseEntryMetadata 的 CNE 分支。
++    if (funkin.Preferences.cneCompat)
++    {
++      for (cneId in funkin.cne.CneSong.listIds())
++      {
++        if (entries.exists(cneId)) continue;
++        try
++        {
++          var cneSong:Null<Song> = createEntry(cneId);
++          if (cneSong != null && cneSong.variations.length > 0)
++          {
++            entries.set(cneSong.id, cneSong);
++            log('Loaded CNE song: ${cneId}');
++          }
++          else
++          {
++            log(' WARNING '.bold().bg_yellow() + ' CNE 歌曲 $cneId 没有可用谱面，跳过');
++          }
++        }
++        catch (e:Dynamic)
++        {
++          log(' WARNING '.bold().bg_yellow() + ' CNE 歌曲 $cneId 加载失败：$e');
++        }
++      }
++    }
+   }
+ 
+   /**
+@@ -176,6 +206,17 @@ class SongRegistry extends BaseRegistry<Song, SongMetadata, SongEntryParams> imp
+   {
+     variation = variation == null ? Constants.DEFAULT_VARIATION : variation;
+ 
++    // CNE 歌曲：把 meta.json 翻译成 V-Slice 的 metadata 文本再交给下面的解析器。
++    if (variation == Constants.DEFAULT_VARIATION && funkin.cne.CneSong.hasSong(id) && !funkin.cne.CneSong.hasVsliceMetadata(id))
++    {
++      var cneMetadataText:Null<String> = funkin.cne.CneSong.buildMetadataJson(id);
++      if (cneMetadataText != null)
++      {
++        var cneMetadata:Null<SongMetadata> = parseEntryMetadataRaw(cneMetadataText, 'cne:$id', variation);
++        if (cneMetadata != null) return cleanMetadata(cneMetadata, variation);
++      }
++    }
++
+     var parser = new json2object.JsonParser<SongMetadata>();
+     parser.ignoreUnknownVariables = true;
+ 
+@@ -397,6 +438,17 @@ class SongRegistry extends BaseRegistry<Song, SongMetadata, SongEntryParams> imp
+   {
+     variation = variation == null ? Constants.DEFAULT_VARIATION : variation;
+ 
++    // CNE 歌曲：把 charts/*.json 合并翻译成 V-Slice 的 chart 文本。
++    if (variation == Constants.DEFAULT_VARIATION && funkin.cne.CneSong.hasSong(id) && !funkin.cne.CneSong.hasVsliceChart(id))
++    {
++      var cneChartText:Null<String> = funkin.cne.CneSong.buildChartJson(id);
++      if (cneChartText != null)
++      {
++        var cneChart:Null<SongChartData> = parseEntryChartDataRaw(cneChartText, 'cne:$id', variation);
++        if (cneChart != null) return cleanChartData(cneChart, variation);
++      }
++    }
++
+     var parser = new json2object.JsonParser<SongChartData>();
+     parser.ignoreUnknownVariables = true;
+ 
+@@ -503,6 +555,8 @@ class SongRegistry extends BaseRegistry<Song, SongMetadata, SongEntryParams> imp
+     variation = variation == null ? Constants.DEFAULT_VARIATION : variation;
+     var entryStr:Null<String> = loadEntryMetadataFile(id, variation)?.contents;
+     var entryVersion:Null<thx.semver.Version> = VersionUtil.getVersionFromJSON(entryStr);
++    // CNE 歌曲没有 V-Slice 的 metadata 文件，给它一个“当前版本”让它走正常解析。
++    if (entryVersion == null && funkin.cne.CneSong.hasSong(id)) return SONG_METADATA_VERSION;
+     return entryVersion;
+   }
+ 
+@@ -511,6 +565,7 @@ class SongRegistry extends BaseRegistry<Song, SongMetadata, SongEntryParams> imp
+     variation = variation == null ? Constants.DEFAULT_VARIATION : variation;
+     var entryStr:Null<String> = loadEntryChartFile(id, variation)?.contents;
+     var entryVersion:Null<thx.semver.Version> = VersionUtil.getVersionFromJSON(entryStr);
++    if (entryVersion == null && funkin.cne.CneSong.hasSong(id)) return SONG_CHART_DATA_VERSION;
+     return entryVersion;
+   }
+ 
+diff --git a/source/funkin/data/story/level/LevelRegistry.hx b/source/funkin/data/story/level/LevelRegistry.hx
+index 3d69609..155f80d 100644
+--- a/source/funkin/data/story/level/LevelRegistry.hx
++++ b/source/funkin/data/story/level/LevelRegistry.hx
+@@ -22,6 +22,48 @@ class LevelRegistry extends BaseRegistry<Level, LevelData, LevelEntryParams> imp
+     super('LEVEL', 'levels', LEVEL_DATA_VERSION_RULE);
+   }
+ 
++  /**
++   * 除了扫 `data/levels/*.json`，给只有 CNE 目录的歌曲合成关卡条目。
++   *
++   * Freeplay 只遍历 `LevelRegistry` 再按关卡里的 songs 取歌，所以一首在
++   * `data/cne/songs/<id>/` 里、但没有被任何关卡点名的歌是不会显示出来的。
++   * 这里给每个“既没被点名、也没有同名关卡”的 CNE 歌曲补一个单曲关卡。
++   */
++  override public function loadEntries():Void
++  {
++    super.loadEntries();
++
++    if (!funkin.Preferences.cneCompat) return;
++
++    for (id in funkin.cne.CneSong.listIds())
++    {
++      if (hasEntry(id)) continue;
++      if (isSongCoveredByALevel(id)) continue;
++      try
++      {
++        registerEntry(new Level(id));
++      }
++      catch (e:Dynamic)
++      {
++        trace('[CNE] 关卡 ' + id + ' 合成失败：' + Std.string(e));
++      }
++    }
++  }
++
++  /**
++   * 这个歌曲 id 是否已经被某个关卡点名（有的话就不重复建关卡）。
++   */
++  function isSongCoveredByALevel(songId:String):Bool
++  {
++    for (levelId in entries.keys())
++    {
++      var level:Null<Level> = entries.get(levelId);
++      if (level == null) continue;
++      if (level.getSongs().contains(songId)) return true;
++    }
++    return false;
++  }
++
+   /**
+    * A list of all the story weeks from the base game, in order.
+    * @return Array<String>
+diff --git a/source/funkin/ui/story/Level.hx b/source/funkin/ui/story/Level.hx
+index dfb44e1..6efae1b 100644
+--- a/source/funkin/ui/story/Level.hx
++++ b/source/funkin/ui/story/Level.hx
+@@ -21,7 +21,20 @@ class Level implements IRegistryEntry<LevelData>
+   public function new(id:String, ?params:Dynamic)
+   {
+     this.id = id;
+-    _data = _fetchData(id);
++    // 没有 JSON 时 _fetchData 会抛，只有 CNE 歌曲时靠下面的合成数据兜住。
++    try
++    {
++      _data = _fetchData(id);
++    }
++    catch (e:Dynamic)
++    {
++      _data = null;
++    }
++
++    if (_data == null)
++    {
++      _data = funkin.cne.CneSong.buildLevelData(id);
++    }
+ 
+     if (_data == null)
+     {
