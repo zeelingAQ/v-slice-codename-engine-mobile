@@ -3,7 +3,6 @@ package funkin.cne;
 import flixel.FlxG;
 import flixel.FlxState;
 import flixel.FlxSprite;
-import flixel.math.FlxPoint;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
@@ -104,8 +103,9 @@ class CneScriptedState extends MusicBeatState
       interp.variables.set('FlxText', FlxText);
       interp.variables.set('FlxTween', FlxTween);
       interp.variables.set('FlxEase', FlxEase);
-      interp.variables.set('FlxPoint', FlxPoint);
       interp.variables.set('FlxTimer', FlxTimer);
+      // FlxPoint 是 abstract，不能直接注入；给一个工厂函数代替。
+      interp.variables.set('point', function(x:Float = 0, y:Float = 0) return new flixel.math.FlxPoint(x, y));
 
       interp.variables.set('Conductor', Conductor);
       interp.variables.set('state', this);
