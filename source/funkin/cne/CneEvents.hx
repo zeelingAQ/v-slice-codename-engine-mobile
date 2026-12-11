@@ -32,13 +32,24 @@ class CneEvents
 {
   public static inline var ROOT:String = 'cne/songs/';
 
+  // 事件文件双路径：cne/songs/<id>/events 优先，其次 CNE 原生的 songs/<id>/events
+  static function eventsKey(songId:String):String
+  {
+    for (dir in ['cne/songs/', 'songs/'])
+    {
+      var key:String = dir + songId + '/events';
+      if (Assets.exists(Paths.json(key), AssetType.TEXT)) return key;
+    }
+    return ROOT + songId + '/events';
+  }
+
   /**
    * 读取一首 CNE 歌的事件并翻译，返回 V-Slice 的 `events` 数组（已按时间升序）。
    * 没有 events.json 就返回空数组。
    */
   public static function buildEvents(songId:String):Array<Dynamic>
   {
-    var data:Null<Dynamic> = readJson(ROOT + songId + '/events');
+    var data:Null<Dynamic> = readJson(eventsKey(songId));
     if (data == null) return [];
     return convert(dynamicArray(field(data, 'events')));
   }
@@ -74,7 +85,7 @@ class CneEvents
       }
     ];
 
-    var data:Null<Dynamic> = readJson(ROOT + songId + '/events');
+    var data:Null<Dynamic> = readJson(eventsKey(songId));
     if (data == null) return result;
 
     var curBpm:Float = defaultBpm;

@@ -29,17 +29,37 @@ class CneStageXml
    */
   public static function listIds():Array<String>
   {
-    return funkin.util.assets.DataAssets.listDataFilesInPath('cne/stages/', '.xml');
+    var ids:Array<String> = [];
+    // 同时扫 V-Slice 侧的 data/cne/stages 和 CNE 原生的 data/stages，移植模组时不用搬文件。
+    for (dir in ['cne/stages/', 'stages/'])
+    {
+      for (id in funkin.util.assets.DataAssets.listDataFilesInPath(dir, '.xml'))
+      {
+        if (!ids.contains(id)) ids.push(id);
+      }
+    }
+    return ids;
   }
 
   /**
    * 舞台 id 对应的 CNE XML 是否存在：`assets/data/cne/stages/<id>.xml`。
    * 舞台 id 就是歌曲 metadata 里的 `playData.stage`（CNE 的舞台名）。
    */
+  // 舞台同样支持 CNE 原生路径：data/stages/<name>.xml 可以直接用，不用复制到 data/cne/stages。
+  static function findXml(id:String):Null<String>
+  {
+    if (id == null || id.length == 0) return null;
+    for (dir in ['cne/stages', 'stages'])
+    {
+      var p:String = Paths.xml('$dir/$id');
+      if (Assets.exists(p, AssetType.TEXT)) return p;
+    }
+    return null;
+  }
+
   public static function existsFor(id:String):Bool
   {
-    if (id == null || id.length == 0) return false;
-    return Assets.exists(Paths.xml('cne/stages/' + id), AssetType.TEXT);
+    return findXml(id) != null;
   }
 
   /**
@@ -62,8 +82,8 @@ class CneStageXml
     if (!funkin.Preferences.cneCompat) return false;
     if (id == null || data == null) return false;
 
-    var path:String = Paths.xml('cne/stages/' + id);
-    if (!Assets.exists(path, AssetType.TEXT)) return false;
+    var path:String = findXml(id);
+    if (path == null) return false;
 
     var text:String = Assets.getText(path);
     if (text == null) return false;
@@ -144,9 +164,8 @@ class CneStageXml
     var folder:String = readStr(root, 'folder');
     if (folder == null) folder = '';
     if (folder.length > 0 && !folder.endsWith('/')) folder += '/';
-    // CNE 里图片是 `images/<folder><sprite>`，本引擎对应 `shared/images/cne/<folder><sprite>`，
-    // 所以资源键统一是 `cne/<folder><sprite>`。
-    var assetBase:String = 'cne/' + folder;
+    // 资源双布局：优先 `shared/images/cne/<folder><sprite>`（我们自己搬过来的那份），
+    // 找不到就直接用 CNE 原生的 `images/<folder><sprite>`，这样移植原版模组不用改路径。
 
     var rebuilt:Array<StageDataProp> = [];
     for (node in root.elements())
@@ -162,7 +181,7 @@ class CneStageXml
       var prop:StageDataProp = findByName(data.props, propName);
       if (prop == null)
       {
-        prop = makeProp(assetBase + image, zIndex);
+        prop = makeProp(resolveAssetPath(folder, image), zIndex);
       }
       prop.name = propName;
       prop.zIndex = zIndex;
@@ -390,6 +409,14 @@ class CneStageXml
       Reflect.setField(data, 'cne', cne);
     }
     Reflect.setField(cne, 'positionBasis', 'vslice');
+  }
+
+  // 舞台资源键：cne/ 前缀那份优先，没有就退回 CNE 原生的 <folder><sprite>
+  static function resolveAssetPath(folder:String, image:String):String
+  {
+    var prefixed:String = 'cne/' + folder + image;
+    if (Assets.exists(Paths.image(prefixed), AssetType.IMAGE)) return prefixed;
+    return folder + image;
   }
 
   static function findByName(props:Array<StageDataProp>, name:String):Null<StageDataProp>

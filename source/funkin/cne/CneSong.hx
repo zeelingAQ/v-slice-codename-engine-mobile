@@ -33,20 +33,35 @@ class CneSong
   public static function listIds():Array<String>
   {
     var result:Array<String> = [];
-    for (path in funkin.util.assets.DataAssets.listDataFilesInPath(ROOT, '.json'))
+    // 同时扫 cne/songs 和 CNE 原生的 songs/，移植模组时把整个目录放进来就能认。
+    for (dir in ['cne/songs/', 'songs/'])
     {
-      var parts:Array<String> = path.split('/');
-      if (parts.length != 2) continue;
-      if (parts[1] != 'meta') continue;
-      if (!result.contains(parts[0])) result.push(parts[0]);
+      for (path in funkin.util.assets.DataAssets.listDataFilesInPath(dir, '.json'))
+      {
+        var parts:Array<String> = path.split('/');
+        if (parts.length != 2) continue;
+        if (parts[1] != 'meta') continue;
+        if (!result.contains(parts[0])) result.push(parts[0]);
+      }
     }
     return result;
+  }
+
+  // 歌曲文件双路径：先 cne/songs/<id>/<rel>，再 CNE 原生的 songs/<id>/<rel>
+  static function songKey(id:String, rel:String):String
+  {
+    for (dir in ['cne/songs/', 'songs/'])
+    {
+      var key:String = dir + id + '/' + rel;
+      if (Assets.exists(Paths.json(key), AssetType.TEXT)) return key;
+    }
+    return ROOT + id + '/' + rel;
   }
 
   public static function hasSong(id:String):Bool
   {
     if (id == null || id.length == 0) return false;
-    return Assets.exists(Paths.json(ROOT + id + '/meta'), AssetType.TEXT);
+    return Assets.exists(Paths.json(songKey(id, 'meta')), AssetType.TEXT);
   }
 
   /**
@@ -69,7 +84,7 @@ class CneSong
   {
     if (!funkin.Preferences.cneCompat) return null;
 
-    var meta:Dynamic = readJson(ROOT + id + '/meta');
+    var meta:Dynamic = readJson(songKey(id, 'meta'));
     if (meta == null) return null;
 
     var custom:Dynamic = field(meta, 'customValues');
@@ -79,7 +94,7 @@ class CneSong
     var firstChart:Dynamic = null;
     for (diff in diffs)
     {
-      firstChart = readJson(ROOT + id + '/charts/' + diff);
+      firstChart = readJson(songKey(id, 'charts/' + diff));
       if (firstChart != null) break;
     }
 
@@ -191,7 +206,7 @@ class CneSong
   {
     if (!funkin.Preferences.cneCompat) return null;
 
-    var meta:Dynamic = readJson(ROOT + id + '/meta');
+    var meta:Dynamic = readJson(songKey(id, 'meta'));
     if (meta == null) return null;
 
     var diffs:Array<String> = stringArray(field(meta, 'difficulties'));
@@ -203,7 +218,7 @@ class CneSong
 
     for (diff in diffs)
     {
-      var chart:Dynamic = readJson(ROOT + id + '/charts/' + diff);
+      var chart:Dynamic = readJson(songKey(id, 'charts/' + diff));
       if (chart == null) continue;
 
       var speed:Float = num(field(chart, 'scrollSpeed'), 2.0);
@@ -283,7 +298,7 @@ class CneSong
   {
     if (!funkin.Preferences.cneCompat) return null;
 
-    var meta:Dynamic = readJson(ROOT + id + '/meta');
+    var meta:Dynamic = readJson(songKey(id, 'meta'));
     if (meta == null) return null;
 
     var title:Null<String> = str(field(meta, 'displayName'));

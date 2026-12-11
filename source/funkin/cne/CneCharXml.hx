@@ -44,10 +44,22 @@ class CneCharXml
   static inline var DEFAULT_INTERVAL:Float = 4;
   static inline var STEPS_PER_BEAT:Float = 4;
 
+  // 除了 V-Slice 侧的 data/cne/characters，也直接吃 CNE 原生模组的 data/characters，
+  // 移植时不用再把 XML 复制、改名、加包装属性。
+  static function findXml(id:String):Null<String>
+  {
+    if (id == null || id.length == 0) return null;
+    for (dir in ['cne/characters', 'characters'])
+    {
+      var p:String = Paths.xml('$dir/$id');
+      if (Assets.exists(p, AssetType.TEXT)) return p;
+    }
+    return null;
+  }
+
   public static function existsFor(id:String):Bool
   {
-    if (id == null || id.length == 0) return false;
-    return Assets.exists(Paths.xml('cne/characters/' + id), AssetType.TEXT);
+    return findXml(id) != null;
   }
 
   public static function buildFor(id:String):Null<CharacterData>
@@ -55,7 +67,7 @@ class CneCharXml
     if (!funkin.Preferences.cneCompat) return null;
     if (!existsFor(id)) return null;
 
-    var text:String = Assets.getText(Paths.xml('cne/characters/' + id));
+    var text:String = Assets.getText(findXml(id));
     if (text == null) return null;
 
     var root:Xml = null;
@@ -83,14 +95,24 @@ class CneCharXml
     // V-Slice 里角色分两类：sparrow（按帧名前缀取帧）与 animateatlas（flxanimate 图集）。
     // CNE 的 XML 没有这个概念，用 type="animateatlas" 显式声明；不写默认 sparrow。
     var charType:Null<String> = attr(root, 'type');
+
+    // 没写 type 时按资源形态自动判定：目录里有 flxanimate 的 Animation.json 就当 atlas，
+    // 否则按 Sparrow（png+xml）。移植 CNE 模组时不需要手写 type="animateatlas"。
     var isAtlas:Bool = (charType == 'animateatlas');
+    if (charType == null && assetPath.indexOf(':') < 0)
+    {
+      if (atlasExists(assetPath)) isAtlas = true;
+    }
     var dataRenderType:CharacterRenderType = isAtlas ? CharacterRenderType.AnimateAtlas : CharacterRenderType.Sparrow;
     var dataAnimType:String = isAtlas ? 'symbol' : 'framelabel';
 
-    // flxanimate 走 Paths.getLibrary()，assetPath 不带 "库:路径" 时会被当成 preload，
-    // 解析成 assets/images/...（引擎内置），mod 的 shared/images 永远找不到，图集静默不加载。
-    // 这里只给 atlas 补 shared 前缀，sparrow 仍走 Paths.image 的 null 库回退，不受影响。
-    if (isAtlas && assetPath.indexOf(':') < 0) assetPath = 'shared:' + assetPath;
+    // flxanimate 走 Paths.getLibrary()：assetPath 不带 "库:路径" 时按 preload 解析。
+    // 所以先看 Animation.json 落在哪个库（CNE 原生模组在 preload，我们自己的在 shared），
+    // 在 shared 才补前缀。
+    if (isAtlas && assetPath.indexOf(':') < 0 && atlasExists('shared:' + assetPath))
+    {
+      assetPath = 'shared:' + assetPath;
+    }
 
     // 两套偏移体系：
     //   cne（默认）  character 级 x/y 按 CNE 的方向取负（见下面 offsets），每条 anim 的 x/y 原样；
@@ -363,6 +385,14 @@ class CneCharXml
     {
       return null;
     }
+  }
+
+  // atlas 资源存在性：两种查法分别对应 preload 与 shared 库
+  static function atlasExists(assetPath:String):Bool
+  {
+    if (assetPath.indexOf(':') >= 0) return Assets.exists('assets/' + Paths.stripLibrary(assetPath) + '/Animation.json', AssetType.TEXT) || Assets.exists('assets/shared/' + Paths.stripLibrary(assetPath) + '/Animation.json', AssetType.TEXT);
+    return Assets.exists('assets/images/$assetPath/Animation.json', AssetType.TEXT)
+      || Assets.exists('shared:assets/shared/images/$assetPath/Animation.json', AssetType.TEXT);
   }
 
   // Animation.json 里的符号名表：trim 后的名 → 真实名
