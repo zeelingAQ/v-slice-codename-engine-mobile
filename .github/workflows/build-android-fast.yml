@@ -152,13 +152,18 @@ jobs:
         run: |
           Push-Location C:\w\engine
           $sw = [Diagnostics.Stopwatch]::StartNew()
-          $args = @('run','lime','build','android','-final','-DEXCLUDE_ARMV7','-DFEATURE_TOUCH_CONTROLS','-DNO_FEATURE_COMPRESSED_TEXTURES')
+          $objDir = 'C:\w\engine\export\release\android\obj'
+          $binDir = 'C:\w\engine\export\release\android\bin'
+          $args = @('run','lime','build','android','-final','-DEXCLUDE_ARMV7','-DFEATURE_TOUCH_CONTROLS','-DNO_FEATURE_COMPRESSED_TEXTURES','-verbose')
           $p = Start-Process -FilePath 'haxelib' -ArgumentList $args -NoNewWindow -PassThru
           while (-not $p.HasExited) {
             Start-Sleep -Seconds 30
-            if (-not $p.HasExited) {
-              Write-Host ("[{0}] 编译进行中，已运行 {1:N1} 分钟" -f (Get-Date -Format 'HH:mm:ss'), $sw.Elapsed.TotalMinutes)
-            }
+            if ($p.HasExited) { break }
+            $cpp = @(Get-ChildItem $objDir -Recurse -Filter *.cpp -ErrorAction SilentlyContinue).Count
+            $obj = @(Get-ChildItem $objDir -Recurse -Include *.o,*.obj -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.cpp.o' }).Count
+            $so  = Get-ChildItem $binDir -Recurse -Include *.so,*.apk -ErrorAction SilentlyContinue | Measure-Object Length -Sum
+            $soMb = if ($so) { [math]::Round($so.Sum/1MB,1) } else { 0 }
+            Write-Host ("[{0}] {1:N1} 分钟 | 已生成 cpp {2} | 已产出目标文件 {3} | 产物 {4} MB" -f (Get-Date -Format 'HH:mm:ss'), $sw.Elapsed.TotalMinutes, $cpp, $obj, $soMb)
           }
           Write-Host ("[{0}] 编译结束，退出码 {1}，总耗时 {2:N1} 分钟" -f (Get-Date -Format 'HH:mm:ss'), $p.ExitCode, $sw.Elapsed.TotalMinutes)
           if ($p.ExitCode -ne 0) { throw "安卓编译失败 exit=$($p.ExitCode)" }
