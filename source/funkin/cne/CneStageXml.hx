@@ -177,7 +177,36 @@ class CneStageXml
     if (rebuilt.length > 0) data.props = rebuilt;
 
     markBasisCne(data);
+    fillCharDefaults(data);
     return true;
+  }
+
+  /**
+   * `new StageData()` 的 `makeDefaultCharacters()` 只给 characters 填了
+   * zIndex / scale / position / cameraOffsets，`scroll` / `alpha` / `angle` 都是 null。
+   * `Stage.addCharacter()` 里这几个字段是按非 Null 的 Float / Array 直接用的
+   * （`character.scrollFactor.x = stageCharData.scroll[0]`、
+   * `character.alpha = stageCharData.angle`），cpp 目标读到 null 就是
+   * `Null Object Reference`。纯 XML 舞台没有 JSON 帮忙填默认值，所以这里必须补满。
+   */
+  static function fillCharDefaults(data:StageData):Void
+  {
+    if (data.characters == null) return;
+    fillCharOne(data.characters.bf, [770.0, 100.0], [-100.0, -100.0]);
+    fillCharOne(data.characters.dad, [100.0, 100.0], [100.0, -100.0]);
+    fillCharOne(data.characters.gf, [400.0, 130.0], [0.0, 0.0]);
+  }
+
+  static function fillCharOne(c:Dynamic, defPos:Array<Float>, defCam:Array<Float>):Void
+  {
+    if (c == null) return;
+    // 用 Reflect 判 null：这几个字段在 cpp 上被包成 Float/Array，直接 `== null` 不可靠。
+    if (Reflect.field(c, 'position') == null) Reflect.setField(c, 'position', defPos);
+    if (Reflect.field(c, 'cameraOffsets') == null) Reflect.setField(c, 'cameraOffsets', defCam);
+    if (Reflect.field(c, 'scroll') == null) Reflect.setField(c, 'scroll', [1.0, 1.0]);
+    if (Reflect.field(c, 'scale') == null) Reflect.setField(c, 'scale', 1.0);
+    if (Reflect.field(c, 'alpha') == null) Reflect.setField(c, 'alpha', 1.0);
+    if (Reflect.field(c, 'angle') == null) Reflect.setField(c, 'angle', 0.0);
   }
 
   static function applyChar(data:StageData, side:String, node:Xml):Void
