@@ -1,0 +1,194 @@
+name: build-android-probe
+
+# 手机版独立仓库 / 独立工作流，与电脑版仓库完全解耦，互不影响。
+# 构建主机沿用已验证可行的 windows-2022（lime fork 的宿主二进制在这条链上能编出来），
+# 再用同一套工具链交叉编译 Android arm64。
+# 官方触屏模式启用：-DFEATURE_TOUCH_CONTROLS（自定义 CNE 触屏不再参与编译）
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '要测的 overlay 提交'
+        required: true
+
+jobs:
+  android:
+    runs-on: windows-2022
+    timeout-minutes: 240
+    steps:
+      - name: Checkout overlay repo
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Enable long path support
+        shell: pwsh
+        run: |
+          Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -Type DWord -Force
+          git config --system core.longpaths true
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+
+      - name: Clone Funkin (zeelingAQ fork, pinned)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path C:\w | Out-Null
+          # 必须是「普通分支克隆」：git init + fetch --depth 1 <sha> + checkout FETCH_HEAD 会得到
+          # detached 的浅仓库，lime/hxcpp 在里面的 git 调用会异常拖慢乃至挂死（实测同一台机器
+          # 从 24 分钟退化到 43 分钟还没进 haxe）。
+          git -c core.autocrlf=false clone --depth 1 --branch main https://github.com/zeelingAQ/Funkin.git C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw '拉取 Funkin fork 失败' }
+          $head = git -C C:\w\engine rev-parse HEAD
+          Write-Host "HEAD: $($head.Substring(0,7))"
+          if ($head -notlike '309c0aa36f049fa56c550611c269e67ba5764bf1*') {
+            Write-Host '主线已前进，切到 pin 提交'
+            git -C C:\w\engine -c core.autocrlf=false fetch --depth 1 origin 309c0aa36f049fa56c550611c269e67ba5764bf1
+            git -C C:\w\engine checkout FETCH_HEAD
+          }
+
+      - name: Fetch official assets submodule
+        shell: pwsh
+        run: |
+          Push-Location C:\w\engine
+          git -c core.autocrlf=false submodule update --init --depth 1 --recommend-shallow assets
+          if ($LASTEXITCODE -ne 0) { throw 'assets 子模块拉取失败' }
+          git submodule update --init --depth 1 --recommend-shallow art 2>$null
+          if (-not (Test-Path 'art\readme.txt')) {
+            New-Item -ItemType Directory -Force -Path 'art' | Out-Null
+            Set-Content -Path 'art\readme.txt' -Value 'placeholder'
+          }
+          Pop-Location
+
+      - name: Apply CNE overlay
+        shell: pwsh
+        run: ./tools/apply_overlay.ps1 -Engine "C:\w\engine"
+
+      - name: Post-overlay fixes (hxc / character assetPath / stage paths)
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: 'utf-8'
+        run: |
+          python tools/verify_assets.py C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw 'overlay 资源校验失败（官方数据被覆盖或 cne 图路径不对）' }
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.7
+
+      - name: Setup JDK 17 (Gradle needs >= 11, runner default is Java 8)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install libraries
+        shell: pwsh
+        run: |
+          haxelib setup C:\haxelib
+          if (Test-Path C:\w\engine\.haxelib) { Remove-Item -Recurse -Force C:\w\engine\.haxelib }
+          ./tools/install_deps.ps1 -Engine "C:\w\engine"
+          Push-Location C:\w\libs\hxcpp\git\tools\hxcpp
+          haxe compile.hxml
+          if ($LASTEXITCODE -ne 0) { throw 'hxcpp 工具编译失败' }
+          Pop-Location
+
+      - name: Get lime native libs (prebuilt first, fallback to source build)
+        id: limendll
+        shell: pwsh
+        run: |
+          $lime = 'C:\w\libs\lime\git'
+          git -C $lime submodule update --init --recursive --depth 1
+          if ($LASTEXITCODE -ne 0) { throw 'lime 子模块拉取失败' }
+
+          $prebuilt = $false
+          $url = 'https://github.com/zeelingAQ/funkin-lime-ndll/releases/download/lime-268dacfb/lime-ndll.zip'
+          try {
+            Invoke-WebRequest -Uri $url -OutFile lime-ndll.zip -UseBasicParsing
+            Expand-Archive lime-ndll.zip -DestinationPath "$lime\ndll" -Force
+            $prebuilt = (Test-Path "$lime\ndll\Windows64\lime.ndll") -and (Test-Path "$lime\ndll\Android")
+            Write-Host "预编译包: Windows64=$(Test-Path "$lime\ndll\Windows64\lime.ndll") Android=$(Test-Path "$lime\ndll\Android")"
+          } catch {
+            Write-Host "预编译包不可用，回退到源码编译: $_"
+          }
+
+          if (-not $prebuilt) {
+            $env:CL = '/std:c++20 /EHsc'
+            Push-Location C:\w\engine
+            haxelib --global run lime setup
+            haxelib --global run lime rebuild cpp -64
+            if ($LASTEXITCODE -ne 0) { throw 'lime 原生库编译失败' }
+            Pop-Location
+          }
+          "prebuilt=$($prebuilt.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Get-ChildItem "$lime\ndll" -Recurse -Filter *.ndll | Select-Object FullName, Length
+
+      - name: Configure Android SDK / NDK
+        shell: pwsh
+        run: |
+          Write-Host "SDK=$env:ANDROID_HOME"
+          Write-Host "NDK=$env:ANDROID_NDK_LATEST_HOME"
+          if (-not $env:ANDROID_NDK_LATEST_HOME) { throw '缺少 Android NDK' }
+          Push-Location C:\w\engine
+          haxelib run lime config ANDROID_SDK $env:ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT $env:ANDROID_NDK_LATEST_HOME
+          haxelib run lime config JAVA_HOME $env:JAVA_HOME
+          haxelib run lime config ANDROID_SETUP true
+          Pop-Location
+
+      - name: Build lime native for Android (only if prebuilt missing)
+        if: steps.limendll.outputs.prebuilt != 'true'
+        shell: pwsh
+        run: |
+          $lime = 'C:\w\libs\lime\git'
+          Push-Location C:\w\engine
+          haxelib run lime rebuild android -64
+          if ($LASTEXITCODE -ne 0) { throw 'lime android 原生库编译失败' }
+          Pop-Location
+          Get-ChildItem "$lime\ndll\Android" | Select-Object Name, Length
+
+      - name: Build APK (official touch controls ON)
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          Push-Location C:\w\engine
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $objDir  = 'C:\w\engine\export\release\android\obj'
+          $binDir  = 'C:\w\engine\export\release\android\bin'
+          $astcDir = 'C:\w\engine\astc-textures'
+          $args = @('run','lime','build','android','-final','-DEXCLUDE_ARMV7','-DFEATURE_TOUCH_CONTROLS')
+          $p = Start-Process -FilePath 'haxelib' -ArgumentList $args -NoNewWindow -PassThru
+          while (-not $p.HasExited) {
+            Start-Sleep -Seconds 30
+            if ($p.HasExited) { break }
+            $astc = @(Get-ChildItem $astcDir -Recurse -Filter *.astc -ErrorAction SilentlyContinue).Count
+            $cpp  = @(Get-ChildItem $objDir -Recurse -Filter *.cpp -ErrorAction SilentlyContinue).Count
+            $o    = @(Get-ChildItem $objDir -Recurse -Include *.o,*.obj -ErrorAction SilentlyContinue).Count
+            $out  = Get-ChildItem $binDir -Recurse -Include *.so,*.apk -ErrorAction SilentlyContinue | Measure-Object Length -Sum
+            $outMb = if ($out) { [math]::Round($out.Sum/1MB,1) } else { 0 }
+            Write-Host ("[{0}] {1:N1} 分钟 | astc {2} | cpp {3} | 目标文件 {4} | 产物 {5} MB" -f (Get-Date -Format 'HH:mm:ss'), $sw.Elapsed.TotalMinutes, $astc, $cpp, $o, $outMb)
+          }
+          Write-Host ("[{0}] 编译结束，退出码 {1}，总耗时 {2:N1} 分钟" -f (Get-Date -Format 'HH:mm:ss'), $p.ExitCode, $sw.Elapsed.TotalMinutes)
+          if ($p.ExitCode -ne 0) { throw "安卓编译失败 exit=$($p.ExitCode)" }
+          Pop-Location
+
+      - name: Collect APK
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Get-ChildItem -Path C:\w\engine\export -Recurse -Include *.apk,*.aab -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "$($_.FullName)  $([math]::Round($_.Length/1MB,1)) MB"
+            Copy-Item $_.FullName out\
+          }
+          Get-ChildItem out | Select-Object Name, Length
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: androidBuild
+          path: out/*
+          if-no-files-found: warn
