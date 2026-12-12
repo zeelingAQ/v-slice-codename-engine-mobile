@@ -23,12 +23,19 @@ Get-ChildItem -LiteralPath (Join-Path $repo 'patches') -Filter *.patch | Sort-Ob
   Write-Host "  [patch] $($_.Name)"
 }
 
-# 2) CNE 兼容层
-$layerSrc = Join-Path $repo 'source\funkin\cne'
-$layerDst = Join-Path $Engine 'source\funkin\cne'
-New-Item -ItemType Directory -Force -Path $layerDst | Out-Null
-Copy-Item -Path (Join-Path $layerSrc '*') -Destination $layerDst -Recurse -Force
-Write-Host "  [layer] source\funkin\cne"
+# 2) source 整树：CNE 兼容层（funkin/cne）+ CNE 原生类迁移（funkin/game、funkin/backend...）+ shim
+#    CNE 的目录（game/backend/editors/menus/options/savedata）与 V-Slice 不重叠，
+#    唯一的冲突文件 funkin/import.hx 不在本仓库里（CNE 的全局注入已按目录拆成各自的 import.hx）。
+$srcRoot = Join-Path $repo 'source'
+if (Test-Path $srcRoot) {
+  Get-ChildItem -LiteralPath $srcRoot -Directory | ForEach-Object {
+    $dst = Join-Path $Engine ('source\' + $_.Name)
+    New-Item -ItemType Directory -Force -Path $dst | Out-Null
+    Copy-Item -Path (Join-Path $_.FullName '*') -Destination $dst -Recurse -Force
+  }
+  Copy-Item -Path (Join-Path $srcRoot '*.hx') -Destination (Join-Path $Engine 'source') -Force -ErrorAction SilentlyContinue
+}
+Write-Host "  [layer] source tree (cne overlay + native classes)"
 
 # 3) 数据与资源：preload/data（谱面/舞台/角色）、shared/images、songs
 $overlay = Join-Path $repo 'overlay'
