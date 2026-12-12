@@ -1,0 +1,30 @@
+diff --git a/hmm.json b/hmm.json
+--- a/hmm.json
++++ b/hmm.json
+@@ -147,9 +147,11 @@
+       "version": "1.3.0"
+     },
+     {
+-      "name": "hscript",
+-      "type": "haxelib",
+-      "version": "2.5.0"
++      "name": "hscript-improved",
++      "type": "git",
++      "dir": null,
++      "ref": "8eb7e4ba3068046e3004e364647e9a8c70c92405",
++      "url": "https://github.com/CodenameCrew/hscript-improved"
+     },
+     {
+       "name": "hxjsonast",
+diff --git a/project.hxp b/project.hxp
+--- a/project.hxp
++++ b/project.hxp
+@@ -1292,7 +1292,7 @@
+     }
+ 
+     addHaxelib('polymod'); // Modding framework
+-    addHaxelib('hscript'); // CNE 舞台脚本宿主（funkin.cne.CneScriptHost）
++    addHaxelib('hscript-improved'); // CNE 舞台脚本宿主（funkin.cne.CneScriptHost），需 improved 的 IHScriptCustomBehaviour/CustomClass
+     addHaxelib('flixel-animate'); // Texture atlas rendering
+ 
+     addHaxelib('json2object'); // JSON parsing
