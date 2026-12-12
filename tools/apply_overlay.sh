@@ -15,9 +15,13 @@ for p in "$REPO"/patches/*.patch; do
   echo "  [patch] $(basename "$p")"
 done
 
-mkdir -p "$ENGINE/source/funkin/cne"
-cp -r "$REPO/source/funkin/cne/." "$ENGINE/source/funkin/cne/"
-echo "  [layer] source/funkin/cne"
+# 整树拷贝（与 Windows 的 apply_overlay.ps1 对齐）：CNE 原生类树 + 按目录 import.hx + shim
+while IFS= read -r f; do
+  rel="${f#$REPO/source/}"
+  mkdir -p "$ENGINE/source/$(dirname "$rel")"
+  cp "$f" "$ENGINE/source/$rel"
+done < <(find "$REPO/source" -type f -name "*.hx")
+echo "  [layer] source/ 整树 $(find "$REPO/source" -type f -name "*.hx" | wc -l) 个文件"
 
 for sub in preload shared songs; do
   [ -d "$REPO/overlay/$sub" ] || continue
