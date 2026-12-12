@@ -85,6 +85,62 @@ class CneEntry
     return hasCneStage(diff.stage);
   }
 
+  static var booted:Bool = false;
+
+  /**
+   * CNE 侧的运行前置全部由 CNE 自己的 `Main.loadGameSettings()` 建立
+   * （`Paths.assetsTree`、`Paths.init()`、Conductor、EventManager、Options、FunkinSave、ModsFolder）。
+   * 我们是从 V-Slice 的 LoadingState 横插进 CNE 的 PlayState，没走过 CNE 的 Main，
+   * 所以这里必须补一次；否则 `Paths.getFolderContent()` 会直接踩 `assetsTree == null`。
+   */
+  public static function bootstrap():Void
+  {
+    if (booted) return;
+    booted = true;
+
+    funkin.backend.system.Main.loadGameSettings();
+
+    var tree = funkin.backend.assets.Paths.assetsTree;
+    if (tree == null) return;
+
+    // 等价于 CNE 的 MainState.create() 里重建资源树 + 装载当前模组的那一段
+    tree.reset();
+    funkin.backend.assets.ModsFolder.currentModFolder = cneMod;
+    if (cneMod != null)
+    {
+      var lib = funkin.backend.assets.ModsFolder.loadModLib(funkin.backend.assets.ModsFolder.modsPath + cneMod, cneMod);
+      if (lib != null) tree.addLibrary(lib);
+    }
+
+    funkin.backend.system.Flags.load();
+  }
+
+  /**
+   * V-Slice 的歌名与 CNE 模组里 `songs/<name>/` 的目录名不一定一致（模组里常见 `cne-xxx` 前缀）。
+   * 这里按「精确 → 包含 → 唯一候选」的顺序找一个能对上 Inst 的目录名。
+   */
+  static function resolveSongName(id:String):String
+  {
+    #if sys
+    if (cneMod == null) return id;
+
+    var root = '${funkin.backend.assets.ModsFolder.modsPath}$cneMod/songs';
+    if (!sys.FileSystem.exists(root) || !sys.FileSystem.isDirectory(root)) return id;
+
+    var found:Array<String> = [];
+    for (d in sys.FileSystem.readDirectory(root))
+    {
+      if (!sys.FileSystem.isDirectory('$root/$d')) continue;
+      if (sys.FileSystem.exists('$root/$d/Inst.ogg') || sys.FileSystem.exists('$root/$d/song/Inst.ogg')) found.push(d);
+    }
+
+    if (found.contains(id)) return id;
+    for (f in found) if (f.indexOf(id) != -1 || id.indexOf(f) != -1) return f;
+    if (found.length == 1) return found[0];
+    #end
+    return id;
+  }
+
   /**
    * SongDifficulty（V-Slice）→ ChartData（CNE）。
    *
@@ -128,7 +184,7 @@ class CneEntry
     oppNotes.sort((a, b) -> (a.time > b.time) ? 1 : ((a.time < b.time) ? -1 : 0));
 
     var meta:ChartMetaData = {
-      name: diff.song.id,
+      name: resolveSongName(diff.song.id),
       displayName: diff.songName,
       bpm: diff.getStartingBPM(),
       difficulties: [diff.difficulty]
@@ -155,6 +211,8 @@ class CneEntry
    */
   public static function startCnePlayState(diff:SongDifficulty):FlxState
   {
+    bootstrap();
+
     var chart:ChartData = buildChart(diff);
 
     instPath = diff.getInstPath();

@@ -155,14 +155,26 @@ class Paths
 
 	inline static public function voices(song:String, ?difficulty:String, ?suffix:String = "", ?ext:OneOfTwo<String, Array<String>>) {
 		if (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
-		var diff = getPath('songs/$song/song/Voices$suffix-${difficulty}', null, ext != null ? ext : Flags.SOUND_EXTS);
-		return Assets.exists(diff) ? diff : getPath('songs/$song/song/Voices$suffix', null, ext != null ? ext : Flags.SOUND_EXTS);
+		var exts = ext != null ? ext : Flags.SOUND_EXTS;
+		var diff = getPath('songs/$song/song/Voices$suffix-${difficulty}', null, exts);
+		if (Assets.exists(diff)) return diff;
+		var plain = getPath('songs/$song/song/Voices$suffix', null, exts);
+		if (Assets.exists(plain)) return plain;
+		// [unify] 有些 CNE 模组把音频直接放在 songs/<song>/ 下（没有 song/ 子目录）
+		var flat = getPath('songs/$song/Voices$suffix', null, exts);
+		return Assets.exists(flat) ? flat : plain;
 	}
 
 	inline static public function inst(song:String, ?difficulty:String, ?suffix:String = "", ?ext:OneOfTwo<String, Array<String>>) {
 		if (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
-		var diff = getPath('songs/$song/song/Inst$suffix-${difficulty}', null, ext != null ? ext : Flags.SOUND_EXTS);
-		return Assets.exists(diff) ? diff : getPath('songs/$song/song/Inst$suffix', null, ext != null ? ext : Flags.SOUND_EXTS);
+		var exts = ext != null ? ext : Flags.SOUND_EXTS;
+		var diff = getPath('songs/$song/song/Inst$suffix-${difficulty}', null, exts);
+		if (Assets.exists(diff)) return diff;
+		var plain = getPath('songs/$song/song/Inst$suffix', null, exts);
+		if (Assets.exists(plain)) return plain;
+		// [unify] 有些 CNE 模组把音频直接放在 songs/<song>/ 下（没有 song/ 子目录）
+		var flat = getPath('songs/$song/Inst$suffix', null, exts);
+		return Assets.exists(flat) ? flat : plain;
 	}
 
 	static public function image(key:String, ?library:String, checkForAtlas:Bool = true, ?ext:OneOfTwo<String, Array<String>>) {
