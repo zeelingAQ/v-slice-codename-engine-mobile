@@ -182,6 +182,38 @@ class CneCharXml
       return null;
     }
 
+    // CNE 的 dance() 在同时有 danceLeft+danceRight 时每拍交替播放（Character.hx:170）。
+    // 两者指向同一个符号时（gf 常见：都指 "GF Dancing Beat"），V-Slice 的 animation.play
+    // 按动画名切换会把播放头重置到第 0 帧，每拍跳一次，看起来就是一卡一卡。
+    // 合并成一条循环 idle：播放头连续，观感与 CNE 一致。
+    var cneDanceLeft:Null<AnimationData> = null;
+    var cneDanceRight:Null<AnimationData> = null;
+    var cneHasIdle:Bool = false;
+    for (a in anims)
+    {
+      if (a.name == 'danceLeft')
+      {
+        cneDanceLeft = a;
+      }
+      else if (a.name == 'danceRight')
+      {
+        cneDanceRight = a;
+      }
+      else if (a.name == 'idle')
+      {
+        cneHasIdle = true;
+      }
+    }
+    if (cneDanceLeft != null && cneDanceRight != null && !cneHasIdle
+      && Std.string(cneDanceLeft.prefix) == Std.string(cneDanceRight.prefix)
+      && cneDanceLeft.frameRate == cneDanceRight.frameRate)
+    {
+      cneDanceLeft.name = 'idle';
+      cneDanceLeft.looped = true;
+      anims.remove(cneDanceRight);
+      trace('[CNE] $id: danceLeft/danceRight 同指 ${cneDanceLeft.prefix}，合并为循环 idle');
+    }
+
     // 排查用：一眼看出这个人物的 XML 到底读到了几条动画、有没有 dance
     var danceMode:String = 'idle';
     for (a in anims)
@@ -212,7 +244,12 @@ class CneCharXml
     // atlas 的尺寸能直接从 Animation.json 的 MD.W/H 拿到，这里静态补偿到 cameraOffsets 上。
     var camOffsetX:Float = num(root, 'camx', 0);
     var camOffsetY:Float = num(root, 'camy', 0);
-    var centeredCam:Bool = attr(root, 'centercam') != 'false';
+    // CNE 的默认值不是「居中」，而是 !isAnimate（Character.hx:432）：
+    // sparrow（isAnimate=false）取中点，atlas（isAnimate=true）取左上角；XML 显式写 centercam 才覆盖。
+    // 之前这里默认 true，导致没写 centercam 的 atlas 角色（QT 的 dad/gf）被当成居中，
+    // 相机取景点比 CNE 偏了半个角色尺寸。
+    var centercamAttr:Null<String> = attr(root, 'centercam');
+    var centeredCam:Bool = (centercamAttr != null) ? (centercamAttr == 'true') : !isAtlas;
     if (!centeredCam && isAtlas)
     {
       var atlasSize:Null<Array<Float>> = loadAtlasSize(assetPath);

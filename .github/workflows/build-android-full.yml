@@ -30,9 +30,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path C:\w | Out-Null
-          git -c core.autocrlf=false clone --depth 1 https://github.com/FunkinCrew/Funkin.git C:\w\engine
-          if ($LASTEXITCODE -ne 0) { throw '克隆 Funkin 失败' }
-          Write-Host "HEAD: $(git -C C:\w\engine rev-parse --short HEAD)"
+          git -c core.autocrlf=false clone --depth 1 --branch main https://github.com/zeelingAQ/Funkin.git C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw '克隆 Funkin fork 失败' }
+          $head = git -C C:\w\engine rev-parse HEAD
+          Write-Host "HEAD: $($head.Substring(0,7))"
+          if ($head -notlike '309c0aa36f049fa56c550611c269e67ba5764bf1*') {
+            Write-Host '主线已前进，切到 pin 提交'
+            git -C C:\w\engine -c core.autocrlf=false fetch --depth 1 origin 309c0aa36f049fa56c550611c269e67ba5764bf1
+            git -C C:\w\engine checkout FETCH_HEAD
+          }
 
       - name: Fetch official assets submodule
         shell: pwsh
@@ -59,6 +65,8 @@ jobs:
         run: |
           python tools/verify_assets.py C:\w\engine
           if ($LASTEXITCODE -ne 0) { throw 'overlay 资源校验失败（官方数据被覆盖或 cne 图路径不对）' }
+          python tools/point_libs.py C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw 'hmm.json 依赖重定向失败（flixel-unified）' }
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
