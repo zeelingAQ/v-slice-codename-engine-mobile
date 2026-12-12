@@ -1,0 +1,173 @@
+package funkin.cne;
+
+#if CNE_GAME
+
+import flixel.FlxState;
+import funkin.backend.chart.ChartData;
+import funkin.backend.chart.ChartData.ChartStrumLine;
+import funkin.backend.chart.ChartData.ChartStrumLineType;
+import funkin.backend.chart.ChartData.ChartMetaData;
+import funkin.backend.chart.ChartData.ChartNote;
+import funkin.play.song.Song.SongDifficulty;
+
+/**
+ * 双系统入口（B 批）。
+ *
+ * 职责只有三件：
+ *  1. 判断"当前这个模组是不是 CNE 模组"（看 mods/ 下有没有 data/cne/，以及这首歌的舞台 XML 在不在）；
+ *  2. 把 V-Slice 已经解析好的谱面（SongDifficulty）转成 CNE 的 ChartData；
+ *  3. 把 CNE 的 PlayState 拉起来，让位置/相机/动画全部由 CNE 自己算。
+ *
+ * 这一层不做坐标换算，也不读 CNE 格式的谱面 —— 一份谱面两套引擎读，是这个类的全部意义。
+ */
+class CneEntry
+{
+  /** 探测到的 CNE modpack 目录名（mods/ 下的一级目录），null = 当前不是 CNE 模组 */
+  public static var cneMod:Null<String> = null;
+
+  /** 当前是否已经接管到 CNE 的 PlayState */
+  public static var active:Bool = false;
+
+  /** V-Slice 侧解析出的音频虚拟路径，交给 CNE 的 Paths 直接使用（CNE 自己的 songs/<name>/song/ 布局与 V-Slice 不同） */
+  public static var instPath:Null<String> = null;
+  public static var voicesPath:Null<String> = null;
+
+  static var probed:Bool = false;
+
+  /**
+   * 探测 CNE 模组。只看目录结构，不读任何配置，保证不依赖 Polymod 的加载顺序。
+   */
+  public static function probe():Null<String>
+  {
+    if (probed) return cneMod;
+    probed = true;
+
+    #if sys
+    var root = './mods';
+    if (sys.FileSystem.exists(root) && sys.FileSystem.isDirectory(root))
+    {
+      for (m in sys.FileSystem.readDirectory(root))
+      {
+        var base = '$root/$m';
+        if (!sys.FileSystem.isDirectory(base)) continue;
+        if (sys.FileSystem.exists('$base/data/cne'))
+        {
+          cneMod = m;
+          return cneMod;
+        }
+      }
+    }
+    #end
+
+    return null;
+  }
+
+  public static function hasCneStage(stage:String):Bool
+  {
+    #if sys
+    if (cneMod == null || stage == null || stage == '') return false;
+    return sys.FileSystem.exists('./mods/$cneMod/data/cne/stages/$stage.xml');
+    #else
+    return false;
+    #end
+  }
+
+  /**
+   * 这首歌该不该进 CNE 分支。
+   * 三个条件：开关允许、模组里有 data/cne/、这首歌用的舞台在 data/cne/stages/ 里真有 XML。
+   * 第三条是关键 —— 舞台 XML 缺了，CNE 的 Stage 建不出来，硬进会白屏。
+   */
+  public static function shouldUseCne(diff:SongDifficulty):Bool
+  {
+    if (diff == null) return false;
+    if (!funkin.Preferences.cneCompat) return false;
+    if (probe() == null) return false;
+    return hasCneStage(diff.stage);
+  }
+
+  /**
+   * SongDifficulty（V-Slice）→ ChartData（CNE）。
+   *
+   * 映射关系：
+   *  - V-Slice 的 note.data 0-3 是玩家侧、4-7 是对手侧；CNE 用两条 strumLine + note.id(0-3)
+   *  - time / length 单位都是毫秒，直接搬
+   *  - 音色（noteStyle）先统一成普通音符（type = 0）
+   */
+  public static function buildChart(diff:SongDifficulty):ChartData
+  {
+    var playerChars:Array<String> = [];
+    var oppChars:Array<String> = [];
+
+    if (diff.characters != null)
+    {
+      if (diff.characters.player != null && diff.characters.player != '') playerChars.push(diff.characters.player);
+      if (diff.characters.opponent != null && diff.characters.opponent != '') oppChars.push(diff.characters.opponent);
+    }
+
+    var playerNotes:Array<ChartNote> = [];
+    var oppNotes:Array<ChartNote> = [];
+
+    if (diff.notes != null)
+    {
+      for (n in diff.notes)
+      {
+        if (n == null) continue;
+        var d:Int = n.data;
+        var isOpp:Bool = (d >= 4);
+        var note:ChartNote = {
+          time: n.time,
+          id: isOpp ? (d - 4) : d,
+          type: 0,
+          sLen: n.length
+        };
+        if (isOpp) oppNotes.push(note) else playerNotes.push(note);
+      }
+    }
+
+    playerNotes.sort((a, b) -> (a.time > b.time) ? 1 : ((a.time < b.time) ? -1 : 0));
+    oppNotes.sort((a, b) -> (a.time > b.time) ? 1 : ((a.time < b.time) ? -1 : 0));
+
+    var meta:ChartMetaData = {
+      name: diff.song.id,
+      displayName: diff.songName,
+      bpm: diff.getStartingBPM(),
+      difficulties: [diff.difficulty]
+    };
+
+    var chart:ChartData = {
+      strumLines: [
+        {characters: oppChars, type: ChartStrumLineType.OPPONENT, notes: oppNotes, position: 'opponent'},
+        {characters: playerChars, type: ChartStrumLineType.PLAYER, notes: playerNotes, position: 'player'}
+      ],
+      events: [],
+      meta: meta,
+      codenameChart: true,
+      stage: diff.stage,
+      scrollSpeed: diff.scrollSpeed,
+      noteTypes: []
+    };
+
+    return chart;
+  }
+
+  /**
+   * 拉起 CNE 的 PlayState。返回 FlxState，调用方直接 switchState。
+   */
+  public static function startCnePlayState(diff:SongDifficulty):FlxState
+  {
+    var chart:ChartData = buildChart(diff);
+
+    instPath = diff.getInstPath();
+    active = true;
+
+    funkin.game.PlayState.SONG = chart;
+    funkin.game.PlayState.difficulty = diff.difficulty;
+    funkin.game.PlayState.variation = diff.variation;
+    funkin.game.PlayState.isStoryMode = false;
+    funkin.game.PlayState.fromMods = (cneMod != null);
+
+    return new funkin.game.PlayState();
+  }
+}
+
+#end
