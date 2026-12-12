@@ -12,11 +12,23 @@ $repoDir = 'C:\w\libs'
 New-Item -ItemType Directory -Force -Path $repoDir | Out-Null
 
 $deps = (Get-Content (Join-Path $Engine 'hmm.json') -Raw | ConvertFrom-Json).dependencies
+
+# 自维护 fork 的依赖重定向（与 Windows 侧 point_libs.py 保持一致）
+$overrides = @{
+  'flixel' = @{ url = 'https://github.com/zeelingAQ/flixel-unified.git'; ref = 'a63ae27e97642bba5fb12979c2971a339956ce44' }
+  'lime'   = @{ url = 'https://github.com/zeelingAQ/lime-unified.git';   ref = '0f737569afa56f7c8dc3b660f9a360c4486304dc' }
+}
 Write-Host "依赖总数: $($deps.Count)"
 $failed = @()
 
 foreach ($d in $deps) {
   $name = $d.name
+  if ($overrides.ContainsKey($name)) {
+    $d.type = 'git'
+    $d.url  = $overrides[$name].url
+    $d.ref  = $overrides[$name].ref
+    Write-Host "[override] $name -> $($d.url) @ $($d.ref.Substring(0,7))"
+  }
   if ($d.type -eq 'haxelib') {
     $ok = $false
     for ($i = 1; $i -le $Retry; $i++) {
