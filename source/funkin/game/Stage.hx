@@ -141,11 +141,11 @@ class Stage extends FlxBasic implements IBeatReceiver {
 						var isSolid = node.name == "solid";
 
 						var spr = new FunkinSprite();
-						(isSolid ? spr.makeSolid : spr.makeGraphic)(
-							Std.parseInt(node.att.width),
-							Std.parseInt(node.att.height),
-							(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1
-						);
+						var __w:Int = Std.parseInt(node.att.width);
+						var __h:Int = Std.parseInt(node.att.height);
+						var __col:Int = (node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1;
+						if (isSolid) spr.makeSolid(__w, __h, __col);
+						else spr.makeGraphic(__w, __h, __col);
 
 						if (isSolid) tempRemove(node.x, "updateHitbox");
 						for (a in ["width", "height", "color"]) tempRemove(node.x, a);

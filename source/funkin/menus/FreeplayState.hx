@@ -301,27 +301,10 @@ class FreeplayState extends MusicBeatState
 			if (curPlayingInst != (curPlayingInst = Paths.inst(curSong.name, curDifficulties[curDifficulty], curSong.instSuffix))) {
 				var data = FlxSoundData.fromAssetKey(curPlayingInst, true);
 
-				if (Options.streamedMusic || disableAsyncLoading) {
-					if (data != null && autoplayShouldPlay) {
-						if (!Options.streamedMusic && data.isStreamable) data.buffer.load();
-
-						FlxG.sound.playMusic(data, 0);
-						Conductor.changeBPM(curSong.bpm, curSong.beatsPerMeasure, curSong.stepsPerBeat);
-					}
-				}
-				else if (data != null) {
-					if (data.isStreamable) {
-						data.buffer.loadAsync((_) -> {
-							if (!autoplayShouldPlay) return;
-
-							FlxG.sound.playMusic(data, 0);
-							Conductor.changeBPM(curSong.bpm, curSong.beatsPerMeasure, curSong.stepsPerBeat);
-						});
-					}
-					else if (autoplayShouldPlay) {
-						FlxG.sound.playMusic(data, 0);
-						Conductor.changeBPM(curSong.bpm, curSong.beatsPerMeasure, curSong.stepsPerBeat);
-					}
+				// [兼容层] 统一库没有「流式 / 异步预载」两条路径：解码统一交给 lime/openfl
+				if (data != null && autoplayShouldPlay) {
+					FlxG.sound.playMusic(data, 0);
+					Conductor.changeBPM(curSong.bpm, curSong.beatsPerMeasure, curSong.stepsPerBeat);
 				}
 			}
 

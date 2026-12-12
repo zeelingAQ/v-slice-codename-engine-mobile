@@ -163,11 +163,11 @@ final class CrashHandler {
 	static function silencePlayState(play:Dynamic) { // [mig] 原为 PlayState（游戏组），A/B 批用 Dynamic
 		silence(play.scripts);
 		if (play.strumLines != null) {
-			for (line in play.strumLines.members) {
+			for (line in (cast play.strumLines.members : Array<Dynamic>)) {
 				if (line == null) continue;
 				try if (line.vocals != null) line.vocals.pause() catch (_:Dynamic) {}
 				if (line.characters == null) continue;
-				for (character in line.characters)
+				for (character in (cast line.characters : Array<Dynamic>))
 					if (character != null) silence(character.scripts);
 			}
 		}

@@ -1,5 +1,7 @@
 package funkin.editors.character;
 
+import funkin.backend.utils.XmlAttrs;
+
 import haxe.xml.Printer;
 import funkin.game.Character;
 import funkin.editors.ui.UIImageExplorer.ImageSaveData;
@@ -77,7 +79,7 @@ class CharacterCreationScreen extends UISubstateWindow {
 		var imageSaveData = imageList.getSaveDatas();
 
 		var xml:Xml = Xml.createElement("character");
-		xml.attributeOrder = Character.characterProperties.copy();
+		XmlAttrs.setOrder(xml, Character.characterProperties.copy());
 
 		if(imageSaveData.length == 1){
 			var imgData = imageSaveData[0];
@@ -123,7 +125,7 @@ class CharacterCreationScreen extends UISubstateWindow {
 		// Add said animations >:D
 		for (anim => found in animationsFound) {
 			var animXml:Xml = Xml.createElement('anim');
-			animXml.attributeOrder = Character.characterAnimProperties;
+			XmlAttrs.setOrder(animXml, Character.characterAnimProperties);
 
 			animXml.set("name", anim);
 			animXml.set("anim", found.getDefault(animationList[0]));

@@ -63,7 +63,7 @@ class RadioButton extends TextOption {
 	override function draw() {
 		if (radio.animation.curAnim != null) {
 			var offset = offsets[radio.animation.curAnim.name];
-			if (offset != null) radio.frameOffset.set(offset.x, offset.y);
+			if (offset != null) radio.offset.set(offset.x, offset.y); // [兼容层] FlxSprite 无 frameOffset，退化为 offset
 		}
 		super.draw();
 	}

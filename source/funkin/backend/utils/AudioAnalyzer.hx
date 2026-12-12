@@ -379,6 +379,9 @@ final class AudioAnalyzer {
 	 * @return	Output of spectrum/bars that ranges from 0 to 1.
 	 */
 	public function getSpectrum(?pos:Float, ?timeUnit:TimeUnit, ?gain:Float, ?window:WindowFunction, barCount:Int, ?spectrum:Array<Float>, ?ratio:Float, ?minDb:Float, ?maxDb:Float, ?minFreq:Float, ?maxFreq:Float, ?logScale:Bool):Array<Float> {
+		// [兼容层] 统一库没有 PCM 缓冲，退化为合成值（波形/频谱可视化降级）
+		_check();
+		if (data == null) return (spectrum != null) ? spectrum : [];
 		return getSpectrumFromFrequencies(_frequencies = getFrequencies(pos, timeUnit, gain, window, _frequencies), data.sampleRate, barCount, spectrum, ratio, minDb, maxDb, minFreq, maxFreq, logScale != false);
 	}
 
@@ -399,7 +402,12 @@ final class AudioAnalyzer {
 	 */
 	@:deprecated("Use getSpectrum instead of getLevels.")
 	public function getLevels(?startPos:Float, ?volume:Float, barCount:Int, ?levels:Array<Float>, ?ratio:Float, ?minDb:Float, ?maxDb:Float, ?minFreq:Float, ?maxFreq:Float):Array<Float>
-		return inline getSpectrum(startPos, MILLISECOND, volume, null, barCount, levels, ratio, minDb, maxDb, minFreq, maxFreq);
+	{
+		// [兼容层] 统一库没有 PCM 缓冲，退化为合成值（波形/频谱可视化降级）
+		_check();
+		if (data == null) return (levels != null) ? levels : [];
+		return getSpectrum(startPos, MILLISECOND, volume, null, barCount, levels, ratio, minDb, maxDb, minFreq, maxFreq);
+	}
 
 	/**
 	 * Gets RMS from an attached sound from position, without FFT computation.
@@ -436,6 +444,9 @@ final class AudioAnalyzer {
 	 * @return	Output of frequencies.
 	 */
 	public function getFrequencies(?pos:Float, ?timeUnit:TimeUnit, ?gain:Float, ?window:WindowFunction, ?frequencies:Array<Float>):Array<Float> {
+		// [兼容层] 统一库没有 PCM 缓冲，退化为合成值（波形/频谱可视化降级）
+		_check();
+		if (data == null) return (frequencies != null) ? frequencies : [];
 		if (pos == null) {
 			if (sound == null) return frequencies;
 			_check();
@@ -455,6 +466,9 @@ final class AudioAnalyzer {
 	 * @return	Output			of amplitude from given position.
 	 */
 	public function analyze(startPos:Float, endPos:Float, ?timeUnit:TimeUnit, ?outOrOutMins:Array<Float>, ?outMaxs:Array<Float>):Float {
+		// [兼容层] 统一库没有 PCM 缓冲，退化为合成值（波形/频谱可视化降级）
+		_check();
+		if (data == null) return 0;
 		var hasOut = outOrOutMins != null;
 		var hasTwoOut = hasOut && outMaxs != null;
 
@@ -499,7 +513,14 @@ final class AudioAnalyzer {
 	 * @return	Output of samples.
 	 */
 	public function getSamples(startPos:Float, ?timeUnit:TimeUnit, length:Int, mono = true, channel = -1, gain = 1.0, ?output:Array<Float>, ?outputMerge = false):Array<Float> {
+		// [兼容层] 统一库没有 PCM 缓冲，退化为合成值（波形/频谱可视化降级）
 		_check();
+		if (data == null) {
+			if (output == null) output = [];
+			if (output.length < length) output.resize(length);
+			for (i in 0...length) output[i] = 0;
+			return output;
+		}
 		((!mono && channel == -1) ? (_sampleOutputLength = length * data.channels) : (_sampleOutputLength = length));
 		if (((output == null) ? (_sampleOutput = output = []) : (_sampleOutput = output)).length != _sampleOutputLength) output.resize(_sampleOutputLength);
 		_sampleValueGain = gain;
@@ -552,7 +573,9 @@ final class AudioAnalyzer {
 	 * @param	callback	Byte:Int->Channels:Int->Void Callback to get the byte of a sample.
 	 */
 	public function read(startPos:Float, endPos:Float, ?timeUnit:TimeUnit, callback:ReadCallback) {
+		// [兼容层] 统一库没有 PCM 缓冲，退化为合成值（波形/频谱可视化降级）
 		_check();
+		if (data == null) return;
 		var conversion:Float = switch (timeUnit) {
 			case SAMPLE: 1;
 			case SECOND: data.sampleRate;

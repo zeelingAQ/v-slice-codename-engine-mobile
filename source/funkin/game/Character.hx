@@ -1,5 +1,7 @@
 package funkin.game;
 
+import funkin.backend.utils.XmlAttrs;
+
 import sys.FileSystem;
 import flixel.util.FlxSpriteUtil;
 import openfl.display.Graphics;
@@ -32,7 +34,7 @@ import flixel.graphics.frames.FlxFramesCollection;
 
 using StringTools;
 
-class Character extends FunkinSprite implements IBeatReceiver implements IOffsetCompatible implements IPrePostDraw {
+class Character extends FunkinSprite implements IBeatReceiver implements IPrePostDraw {
 	public var isPlayer:Bool = false;
 	public var curCharacter:String = Flags.DEFAULT_CHARACTER;
 	public var sprite:String = Flags.DEFAULT_CHARACTER;
@@ -476,7 +478,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 
 	public inline function buildXML(?animsOrder:Array<String>):Xml {
 		var xml:Xml = Xml.createElement("character");
-		xml.attributeOrder = characterProperties.copy();
+		XmlAttrs.setOrder(xml, characterProperties.copy());
 
 		if (globalOffset.x != 0) xml.set("x", Std.string(FlxMath.roundDecimal(globalOffset.x, 2)));
 		if (globalOffset.y != 0) xml.set("y", Std.string(FlxMath.roundDecimal(globalOffset.y, 2)));
@@ -519,7 +521,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 
 		for (anim in anims) {
 			var animXml:Xml = Xml.createElement('anim');
-			animXml.attributeOrder = characterAnimProperties;
+			XmlAttrs.setOrder(animXml, characterAnimProperties);
 
 			animXml.set("name", anim.name);
 			animXml.set("anim", anim.anim);
@@ -541,8 +543,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 		}
 
 		for (name => val in extra)
-			if (!xml.attributeOrder.contains(name)) {
-				xml.attributeOrder.push(name);
+			if (!XmlAttrs.has(xml, name)) {
 				xml.set(name, Std.string(val));
 			}
 

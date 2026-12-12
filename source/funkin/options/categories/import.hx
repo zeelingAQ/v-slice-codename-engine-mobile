@@ -1,4 +1,11 @@
 #if !macro
+package funkin.options.categories;
+
+// [mig] 原 CNE 的目录级注入（选项菜单的分类树），拆分时被覆盖过，这里补回
+import funkin.options.TreeMenu;
+import funkin.options.TreeMenuScreen;
+import funkin.options.type.*;
+
 // [mig] CNE 的全局注入，原在 funkin/import.hx；按目录分发，避免与 V-Slice 的 funkin/import.hx 冲突
 import funkin.backend.assets.Paths;
 import funkin.backend.MusicBeatState;

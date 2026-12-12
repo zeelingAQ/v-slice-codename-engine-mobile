@@ -43,9 +43,10 @@ class UIWarningSubstate extends MusicBeatSubstate {
 	public override function create() {
 		for(c in FlxG.cameras.list) {
 			// Prevent adding a shader if it already has one
-			@:privateAccess if(c._filters != null) {
+			var existingFilters:Array<Dynamic> = c.filters == null ? [] : cast c.filters;
+			if(existingFilters.length > 0) {
 				var shouldSkip = false;
-				for(filter in c._filters) {
+				for(filter in existingFilters) {
 					if(filter is ShaderFilter) {
 						var filter:ShaderFilter = cast filter;
 						if(filter.shader is CustomShader) {

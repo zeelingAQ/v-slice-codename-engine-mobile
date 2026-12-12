@@ -9,6 +9,9 @@ import openfl.ui.MouseCursor;
 class UISprite extends FlxSprite {
 	public var members:Array<FlxBasic> = [];
 
+	/** [兼容层] CNE 的 per-anim 帧偏移（官方 FlxSprite 无此字段）**/
+	public var frameOffset(default, null):FlxPoint = FlxPoint.get();
+
 	private var __lastDrawCameras:Array<FlxCamera> = [];
 	private var __rect:FlxRect = new FlxRect();
 

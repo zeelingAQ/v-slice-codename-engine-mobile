@@ -635,13 +635,11 @@ class Charter extends UIState {
 		// TODO: MAYBE MAKE WAVEFORMS WORK TOO FOR STREAMED SOUNDS??
 
 		var data = FlxSoundData.fromAssetKey(Paths.inst(__song, __diff, PlayState.SONG.meta.instSuffix), false);
-		if (data.isStreamable) data.buffer.load();
 
 		FlxG.sound.setMusic(FlxG.sound.load(data));
 
 		if (Assets.exists(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix))) {
 			data = FlxSoundData.fromAssetKey(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix), false);
-			if (data.isStreamable) data.buffer.load();
 
 			vocals = FlxG.sound.load(data);
 		}
@@ -651,7 +649,7 @@ class Charter extends UIState {
 			vocals.alive = vocals.exists = true;
 		}
 
-		vocals.muted = !PlayState.SONG.meta.needsVoices;
+		vocals.volume = PlayState.SONG.meta.needsVoices ? 1 : 0; // [兼容层] 统一库的 FlxSound 无 muted 字段，用 volume 等价静音
 		vocals.group = FlxG.sound.defaultMusicGroup;
 
 		gridBackdrops.createGrids(PlayState.SONG.strumLines.length);

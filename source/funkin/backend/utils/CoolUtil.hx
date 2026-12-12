@@ -809,7 +809,7 @@ final class CoolUtil
 		spr.velocity.set();
 		spr.drag.set();
 		spr.antialiasing = FlxSprite.defaultAntialiasing;
-		spr.frameOffset.set();
+		// [兼容层] FlxSprite 无 frameOffset（重置 offset 会影响对齐，这里跳过）
 		FlxTween.cancelTweensOf(spr);
 	}
 

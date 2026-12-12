@@ -1,10 +1,9 @@
 diff --git a/project.hxp b/project.hxp
 --- a/project.hxp
 +++ b/project.hxp
-@@ -999,1 +999,6 @@
-+    // [0020] 双系统入口已就位，但 CNE_GAME 暂不打开：CNE 的类是按 CNE 自家 flixel/lime 写的，
-+    // 在统一库上实测 239 处 API 缺失（音频 PCM / XML attributeOrder / shader / AssetLibrary.tag）。
-+    // 兼容层实验在分支 cne-game-batch 上继续，main 保持可构建。
-+    // setHaxedef("CNE_GAME", "1");
-+    // setHaxedef("REGION", "1");
+@@ -999,1 +999,5 @@
++    // [0020] 双系统：CNE_GAME 打开后走 CneEntry 分派（实验分支）
++    // 兼容层进行中，main 上保持关闭
++    setHaxedef("CNE_GAME", "1");
++    setHaxedef("REGION", "1");
      setHaxedef("funkin", VERSION);

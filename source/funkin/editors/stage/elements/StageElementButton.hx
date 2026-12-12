@@ -1,5 +1,7 @@
 package funkin.editors.stage.elements;
 
+import funkin.backend.utils.XmlAttrs;
+
 import flixel.util.FlxColor;
 import haxe.xml.Access;
 
@@ -233,7 +235,7 @@ class StageElementButton extends UIButton {
 	public function cleanupXML() {
 		var defaults = getDefaults();
 		var queuedPoints = [];
-		xml.x.attributeOrder = getAttributeOrder();
+		XmlAttrs.setOrder(xml.x, getAttributeOrder());
 		for (a in xml.x.attributes()) {
 			var attribIsPoint:Bool = isPoint(a);
 			var attrib = attribIsPoint ? a.substring(0, a.length - 1) : a;

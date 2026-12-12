@@ -1,5 +1,7 @@
 package funkin.editors.stage;
 
+import funkin.backend.utils.XmlAttrs;
+
 import flixel.math.FlxAngle;
 import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
@@ -651,7 +653,7 @@ class StageEditor extends UIState {
 		saveToXml(xml, "folder", stage.spritesParentFolder);
 		saveToXml(xml, "startCamPosX", stage.startCam.x, 0);
 		saveToXml(xml, "startCamPosY", stage.startCam.y, 0);
-		xml.attributeOrder = ["name", "folder", "zoom", "startCamPosX", "startCamPosY"];
+		XmlAttrs.setOrder(xml, ["name", "folder", "zoom", "startCamPosX", "startCamPosY"]);
 
 		for(prop in stage.extra.keys())
 			if(!Stage.DEFAULT_ATTRIBUTES.contains(prop) && !prop.startsWith("stageEditor."))

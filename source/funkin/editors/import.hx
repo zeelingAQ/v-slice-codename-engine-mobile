@@ -1,4 +1,13 @@
 #if !macro
+package funkin.editors;
+
+// [mig] 原 CNE 的目录级注入（编辑器 UI），拆分时被覆盖过，这里补回
+import flixel.math.FlxPoint;
+import funkin.editors.ui.*;
+import funkin.editors.ui.notifications.*;
+
+using funkin.editors.ui.UIUtil;
+
 // [mig] CNE 的全局注入，原在 funkin/import.hx；按目录分发，避免与 V-Slice 的 funkin/import.hx 冲突
 import funkin.backend.assets.Paths;
 import funkin.backend.MusicBeatState;

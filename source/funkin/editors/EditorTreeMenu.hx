@@ -25,8 +25,8 @@ class EditorTreeMenu extends funkin.options.TreeMenu {
 	}
 
 	public inline function setBackgroundRotation(rotation:Float) {
-		bg.rotation = rotation;
-		bg.velocity.set(85, 0).degrees = bg.rotation;
+		bg.angle = rotation;
+		bg.velocity.set(85, 0).degrees = bg.angle;
 	}
 
 	override function exit() {

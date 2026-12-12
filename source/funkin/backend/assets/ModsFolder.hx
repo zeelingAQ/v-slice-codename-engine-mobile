@@ -11,7 +11,7 @@ import openfl.utils.AssetLibrary;
 import openfl.utils.AssetManifest;
 
 using StringTools;
-#if MOD_SUPPORT
+#if sys
 import sys.FileSystem;
 #end
 
@@ -86,7 +86,7 @@ class ModsFolder {
 	 * @param force Whenever the mod should be reloaded if it has already been loaded
 	 */
 	public static function loadModLib(path:String, force:Bool = false, ?modName:String) {
-		#if MOD_SUPPORT
+		#if sys
 		for (ext in Flags.ALLOWED_ZIP_EXTENSIONS) {
 			if (!FileSystem.exists('$path.$ext')) continue;
 			return loadLibraryFromZip('$path'.toLowerCase(), '$path.$ext', force, modName);
@@ -123,7 +123,7 @@ class ModsFolder {
 
 	public static function getModsList(?sortingOptions:ModSortingOptions):Array<String> {
 		var mods:Array<String> = [];
-		#if MOD_SUPPORT
+		#if sys
 		// Mods directory does not exist yet, create it
 		if (!FileSystem.exists(modsPath)) FileSystem.createDirectory(modsPath);
 		
@@ -206,7 +206,7 @@ class ModsFolder {
 		return openLib;
 	}
 
-	#if MOD_SUPPORT
+	#if sys
 	public static function loadLibraryFromFolder(libName:String, folder:String, force:Bool = false, ?modName:String, ?tag:AssetSource = MODS) {
 		return prepareModLibrary(libName, new ModsFolderLibrary(folder, libName, modName), force, tag);
 	}

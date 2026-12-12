@@ -1,7 +1,7 @@
 package funkin.backend.system;
 
 import funkin.backend.system.console.ConsoleCommandManager;
-#if MOD_SUPPORT
+#if sys
 import sys.FileSystem;
 #end
 import flixel.FlxState;
@@ -45,7 +45,7 @@ class MainState extends FlxState {
 
 		Paths.assetsTree.reset();
 
-		#if MOD_SUPPORT
+		#if sys
 		inline function isDirectory(path:String):Bool
 			return FileSystem.exists(path) && FileSystem.isDirectory(path);
 
@@ -116,7 +116,7 @@ class MainState extends FlxState {
 		#end
 		funkin.backend.scripting.Script.staticVariables.clear();
 
-		#if MOD_SUPPORT
+		#if sys
 		for (addon in _lowPriorityAddons)
 			loadLib(addon.path, ltrim(addon.name, "[LOW]"));
 		

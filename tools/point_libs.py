@@ -8,10 +8,10 @@ import sys
 import os
 
 FLIXEL_URL = "https://github.com/zeelingAQ/flixel-unified.git"
-FLIXEL_REF = "a63ae27e97642bba5fb12979c2971a339956ce44"
+FLIXEL_REF = "8529c3d44c5017db84a9bc984c2da8156f1b1284"
 
 LIME_URL = "https://github.com/zeelingAQ/lime-unified.git"
-LIME_REF = "0f737569afa56f7c8dc3b660f9a360c4486304dc"
+LIME_REF = "8a327c058e847fe17e176e11c32934e7bd3c82f1"
 
 TARGETS = [
     ("flixel", FLIXEL_URL, FLIXEL_REF),

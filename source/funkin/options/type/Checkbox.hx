@@ -65,7 +65,7 @@ class Checkbox extends TextOption {
 	override function draw() {
 		if (checkbox.animation.curAnim != null) {
 			var offset = offsets[checkbox.animation.curAnim.name];
-			if (offset != null) checkbox.frameOffset.set(offset.x, offset.y);
+			if (offset != null) checkbox.offset.set(offset.x, offset.y); // [兼容层] FlxSprite 无 frameOffset，退化为 offset
 		}
 		super.draw();
 	}

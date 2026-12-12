@@ -369,7 +369,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 
 			for (c in characters)
 				if (c.lastAnimContext != DANCE)
-					c.__lockAnimThisFrame = true;
+					@:privateAccess c.__lockAnimThisFrame = true;
 
 			notes.forEachAlive(__inputProcessPressed);
 		}
@@ -534,7 +534,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 				s.cpu = b;
 		return cpu = b;
 	}
-	private inline function set_animSuffix(str:String):String {
+	inline function set_animSuffix(str:String):String {
 		for(s in members)
 			if (s != null)
 				s.animSuffix = str;

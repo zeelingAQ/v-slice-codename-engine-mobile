@@ -15,8 +15,8 @@ $deps = (Get-Content (Join-Path $Engine 'hmm.json') -Raw | ConvertFrom-Json).dep
 
 # 自维护 fork 的依赖重定向（与 Windows 侧 point_libs.py 保持一致）
 $overrides = @{
-  'flixel' = @{ url = 'https://github.com/zeelingAQ/flixel-unified.git'; ref = 'a63ae27e97642bba5fb12979c2971a339956ce44' }
-  'lime'   = @{ url = 'https://github.com/zeelingAQ/lime-unified.git';   ref = '0f737569afa56f7c8dc3b660f9a360c4486304dc' }
+  'flixel' = @{ url = 'https://github.com/zeelingAQ/flixel-unified.git'; ref = '8529c3d44c5017db84a9bc984c2da8156f1b1284' }
+  'lime'   = @{ url = 'https://github.com/zeelingAQ/lime-unified.git';   ref = '8a327c058e847fe17e176e11c32934e7bd3c82f1' }
 }
 Write-Host "依赖总数: $($deps.Count)"
 $failed = @()

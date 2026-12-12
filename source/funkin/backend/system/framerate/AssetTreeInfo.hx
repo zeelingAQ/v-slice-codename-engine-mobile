@@ -31,7 +31,8 @@ class AssetTreeInfo extends FramerateCategory {
 			for(l in Paths.assetsTree.libraries) {
 				var l = AssetsLibraryList.getCleanLibrary(l);
 
-				var tag = l.tag.toString().toUpperCase();
+				var rawTag:Dynamic = l.tag; // [compat] tag 是 lime-unified 里补的 Dynamic 字段，cpp 上避免 String 上做动态字段访问
+				var tag:String = rawTag == null ? "none" : Std.string(rawTag).toUpperCase();
 
 				StringMacro.addLine(buf, '[${tag}] ');
 

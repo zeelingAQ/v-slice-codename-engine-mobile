@@ -77,7 +77,7 @@ class CneEntry
    * 三个条件：开关允许、模组里有 data/cne/、这首歌用的舞台在 data/cne/stages/ 里真有 XML。
    * 第三条是关键 —— 舞台 XML 缺了，CNE 的 Stage 建不出来，硬进会白屏。
    */
-  public static function shouldUseCne(diff:SongDifficulty):Bool
+  public static function shouldUseCne(diff:Null<SongDifficulty>):Bool
   {
     if (diff == null) return false;
     if (!funkin.Preferences.cneCompat) return false;

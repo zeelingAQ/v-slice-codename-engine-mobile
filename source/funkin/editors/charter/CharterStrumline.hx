@@ -157,14 +157,13 @@ class CharterStrumline extends UISprite {
 		keyCount = strumLine.keyCount != null ? strumLine.keyCount : 4;
 
 		var asset = strumLine.vocalsSuffix.length > 0 ? FlxSoundData.fromAssetKey(Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, strumLine.vocalsSuffix), false) : null;
-		if (asset != null && asset.isStreamable) asset.buffer.load();
 
 		if (vocals == null) {
 			vocals = FlxG.sound.list.recycle(FlxSound);
 			vocals.alive = vocals.exists = true;
 		}
 		if (asset != null) {
-			vocals.reset();
+			@:privateAccess vocals.reset();
 			vocals.loadEmbedded(asset);
 			hasVocals = true;
 		}

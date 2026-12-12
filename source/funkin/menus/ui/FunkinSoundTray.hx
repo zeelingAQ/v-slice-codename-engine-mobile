@@ -110,10 +110,10 @@ class FunkinSoundTray extends FlxSoundTray
 		script.call("postScreenCenter");
 	}
 
-	private override function __cleanup()
+	override public function destroy():Void
 	{
 		script.call("destroy");
 		script.destroy();
-		super.__cleanup();
+		super.destroy();
 	}
 }

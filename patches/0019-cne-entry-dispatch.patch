@@ -9,7 +9,7 @@ diff --git a/source/funkin/ui/transition/LoadingState.hx b/source/funkin/ui/tran
 +    #if CNE_GAME
 +    // [0019] 双系统入口分派：这首歌用的舞台在 modpack 的 data/cne/stages/ 下存在时，
 +    // 整条 V-Slice 加载管线让开，直接拉起 CNE 的 PlayState（舞台/角色/相机全部由 CNE 自己算）。
-+    if (funkin.cne.CneEntry.shouldUseCne(daChart))
++    if (daChart != null && funkin.cne.CneEntry.shouldUseCne(daChart))
 +    {
 +      FlxG.switchState(funkin.cne.CneEntry.startCnePlayState(daChart));
 +      return;

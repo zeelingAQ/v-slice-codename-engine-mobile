@@ -17,6 +17,11 @@ import funkin.backend.system.Flags;
 @:access(animate.FlxAnimate)
 class FunkinText extends FlxText
 {
+
+	/** [兼容层] CNE 的绘制层（无则走官方路径）**/
+	public var layer:Dynamic = null;
+	public var shaderEnabled:Bool = true;
+	public var frameOffset(default, null):FlxPoint = FlxPoint.get();
 	public var zoomFactor:Float = 1;
 	public var zoomFactorEnabled:Bool = true;
 
@@ -73,17 +78,17 @@ class FunkinText extends FlxText
 		_frame.prepareMatrix(_matrix, ANGLE_0, checkFlipX(), checkFlipY());
 		_matrix.translate(-origin.x - _graphicOffset.x, -origin.y - _graphicOffset.y);
 
-		if (frameOffsetAngle != null && frameOffsetAngle != angle)
+		if (frameOffsetAngle != angle)
 		{
 			var angleOff = (frameOffsetAngle - angle) * FlxAngle.TO_RAD;
 			var cos = Math.cos(angleOff), sin = Math.sin(angleOff);
 			// cos doesnt need to be negated
 			_matrix.rotateWithTrig(cos, -sin);
-			_matrix.translate(-frameOffset.x, -frameOffset.y);
+			{ var fx:Float = frameOffset.x; var fy:Float = frameOffset.y; _matrix.translate(-fx, -fy); }
 			_matrix.rotateWithTrig(cos, sin);
 		}
 		else
-			_matrix.translate(-frameOffset.x, -frameOffset.y);
+			{ var fx:Float = frameOffset.x; var fy:Float = frameOffset.y; _matrix.translate(-fx, -fy); }
 
 		_matrix.scale(scale.x, scale.y);
 
@@ -133,7 +138,7 @@ class FunkinText extends FlxText
 		if (layer != null)
 			layer.drawPixels(this, camera, _frame, framePixels, _matrix, colorTransform, blend, antialiasing, shaderEnabled ? shader : null);
 		else
-			camera.drawPixels(_frame, framePixels, _matrix, colorTransform, blend, antialiasing, shaderEnabled ? shader : null);
+			camera.drawPixels(_frame, framePixels, _matrix, colorTransform, blend, antialiasing, shader);
 	}
 
 	override function getScreenBounds(?rect:FlxRect, ?camera:FlxCamera):FlxRect
