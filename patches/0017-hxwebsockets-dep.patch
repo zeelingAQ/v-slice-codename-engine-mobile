@@ -1,13 +1,15 @@
 diff --git a/hmm.json b/hmm.json
 --- a/hmm.json
 +++ b/hmm.json
-@@ -154,6 +154,11 @@
+@@ -154,6 +154,13 @@
        "url": "https://github.com/CodenameCrew/hscript-improved"
      },
      {
 +      "name": "hxWebSockets",
-+      "type": "haxelib",
-+      "version": "5.0.0"
++      "type": "git",
++      "dir": null,
++      "ref": "264e1a630b15c8f28f3407dbded16c8dc20db796",
++      "url": "https://github.com/ianharrigan/hxWebSockets"
 +    },
 +    {
        "name": "hxjsonast",
