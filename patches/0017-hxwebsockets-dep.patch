@@ -1,0 +1,26 @@
+diff --git a/hmm.json b/hmm.json
+--- a/hmm.json
++++ b/hmm.json
+@@ -154,6 +154,11 @@
+       "url": "https://github.com/CodenameCrew/hscript-improved"
+     },
+     {
++      "name": "hxWebSockets",
++      "type": "haxelib",
++      "version": "5.0.0"
++    },
++    {
+       "name": "hxjsonast",
+       "type": "git",
+       "dir": null,
+diff --git a/project.hxp b/project.hxp
+--- a/project.hxp
++++ b/project.hxp
+@@ -1295,6 +1295,7 @@
+     addHaxelib('hscript-improved'); // CNE 舞台脚本宿主（funkin.cne.CneScriptHost），需 improved 的 IHScriptCustomBehaviour/CustomClass
+     addHaxelib('flixel-animate'); // Texture atlas rendering
+ 
++    addHaxelib('hxWebSockets'); // CNE FunkinWebSocket
+     addHaxelib('json2object'); // JSON parsing
+     addHaxelib('jsonpath'); // JSON parsing
+     addHaxelib('jsonpatch'); // JSON parsing

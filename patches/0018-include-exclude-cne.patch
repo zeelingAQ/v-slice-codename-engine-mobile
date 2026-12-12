@@ -1,0 +1,12 @@
+diff --git a/project.hxp b/project.hxp
+--- a/project.hxp
++++ b/project.hxp
+@@ -1063,7 +1063,7 @@
+ 
+     // Forcibly include all Funkin' classes in builds.
+     // This prevents classes that are unused by the base game from being unavailable to HScript.
+-    addHaxeMacro("include('funkin', true, ['funkin.mobile.*', 'funkin.ui.debug.anim.*', 'funkin.ui.debug.charting.*', 'funkin.ui.debug.stage.*', 'funkin.ui.debug.stageeditor.*', 'funkin.ui.haxeui.*'])");
++    addHaxeMacro("include('funkin', true, ['funkin.mobile.*', 'funkin.ui.debug.anim.*', 'funkin.ui.debug.charting.*', 'funkin.ui.debug.stage.*', 'funkin.ui.debug.stageeditor.*', 'funkin.ui.haxeui.*', 'funkin.backend.*', 'funkin.game.*', 'funkin.menus.*', 'funkin.editors.*', 'funkin.options.*', 'funkin.savedata.*'])");
+ 
+     if (isMobile())
+     {
