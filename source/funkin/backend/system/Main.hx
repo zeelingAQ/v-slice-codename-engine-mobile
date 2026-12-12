@@ -146,7 +146,10 @@ class Main extends Sprite
 		funkin.options.PlayerSettings.init();
 		Options.load();
 
-		game.focusLostFramerate = 30;
+		// V-Slice 作为入口时，CNE 的 Main.__init 从未执行，Main.game 恒为 null；
+		// 这里必须用 FlxG.game（真正在跑的那个 FunkinGame）。
+		if (FlxG.game != null)
+			FlxG.game.focusLostFramerate = 30;
 		FlxG.fixedTimestep = false;
 		FlxG.scaleMode = scaleMode = new FunkinRatioScaleMode();
 		FlxG.sound.applySoundCurve = applySoundCurve;
