@@ -47,7 +47,7 @@ class CneBootState extends FlxState
 		add(bg);
 
 		// y 放到下半屏，给 CneOverlay 的 9px 黄字让位，两者不重叠
-		label = new FlxText(8, FlxG.height * 0.55, FlxG.width - 16, '', 14);
+		label = new FlxText(8, FlxG.height * 0.66, FlxG.width - 16, '', 13);
 		label.color = FlxColor.YELLOW;
 		label.wordWrap = true;
 		label.borderStyle = FlxTextBorderStyle.OUTLINE;
@@ -93,7 +93,7 @@ class CneBootState extends FlxState
 				prev = '(previous THROW ' + Std.string(e) + ')';
 			}
 
-			prevText = new FlxText(8, FlxG.height * 0.22, FlxG.width - 16, '', 12);
+			prevText = new FlxText(10, 8, FlxG.width - 20, '', 10);
 			prevText.color = FlxColor.CYAN;
 			prevText.wordWrap = true;
 			prevText.borderStyle = FlxTextBorderStyle.OUTLINE;
@@ -129,10 +129,15 @@ class CneBootState extends FlxState
 
 		if (!armed)
 		{
+			// 不清掉 LAST RUN：改成把「上一轮 + 本轮」一起刷新，冻结在 PlayState 那一帧时两块都还在屏幕上
 			if (prevText != null)
 			{
-				remove(prevText, true);
-				prevText = null;
+				try
+				{
+					prevText.text = '=== LAST RUN ===\n' + CneLog.previous(14)
+						+ '\n=== THIS RUN ===\n' + CneLog.tail(22);
+				}
+				catch (e:Dynamic) {}
 			}
 
 			// 先把当前 phase 画出来，下一帧再执行
