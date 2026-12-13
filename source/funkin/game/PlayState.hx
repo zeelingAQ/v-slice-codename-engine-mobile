@@ -707,6 +707,16 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) override public function create()
 	{
+		// [probe] 黑屏排查：异常不再直接崩，先把异常文本画到屏幕上
+		try {
+			__cneCreate();
+		} catch (e:Dynamic) {
+			funkin.cne.CneDebug.fatal(this, e, 'PlayState.create');
+		}
+	}
+
+	function __cneCreate():Void
+	{
 		Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
@@ -721,6 +731,7 @@ class PlayState extends MusicBeatState
 		camGame = camera;
 		FlxG.cameras.add(camHUD = new HudCamera(), false);
 		camHUD.bgColor.alpha = 0;
+		funkin.cne.CneDebug.init(this, camHUD);
 
 		downscroll = Options.downscroll;
 
@@ -1503,6 +1514,7 @@ class PlayState extends MusicBeatState
 	@:dox(hide)
 	override public function update(elapsed:Float)
 	{
+		funkin.cne.CneDebug.tick(this);
 		scripts.callOne("update", elapsed);
 
 		if (inCutscene) {

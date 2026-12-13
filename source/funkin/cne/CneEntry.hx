@@ -211,6 +211,15 @@ class CneEntry
    */
   public static function startCnePlayState(diff:SongDifficulty):FlxState
   {
+    try {
+      return __startCnePlayState(diff);
+    } catch (e:Dynamic) {
+      return funkin.cne.CneDebug.errorState(e, 'CneEntry.startCnePlayState');
+    }
+  }
+
+  static function __startCnePlayState(diff:SongDifficulty):FlxState
+  {
     bootstrap();
 
     var chart:ChartData = buildChart(diff);
