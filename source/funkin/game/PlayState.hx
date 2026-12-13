@@ -717,11 +717,15 @@ class PlayState extends MusicBeatState
 
 	function __cneCreate():Void
 	{
+		funkin.cne.CneDebug.init(this);
+		funkin.cne.CneDebug.step('create: 进入 __cneCreate');
+
 		Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
 		#if REGION
 		instance = this;
+		funkin.cne.CneDebug.step('create: instance=this');
 		if (FlxG.sound.music != null) FlxG.sound.music.stop();
 
 		PauseSubState.script = Flags.DEFAULT_PAUSE_SCRIPT;
@@ -731,7 +735,7 @@ class PlayState extends MusicBeatState
 		camGame = camera;
 		FlxG.cameras.add(camHUD = new HudCamera(), false);
 		camHUD.bgColor.alpha = 0;
-		funkin.cne.CneDebug.init(this, camHUD);
+		funkin.cne.CneDebug.step('create: camHUD 建立');
 
 		downscroll = Options.downscroll;
 
@@ -782,6 +786,7 @@ class PlayState extends MusicBeatState
 
 		if (SONG.stage == null || SONG.stage.trim() == "") SONG.stage = Flags.DEFAULT_STAGE;
 		add(stage = new Stage(SONG.stage));
+		funkin.cne.CneDebug.step('create: stage=' + SONG.stage);
 
 		if (!chartingMode || Options.charterEnablePlaytestScripts) {
 			switch(SONG.meta.name) {
@@ -890,6 +895,7 @@ class PlayState extends MusicBeatState
 		scripts.set("SONG", SONG);
 		scripts.load();
 		scripts.call("create");
+		funkin.cne.CneDebug.step('create: scripts.create 完成');
 		#end
 
 		// HUD INITIALIZATION & CAMERA INITIALIZATION
@@ -903,8 +909,10 @@ class PlayState extends MusicBeatState
 		for(str in strumLines)
 			str.generate(str.data, (chartingMode && Charter.startHere) ? Charter.startTime : null);
 
+		funkin.cne.CneDebug.step('create: strums.generate 完成 n=' + strumLines.length);
 		FlxG.camera.follow(camFollow, LOCKON, Flags.DEFAULT_CAMERA_FOLLOW_SPEED);
 		FlxG.camera.zoom = defaultCamZoom;
+		funkin.cne.CneDebug.step('create: camera zoom=' + FlxG.camera.zoom + ' follow set');
 		// camHUD.zoom = defaultHudZoom;
 
 		if (smoothTransitionData != null && smoothTransitionData.stage == curStage) {
@@ -988,7 +996,9 @@ class PlayState extends MusicBeatState
 
 		startingSong = true;
 
+		funkin.cne.CneDebug.step('create: super.create 之前');
 		super.create();
+		funkin.cne.CneDebug.step('create: super.create 完成');
 
 		for (s in introSprites) if (s != null) graphicCache.cache(Paths.image(s));
 		for (s in introSounds) if (s != null) FlxSoundData.fromAssetKey(Paths.sound(s));

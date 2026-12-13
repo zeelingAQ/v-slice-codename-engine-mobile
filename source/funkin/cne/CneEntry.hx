@@ -2,6 +2,7 @@ package funkin.cne;
 
 #if CNE_GAME
 
+import flixel.FlxG;
 import flixel.FlxState;
 import funkin.backend.chart.ChartData;
 import funkin.backend.chart.ChartData.ChartStrumLine;
@@ -206,23 +207,86 @@ class CneEntry
     return chart;
   }
 
+  // ───────── [probe] 黑屏排查：启动链拆成 3 个阶段，由 CneBootState 分帧驱动 ─────────
+
+  public static var PHASES:Int = 3;
+
+  /** 阶段失败时保留的错误文本（含调用栈尾部），CneBootState 直接画到屏幕上 */
+  public static var lastError:Null<String> = null;
+
+  static var pendingDiff:SongDifficulty = null;
+  static var pendingChart:ChartData = null;
+  static var pendingState:FlxState = null;
+
+  public static function phaseName(i:Int):String
+  {
+    if (i == 0) return 'bootstrap：loadGameSettings / 资源树 / 模组库 / Flags';
+    if (i == 1) return 'buildChart：V-Slice 谱面 → CNE ChartData';
+    if (i == 2) return 'new PlayState：构造 CNE 播放状态';
+    return 'done';
+  }
+
   /**
    * 拉起 CNE 的 PlayState。返回 FlxState，调用方直接 switchState。
+   * 现在返回的是一个分帧执行器，用来在黑屏时把「卡在哪一步」显示出来。
    */
   public static function startCnePlayState(diff:SongDifficulty):FlxState
   {
     try {
-      return __startCnePlayState(diff);
+      lastError = null;
+      pendingDiff = diff;
+      pendingChart = null;
+      pendingState = null;
+      return new funkin.cne.CneBootState();
     } catch (e:Dynamic) {
       return funkin.cne.CneDebug.errorState(e, 'CneEntry.startCnePlayState');
     }
   }
 
-  static function __startCnePlayState(diff:SongDifficulty):FlxState
+  /** 执行第 i 个阶段；返回 true 表示全部阶段完成 */
+  public static function runPhase(i:Int):Bool
   {
-    bootstrap();
+    try {
+      if (i == 0)
+      {
+        CneDebug.step('phase0 bootstrap 开始');
+        bootstrap();
+        CneDebug.step('phase0 bootstrap 完成');
+      }
+      else if (i == 1)
+      {
+        CneDebug.step('phase1 buildChart 开始');
+        pendingChart = buildChart(pendingDiff);
+        CneDebug.step('phase1 buildChart 完成');
+      }
+      else if (i == 2)
+      {
+        CneDebug.step('phase2 new PlayState 开始');
+        pendingState = __makePlayState(pendingDiff, pendingChart);
+        CneDebug.step('phase2 new PlayState 完成');
+      }
+      else
+      {
+        return true;
+      }
+    }
+    catch (e:Dynamic)
+    {
+      CneDebug.step('phase' + i + ' 抛异常');
+      lastError = 'phase ' + i + ': ' + phaseName(i) + '\n\n' + Std.string(e) + '\n\n' + CneDebug.stackTail();
+    }
+    return false;
+  }
 
-    var chart:ChartData = buildChart(diff);
+  public static function switchToPending():Void
+  {
+    if (pendingState == null) return;
+    FlxG.switchState(pendingState);
+  }
+
+  static function __makePlayState(diff:SongDifficulty, chart:ChartData):FlxState
+  {
+    if (chart == null) chart = buildChart(diff);
 
     instPath = diff.getInstPath();
     active = true;
