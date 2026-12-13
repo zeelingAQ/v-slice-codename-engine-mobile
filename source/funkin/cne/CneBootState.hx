@@ -24,6 +24,8 @@ import flixel.util.FlxColor;
 class CneBootState extends FlxState
 {
 	var label:FlxText;
+	var prevText:FlxText;
+	var hold:Int = 200;
 	var phase:Int = 0;
 	var armed:Bool = false;
 	var finished:Bool = false;
@@ -49,7 +51,19 @@ class CneBootState extends FlxState
 		label.scrollFactor.set(0, 0);
 		add(label);
 
-		label.text = 'CNE probe  phase 0/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(0) + '\n\n' + '--- last run log (tail) ---\n' + prev;
+		// 上一轮的日志单独一块，固定在屏幕上方，不会被 phase 文本冲掉
+		prevText = new FlxText(8, 8, FlxG.width - 16, "", 11);
+		prevText.color = FlxColor.CYAN;
+		prevText.wordWrap = true;
+		prevText.borderStyle = FlxTextBorderStyle.OUTLINE;
+		prevText.borderSize = 1.5;
+		prevText.borderColor = FlxColor.BLACK;
+		prevText.scrollFactor.set(0, 0);
+		prevText.text = '=== LAST RUN (previous launch) ===\n' + prev;
+		add(prevText);
+
+		label.y = FlxG.height * 0.45;
+		label.text = 'CNE probe  phase 0/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(0);
 
 		CneLog.startRun();
 		CneLog.write('boot: CneBootState created, prev tail shown above');
@@ -59,6 +73,14 @@ class CneBootState extends FlxState
 	{
 		super.update(elapsed);
 		if (finished) return;
+
+		// 先把上轮日志留在屏幕上 ~3.5 秒，方便截图（否则第一帧就会被 phase 文本覆盖）
+		if (hold > 0)
+		{
+			hold--;
+			label.text = 'CNE probe: starting phases in ' + Std.string(Std.int(hold / 60.0)) + 's ...';
+			return;
+		}
 
 		if (!armed)
 		{
