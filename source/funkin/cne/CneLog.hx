@@ -81,6 +81,7 @@ class CneLog
 	public static function write(s:String):Void
 	{
 		trace('[CneLog] ' + s);
+		CneOverlay.add(s);
 		#if sys
 		if (out == null) return;
 		try

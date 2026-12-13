@@ -1,16 +1,19 @@
 diff --git a/source/funkin/ui/transition/LoadingState.hx b/source/funkin/ui/transition/LoadingState.hx
 --- a/source/funkin/ui/transition/LoadingState.hx
 +++ b/source/funkin/ui/transition/LoadingState.hx
-@@ -223,6 +223,16 @@
+@@ -223,6 +223,19 @@
  
      var daStage:Null<Stage> = funkin.data.stage.StageRegistry.instance.fetchEntry(daChart?.stage ?? Constants.DEFAULT_STAGE);
      stageDirectory = daStage?._data?.directory ?? "shared";
 +
 +    #if CNE_GAME
++    funkin.cne.CneLog.write('LoadingState: loadPlayState reached');
++    funkin.cne.CneLog.write('LoadingState: cne=' + Std.string(daChart != null && funkin.cne.CneEntry.shouldUseCne(daChart)));
 +    // [0019] 双系统入口分派：这首歌用的舞台在 modpack 的 data/cne/stages/ 下存在时，
 +    // 整条 V-Slice 加载管线让开，直接拉起 CNE 的 PlayState（舞台/角色/相机全部由 CNE 自己算）。
 +    if (daChart != null && funkin.cne.CneEntry.shouldUseCne(daChart))
 +    {
++      funkin.cne.CneLog.write('LoadingState: dispatch to CNE boot');
 +      FlxG.switchState(funkin.cne.CneEntry.startCnePlayState(daChart));
 +      return;
 +    }

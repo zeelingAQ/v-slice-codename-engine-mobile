@@ -91,6 +91,10 @@ class Main extends Sprite
 		// Before the game loop, so an uncaught error is drawn in-game instead of closing the window.
 		CrashHandler.init();
 		ConsoleUI.init();
+		#if CNE_GAME
+		// [probe] 全程在线诊断日志：从主菜单开始每帧补一个诊断文本，崩溃时最后几行留在屏幕上
+		funkin.cne.CneOverlay.install();
+		#end
 
 		// i hate you hxcpp
 		FakeCamera.instance = new FakeCamera();
