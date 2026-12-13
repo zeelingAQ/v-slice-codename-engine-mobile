@@ -220,9 +220,9 @@ class CneEntry
 
   public static function phaseName(i:Int):String
   {
-    if (i == 0) return 'bootstrap：loadGameSettings / 资源树 / 模组库 / Flags';
-    if (i == 1) return 'buildChart：V-Slice 谱面 → CNE ChartData';
-    if (i == 2) return 'new PlayState：构造 CNE 播放状态';
+    if (i == 0) return 'bootstrap: loadGameSettings / assetsTree / mods / Flags';
+    if (i == 1) return 'buildChart: V-Slice chart -> CNE ChartData';
+    if (i == 2) return 'new PlayState: construct CNE PlayState';
     return 'done';
   }
 
@@ -249,21 +249,21 @@ class CneEntry
     try {
       if (i == 0)
       {
-        CneDebug.step('phase0 bootstrap 开始');
+        CneDebug.step('phase0 bootstrap start');
         bootstrap();
-        CneDebug.step('phase0 bootstrap 完成');
+        CneDebug.step('phase0 bootstrap done');
       }
       else if (i == 1)
       {
-        CneDebug.step('phase1 buildChart 开始');
+        CneDebug.step('phase1 buildChart start');
         pendingChart = buildChart(pendingDiff);
-        CneDebug.step('phase1 buildChart 完成');
+        CneDebug.step('phase1 buildChart done');
       }
       else if (i == 2)
       {
-        CneDebug.step('phase2 new PlayState 开始');
+        CneDebug.step('phase2 construct PlayState start');
         pendingState = __makePlayState(pendingDiff, pendingChart);
-        CneDebug.step('phase2 new PlayState 完成');
+        CneDebug.step('phase2 construct PlayState done');
       }
       else
       {
@@ -272,16 +272,33 @@ class CneEntry
     }
     catch (e:Dynamic)
     {
-      CneDebug.step('phase' + i + ' 抛异常');
+      CneDebug.step('phase' + i + ' threw');
       lastError = 'phase ' + i + ': ' + phaseName(i) + '\n\n' + Std.string(e) + '\n\n' + CneDebug.stackTail();
+      CneLog.write('phase' + i + ' THROW ' + Std.string(e));
+      CneLog.write(CneDebug.stackTail());
     }
     return false;
   }
 
   public static function switchToPending():Void
   {
-    if (pendingState == null) return;
-    FlxG.switchState(pendingState);
+    if (pendingState == null)
+    {
+      CneLog.write('switch: pendingState is NULL, abort');
+      return;
+    }
+    try
+    {
+      CneLog.write('switch: FlxG.switchState(' + Type.getClassName(Type.getClass(pendingState)) + ')');
+      FlxG.switchState(pendingState);
+      CneLog.write('switch: requested, waiting for next frame');
+    }
+    catch (e:Dynamic)
+    {
+      lastError = 'switchToPending FAILED: ' + Std.string(e);
+      CneLog.write('switch THROW ' + Std.string(e));
+      CneLog.write(CneDebug.stackTail());
+    }
   }
 
   static function __makePlayState(diff:SongDifficulty, chart:ChartData):FlxState

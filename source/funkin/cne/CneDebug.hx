@@ -50,6 +50,8 @@ class CneDebug
 		txt.cameras = [cam];
 		state.add(txt);
 
+		CneLog.write('init: diag camera+text added');
+
 		refresh();
 	}
 
@@ -63,6 +65,7 @@ class CneDebug
 
 	public static function step(s:String):Void
 	{
+		CneLog.write('STEP ' + s + '  @' + elapsed() + 'ms');
 		steps.push(s);
 		while (steps.length > 10) steps.shift();
 		refresh();
@@ -93,6 +96,7 @@ class CneDebug
 	{
 		if (!enabled || txt == null) return;
 		frames++;
+		if (frames == 1) CneLog.write('update: first frame reached, t=' + elapsed() + 'ms');
 
 		var sb = new StringBuf();
 		sb.add('CNE diag  f=' + frames + '  t=' + elapsed() + 'ms\n');
@@ -146,14 +150,14 @@ class CneDebug
 		t.wordWrap = true;
 		t.scrollFactor.set(0, 0);
 		t.cameras = [state.camera];
-		t.text = 'CNE 异常 @ $where\n\n' + Std.string(e) + '\n\n' + stackTail();
+		t.text = 'CNE CRASH @ $where\n\n' + Std.string(e) + '\n\n' + stackTail();
 		state.add(t);
 	}
 
 	public static function errorState(e:Dynamic, where:String):FlxState
 	{
 		var s = new CneErrorState();
-		s.msg = 'CNE 起不来 @ $where\n\n' + Std.string(e) + '\n\n' + stackTail();
+		s.msg = 'CNE FAILED TO START @ $where\n\n' + Std.string(e) + '\n\n' + stackTail();
 		return s;
 	}
 

@@ -708,9 +708,14 @@ class PlayState extends MusicBeatState
 	@:dox(hide) override public function create()
 	{
 		// [probe] 黑屏排查：异常不再直接崩，先把异常文本画到屏幕上
+		funkin.cne.CneLog.write('PlayState.create ENTER');
 		try {
 			__cneCreate();
+			funkin.cne.CneLog.write('PlayState.create RETURNED OK');
+			funkin.cne.CneLog.done();
 		} catch (e:Dynamic) {
+			funkin.cne.CneLog.write('PlayState.create THROW ' + Std.string(e));
+			funkin.cne.CneLog.write(funkin.cne.CneDebug.stackTail());
 			funkin.cne.CneDebug.fatal(this, e, 'PlayState.create');
 		}
 	}
@@ -718,14 +723,14 @@ class PlayState extends MusicBeatState
 	function __cneCreate():Void
 	{
 		funkin.cne.CneDebug.init(this);
-		funkin.cne.CneDebug.step('create: 进入 __cneCreate');
+		funkin.cne.CneDebug.step('c: enter __cneCreate');
 
 		Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
 		#if REGION
 		instance = this;
-		funkin.cne.CneDebug.step('create: instance=this');
+		funkin.cne.CneDebug.step('c: instance=this (REGION)');
 		if (FlxG.sound.music != null) FlxG.sound.music.stop();
 
 		PauseSubState.script = Flags.DEFAULT_PAUSE_SCRIPT;
@@ -735,7 +740,7 @@ class PlayState extends MusicBeatState
 		camGame = camera;
 		FlxG.cameras.add(camHUD = new HudCamera(), false);
 		camHUD.bgColor.alpha = 0;
-		funkin.cne.CneDebug.step('create: camHUD 建立');
+		funkin.cne.CneDebug.step('c: camHUD added');
 
 		downscroll = Options.downscroll;
 
@@ -747,7 +752,9 @@ class PlayState extends MusicBeatState
 
 		scrollSpeed = SONG.scrollSpeed;
 
+		funkin.cne.CneDebug.step('c: before Conductor.setupSong');
 		Conductor.setupSong(SONG);
+		funkin.cne.CneDebug.step('c: after Conductor.setupSong');
 
 		detailsText = isStoryMode ? ("Story Mode: " + storyWeek.name) : "Freeplay";
 
@@ -785,8 +792,9 @@ class PlayState extends MusicBeatState
 		cameraFocusOffset = FlxPoint.get();
 
 		if (SONG.stage == null || SONG.stage.trim() == "") SONG.stage = Flags.DEFAULT_STAGE;
+		funkin.cne.CneDebug.step('c: before Stage load: ' + SONG.stage);
 		add(stage = new Stage(SONG.stage));
-		funkin.cne.CneDebug.step('create: stage=' + SONG.stage);
+		funkin.cne.CneDebug.step('c: Stage loaded: ' + SONG.stage);
 
 		if (!chartingMode || Options.charterEnablePlaytestScripts) {
 			switch(SONG.meta.name) {
@@ -822,12 +830,14 @@ class PlayState extends MusicBeatState
 
 		// PRECACHING
 		#if REGION
+		funkin.cne.CneDebug.step('c: precache start');
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
 			graphicCache.cache(Paths.getPath(content));
 
 		for (i in 1...4) {
 			FlxSoundData.fromAssetKey(Paths.sound('missnote' + Std.string(i)), false);
 		}
+		funkin.cne.CneDebug.step('c: precache done (score images + missnotes)');
 		#end
 
 		// STRUMS & NOTES INITIALIZATION
@@ -835,7 +845,9 @@ class PlayState extends MusicBeatState
 		strumLine = new FlxObject(0, 50, FlxG.width, 10);
 		strumLine.scrollFactor.set();
 
+		funkin.cne.CneDebug.step('c: generateSong start');
 		generateSong(SONG);
+		funkin.cne.CneDebug.step('c: generateSong done');
 
 		for(noteType in SONG.noteTypes) {
 			var scriptPath = Paths.script('data/notes/${noteType}');
@@ -892,10 +904,11 @@ class PlayState extends MusicBeatState
 		splashHandler = new SplashHandler();
 		add(splashHandler);
 
+		funkin.cne.CneDebug.step('c: scripts.load start (hscript compile)');
 		scripts.set("SONG", SONG);
 		scripts.load();
 		scripts.call("create");
-		funkin.cne.CneDebug.step('create: scripts.create 完成');
+		funkin.cne.CneDebug.step('c: scripts.load+call done');
 		#end
 
 		// HUD INITIALIZATION & CAMERA INITIALIZATION
@@ -909,10 +922,10 @@ class PlayState extends MusicBeatState
 		for(str in strumLines)
 			str.generate(str.data, (chartingMode && Charter.startHere) ? Charter.startTime : null);
 
-		funkin.cne.CneDebug.step('create: strums.generate 完成 n=' + strumLines.length);
+		funkin.cne.CneDebug.step('c: strums generated n=' + strumLines.length);
 		FlxG.camera.follow(camFollow, LOCKON, Flags.DEFAULT_CAMERA_FOLLOW_SPEED);
 		FlxG.camera.zoom = defaultCamZoom;
-		funkin.cne.CneDebug.step('create: camera zoom=' + FlxG.camera.zoom + ' follow set');
+		funkin.cne.CneDebug.step('c: camera follow+zoom=' + FlxG.camera.zoom);
 		// camHUD.zoom = defaultHudZoom;
 
 		if (smoothTransitionData != null && smoothTransitionData.stage == curStage) {
@@ -992,13 +1005,14 @@ class PlayState extends MusicBeatState
 
 		for(e in [healthBar, healthBarBG, iconP1, iconP2, scoreTxt, missesTxt, accuracyTxt])
 			e.cameras = [camHUD];
+		funkin.cne.CneDebug.step('c: HUD built (health bar, icons, texts)');
 		#end
 
 		startingSong = true;
 
-		funkin.cne.CneDebug.step('create: super.create 之前');
+		funkin.cne.CneDebug.step('c: before super.create');
 		super.create();
-		funkin.cne.CneDebug.step('create: super.create 完成');
+		funkin.cne.CneDebug.step('c: after super.create');
 
 		for (s in introSprites) if (s != null) graphicCache.cache(Paths.image(s));
 		for (s in introSounds) if (s != null) FlxSoundData.fromAssetKey(Paths.sound(s));
@@ -1017,8 +1031,12 @@ class PlayState extends MusicBeatState
 	}
 
 	@:dox(hide) public override function createPost() {
+		funkin.cne.CneLog.write('PlayState.createPost ENTER');
+		funkin.cne.CneLog.write('createPost: startCutscene (callback=startCountdown)');
 		startCutscene("", cutscene, null, true);
+		funkin.cne.CneLog.write('createPost: startCutscene returned');
 		super.createPost();
+		funkin.cne.CneLog.write('createPost: super.createPost returned');
 
 		updateDiscordPresence();
 
@@ -1091,6 +1109,7 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) public function startCountdown():Void
 	{
+		funkin.cne.CneLog.write('startCountdown ENTER');
 		if (!_startCountdownCalled) {
 			_startCountdownCalled = true;
 			inCutscene = false;
