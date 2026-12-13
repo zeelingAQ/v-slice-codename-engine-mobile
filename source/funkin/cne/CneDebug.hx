@@ -43,6 +43,15 @@ class CneDebug
 		state.add(txt);
 	}
 
+
+	static function stageInfo(state:funkin.game.PlayState):String
+	{
+		if (state.stage == null) return "NULL";
+		var n = 0;
+		for (k in state.stage.stageSprites.keys()) n++;
+		return Std.string(n) + ' zoom=' + state.stage.defaultZoom;
+	}
+
 	public static function tick(state:funkin.game.PlayState):Void
 	{
 		if (!enabled || txt == null) return;
@@ -54,12 +63,7 @@ class CneDebug
 		sb.add('song=' + safe(() -> (funkin.game.PlayState.SONG == null ? "NULL" : funkin.game.PlayState.SONG.meta.name)));
 		sb.add('  stage=' + safe(() -> Std.string(state.curStage)) + '\n');
 
-		sb.add('stageObj=' + safe(() -> {
-			if (state.stage == null) return "NULL";
-			var n = 0;
-			for (k in state.stage.stageSprites.keys()) n++;
-			return Std.string(n) + ' zoom=' + state.stage.defaultZoom;
-		});
+		sb.add('stageObj=' + safe(() -> stageInfo(state)));
 		sb.add('  dad=' + safe(() -> (state.dad == null ? "NULL" : state.dad.curCharacter)) + '\n');
 
 		sb.add('bf=' + safe(() -> (state.boyfriend == null ? "NULL" : state.boyfriend.curCharacter)));
@@ -108,20 +112,13 @@ class CneDebug
 
 	static function shortStack():String
 	{
-		var st = haxe.CallStack.exceptionStack();
+		var lines = haxe.CallStack.toString(haxe.CallStack.exceptionStack()).split('\n');
 		var out = "";
-		var n = 0;
-		for (it in st)
+		var i = 0;
+		for (l in lines)
 		{
-			if (n++ > 6) break;
-			switch (it)
-			{
-				case FilePos(s, file, line, _) if (s != null):
-					out += '→ ' + s + ' ' + file + '#' + line + '\n';
-				case FilePos(_, file, line, _):
-					out += '→ ' + file + '#' + line + '\n';
-				default:
-			}
+			if (i++ > 8) break;
+			out += l + '\n';
 		}
 		return out;
 	}
