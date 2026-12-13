@@ -44,13 +44,27 @@ class CneLog
 	{
 		if (soA == null && !brokenA)
 		{
-			try soA = SharedObject.getLocal('cneProbe');
-			catch (e:Dynamic) { brokenA = true; lastErr = 'A open: ' + Std.string(e); }
+			try
+			{
+				soA = SharedObject.getLocal('cneProbe');
+			}
+			catch (e:Dynamic)
+			{
+				brokenA = true;
+				lastErr = 'A open: ' + Std.string(e);
+			}
 		}
 		if (soB == null && !brokenB)
 		{
-			try soB = SharedObject.getLocal('cneProbeB');
-			catch (e:Dynamic) { brokenB = true; lastErr = 'B open: ' + Std.string(e); }
+			try
+			{
+				soB = SharedObject.getLocal('cneProbeB');
+			}
+			catch (e:Dynamic)
+			{
+				brokenB = true;
+				lastErr = 'B open: ' + Std.string(e);
+			}
 		}
 		if (brokenA && brokenB) soBroken = true;
 	}
@@ -170,7 +184,14 @@ class CneLog
 		catch (e:Dynamic)
 		{
 			lastErr = (isA ? 'flushA: ' : 'flushB: ') + Std.string(e);
-			if (isA) brokenA = true else brokenB = true;
+			if (isA)
+			{
+				brokenA = true;
+			}
+			else
+			{
+				brokenB = true;
+			}
 			if (brokenA && brokenB) soBroken = true;
 		}
 	}
