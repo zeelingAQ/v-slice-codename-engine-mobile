@@ -39,12 +39,20 @@ class CneLog
 			var d = LimeSystem.documentsDirectory;
 			if (d != null && d.length > 0) path = d + '/cne-probe.log';
 		}
-		catch (e:Dynamic) {}
+		catch (e:Dynamic) {
+				// ignore
+			}
 
 		if (path == null)
 		{
-			try path = LimeSystem.applicationStorageDirectory + '/cne-probe.log';
-			catch (e:Dynamic) {}
+			try
+			{
+				path = LimeSystem.applicationStorageDirectory + '/cne-probe.log';
+			}
+			catch (e:Dynamic)
+			{
+				path = null;
+			}
 		}
 
 		if (path == null) path = './cne-probe.log';
@@ -88,7 +96,9 @@ class CneLog
 			out.flush();
 			trace('[CneLog] ' + s);
 		}
-		catch (e:Dynamic) {}
+		catch (e:Dynamic) {
+				// ignore
+			}
 		#end
 	}
 
@@ -115,7 +125,9 @@ class CneLog
 					hbOut.writeString('HB ' + beats + ' t=' + Std.int((haxe.Timer.stamp() - beatStart) * 1000) + 'ms\n');
 					hbOut.flush();
 				}
-				catch (e:Dynamic) {}
+				catch (e:Dynamic) {
+				// ignore
+			}
 			}
 		});
 		#end
@@ -152,7 +164,9 @@ class CneLog
 					if (last != '') hb = '\n' + last;
 				}
 			}
-			catch (e:Dynamic) {}
+			catch (e:Dynamic) {
+				// ignore
+			}
 
 			return keep.join('\n') + hb;
 		}
