@@ -38,7 +38,7 @@ class CneLog
 	/** 关掉它就不再落盘（排查结束后可置 false） */
 	public static var persist:Bool = true;
 
-	static inline var KEEP:Int = 60;
+	static inline var KEEP:Int = 120;
 
 	static function open():Void
 	{
@@ -96,29 +96,10 @@ class CneLog
 			+ ' B=' + (brokenB ? 'BROKEN' : (soB == null ? 'null' : 'ok'))
 			+ (lastErr == null ? '' : ' err=' + lastErr);
 
-	/** 上一轮（上一次进程）留下的最后 n 条：从最后一个 RUN START 标记往前取 */
-	public static function previousRun(n:Int = 30):String
+	static function tailOf(a:Array<String>, n:Int):String
 	{
-		var a = savedLines();
-		if (a.length == 0) return '(no previous run log)';
-
-		var cut = a.length;
-		var i = a.length - 1;
-		while (i >= 0)
-		{
-			if (a[i].indexOf(MARKER) >= 0)
-			{
-				cut = i;
-				break;
-			}
-			i--;
-		}
-		if (cut <= 0) return '(previous run wrote nothing before the marker)';
-		a = a.slice(0, cut);
-
 		var start = a.length - n;
 		if (start < 0) start = 0;
-
 		var out:Array<String> = [];
 		var i = start;
 		while (i < a.length)
@@ -127,6 +108,43 @@ class CneLog
 			i++;
 		}
 		return out.join('\n');
+	}
+
+	/**
+	 * 上一轮（上一次进程）留下的最后 n 条。
+	 *
+	 * probe10 修正：老版本取「最后一个 MARKER 之前」的行，恰好把上一轮自己的正文全剪掉了
+	 * （上一轮自己的 MARKER 就是最后一个标记），屏幕上只剩它 MARKER 之前那 3 行 LoadingState，
+	 * 所以连续两轮都只看到 [1]~[3]。现在改为取「最后一个 MARKER 之后」的行。
+	 */
+	public static function previousRun(n:Int = 30):String
+	{
+		var a = savedLines();
+		if (a.length == 0) return '(no previous run log)';
+
+		var last = -1;
+		var i = a.length - 1;
+		while (i >= 0)
+		{
+			if (a[i].indexOf(MARKER) >= 0)
+			{
+				last = i;
+				break;
+			}
+			i--;
+		}
+		if (last < 0) return '(no marker in saved log, raw tail follows)\n' + tailOf(a, n);
+		var b = a.slice(last + 1);
+		if (b.length == 0) return '(previous process died right after MARKER)';
+		return tailOf(b, n);
+	}
+
+	/** 双保险：不管标记，直接给落盘日志的最后 n 行 */
+	public static function savedTail(n:Int = 12):String
+	{
+		var a = savedLines();
+		if (a.length == 0) return '(empty)';
+		return tailOf(a, n);
 	}
 
 	/** 清空持久化日志（新一轮开始） */

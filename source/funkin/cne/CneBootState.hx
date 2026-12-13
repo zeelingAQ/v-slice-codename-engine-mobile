@@ -33,6 +33,7 @@ class CneBootState extends FlxState
 	var prevText:FlxText;
 	var statText:FlxText;
 	var prevCache:String = '';
+	var rawCache:String = '(not read)';
 
 	var frame:Int = 0;
 	var hold:Int = HOLD_FRAMES;
@@ -79,8 +80,9 @@ class CneBootState extends FlxState
 		{
 			try
 			{
-				prevText.text = '=== LAST RUN ===\n' + prevCache
-					+ '\n=== THIS RUN (n=' + CneLog.count + ') ===\n' + CneLog.tail(22);
+				prevText.text = '=== LAST RUN (previous process) ===\n' + prevCache
+					+ '\n=== THIS RUN (n=' + CneLog.count + ') ===\n' + CneLog.tail(16)
+					+ '\n=== RAW SAVED TAIL (n=10) ===\n' + rawCache;
 			}
 			catch (e:Dynamic) {}
 		}
@@ -117,7 +119,7 @@ class CneBootState extends FlxState
 			var prev = '(read failed)';
 			try
 			{
-				prev = CneLog.previousRun(30);
+				prev = CneLog.previousRun(26);
 			}
 			catch (e:Dynamic)
 			{
@@ -131,8 +133,19 @@ class CneBootState extends FlxState
 			prevText.borderSize = 1.5;
 			prevText.borderColor = FlxColor.BLACK;
 			prevText.scrollFactor.set(0, 0);
+			rawCache = '(read failed)';
+			try
+			{
+				rawCache = CneLog.savedTail(10);
+			}
+			catch (e:Dynamic)
+			{
+				rawCache = '(raw THROW ' + Std.string(e) + ')';
+			}
+
 			prevCache = prev;
-			prevText.text = '=== LAST RUN (where it stopped) ===\n' + prev;
+			prevText.text = '=== LAST RUN (previous process) ===\n' + prev
+				+ '\n=== RAW SAVED TAIL ===\n' + rawCache;
 			add(prevText);
 
 			label.text = 'CNE probe: frame 3 ok (previous-run read done), hold ' + Std.int(HOLD_FRAMES / 60.0) + 's';
