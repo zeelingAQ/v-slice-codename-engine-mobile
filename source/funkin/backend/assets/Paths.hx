@@ -323,6 +323,7 @@ class Paths
 
 		for (key in sheets) {
 			final path = assetsPath ? key : image(key, null, true, ext);
+			#if CNE_GAME funkin.cne.CneLog.write('multi: sheet resolve ' + key + ' -> ' + path); #end
 
 			var frames:FlxFramesCollection;
 			if (!unique && tempFramesCache.exists(key)) {
@@ -341,6 +342,7 @@ class Paths
 				continue;
 			}
 
+			#if CNE_GAME funkin.cne.CneLog.write('multi: sheet done ' + path); #end
 			if ((frames is FlxAnimateFrames) && asset == null) asset = cast frames;
 			frameCollections.push(frames);
 		}
@@ -426,11 +428,18 @@ class Paths
 			return Paths.getAnimateAtlasAlt(noExt, animateSettings, Unique);
 		}
 
+		#if CNE_GAME funkin.cne.CneLog.write('frames: bitmap add ' + noExt + '.' + ext); #end
 		var graph:FlxGraphic = FlxG.bitmap.add('$noExt.$ext', Unique, Key);
+		#if CNE_GAME funkin.cne.CneLog.write('frames: bitmap ' + (graph == null ? 'NULL' : (graph.width + 'x' + graph.height))); #end
 		if (graph == null) return null;
 
 		if (Assets.exists('$noExt.xml'))
-			return FlxAtlasFrames.fromSparrow(graph, '$noExt.xml');
+		{
+			#if CNE_GAME funkin.cne.CneLog.write('frames: sparrow parse start'); #end
+			var fr = FlxAtlasFrames.fromSparrow(graph, '$noExt.xml');
+			#if CNE_GAME funkin.cne.CneLog.write('frames: sparrow done n=' + (fr == null ? -1 : fr.numFrames)); #end
+			return fr;
+		}
 		else if (Assets.exists('$noExt.txt'))
 			return FlxAtlasFrames.fromSpriteSheetPacker(graph, '$noExt.txt');
 		else if (Assets.exists('$noExt.json'))

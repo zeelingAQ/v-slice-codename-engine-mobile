@@ -78,6 +78,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 
 	public function new(x:Float, y:Float, ?character:String, isPlayer:Bool = false, switchAnims:Bool = true, disableScripts:Bool = false)
 	{
+		#if CNE_GAME funkin.cne.CneLog.write('char: new ' + character + ' start'); #end
 		super(x, y);
 
 		animOffsets = new Map<String, FlxPoint>();
@@ -88,16 +89,21 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		antialiasing = true;
 
 		xml = getXMLFromCharName(this);
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' xml ok'); #end
 
 		if(!disableScripts)
 			script = Script.create(Paths.script(Path.withoutExtension(Paths.xml('characters/$curCharacter')), null, true));
 		if (script == null)
 			script = new DummyScript(curCharacter);
 
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' script create'); #end
 		script.load();
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' script loaded'); #end
 
 		scripts.call("create");
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' buildCharacter start'); #end
 		buildCharacter(xml);
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' buildCharacter done'); #end
 		scripts.call("postCreate");
 	}
 
@@ -424,7 +430,12 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		if (hasInterval) beatInterval = Std.parseInt(xml.x.get("interval"));
 
 		if(cachedFrames.exists(curCharacter)) this.frames = cachedFrames.get(curCharacter);
-		else XMLUtil.appendSpriteSheetsFromXML(this, xml, 'characters/');
+		else
+		{
+			#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' sheets start'); #end
+			XMLUtil.appendSpriteSheetsFromXML(this, xml, 'characters/');
+			#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' sheets done'); #end
+		}
 		
 		if (xml.x.exists("centercam")) centeredCamera = (xml.x.get("centercam") == "true");
 		else if (Flags.USE_LEGACY_CENTER_CAM) centeredCamera = true;
