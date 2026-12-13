@@ -63,8 +63,11 @@ class Stage extends FlxBasic implements IBeatReceiver {
 
 		stageFile = stage;
 		stagePath = Paths.xml('stages/$stageFile');
+		// 本项目打包的 CNE 模组把舞台 XML 放在 data/cne/stages/ 下
+		if (!Assets.exists(stagePath)) stagePath = Paths.xmlCne('stages/$stageFile');
 		try if (Assets.exists(stagePath)) stageXML = new Access(Xml.parse(Assets.getText(stagePath)).firstElement())
 		catch(e) Logs.trace('Couldn\'t load stage "$stageFile": ${e.message}', ERROR);
+		#if CNE_GAME funkin.cne.CneLog.write('stage: ' + stagePath + ' exists=' + Assets.exists(stagePath) + ' xml=' + (stageXML == null ? 'NULL' : 'ok')); #end
 
 		if (autoLoad) loadXml(stageXML);
 	}

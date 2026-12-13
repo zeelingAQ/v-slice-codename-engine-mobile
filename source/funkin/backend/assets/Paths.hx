@@ -138,6 +138,13 @@ class Paths
 	public static inline function xml(key:String, ?library:String)
 		return getPath('data/$key.xml', library);
 
+	/**
+	 * CNE 模组布局里的 XML 路径（`data/cne/<key>.xml`）。
+	 * 本项目打包的 CNE 模组把角色/舞台放在 `data/cne/` 下，和 CNE 原生的 `data/` 平铺不同。
+	 */
+	public static inline function xmlCne(key:String, ?library:String)
+		return getPath('data/cne/$key.xml', library);
+
 	public static inline function json(key:String, ?library:String)
 		return getPath('data/$key.json', library);
 

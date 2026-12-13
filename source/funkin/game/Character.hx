@@ -89,7 +89,12 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		antialiasing = true;
 
 		xml = getXMLFromCharName(this);
-		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' xml ok'); #end
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' xml ' + (xml == null ? 'NULL -> 跳过构建' : 'ok')); #end
+		if (xml == null) {
+			// XML 找不到时直接返回空立绘，不去跑 buildCharacter（那里会拿 xml 的节点，直接崩），
+			// 这样 PlayState 还能继续往下走，不至于整首歌卡死。
+			return;
+		}
 
 		if(!disableScripts)
 			script = Script.create(Paths.script(Path.withoutExtension(Paths.xml('characters/$curCharacter')), null, true));
@@ -441,9 +446,11 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		else if (Flags.USE_LEGACY_CENTER_CAM) centeredCamera = true;
 		else centeredCamera = !isAnimate;
 		
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' anim loop start'); #end
 		for(node in xml.elements) {
 			switch(node.name) {
 				case "anim":	
+					#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' anim node ' + Std.string(node.x.get('name'))); #end
 					if (defaultAimFPS != 24){
 						if (!node.x.exists("fps")) {
 							node.x.set('fps', Std.string(defaultAimFPS));
@@ -465,7 +472,10 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 			if (!characterProperties.contains(attribute)) 
 				extra[attribute] = xml.x.get(attribute);
 
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' anim loop done, fixChar next'); #end
+
 		fixChar(__switchAnims, !hasInterval);
+		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' fixChar done, dance next'); #end
 		dance();
 
 		for (info in xmlImportedScripts) if (info.shortLived) {
@@ -611,9 +621,20 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		}
 
 		var xml:Access = null;
-		while (true) {
+		var tries = 0;
+		// 注意：这里见过无限循环的坑——原版是 while (true)，某个角色 XML 找不到就换成 fallback 继续，
+		// 而 fallback 在 V-Slice 资源里也没有 XML（只有 json），于是永久空转、主线程卡死且不打任何日志。
+		// 现在只试两次（请求的角色 + fallback），失败就返回 null，由调用方兜住。
+		while (tries < 2) {
+			tries++;
 			var xmlPath:String = Paths.xml('characters/$character');
 			if (!Assets.exists(xmlPath)) {
+				// 本项目打包的 CNE 模组把角色 XML 放在 data/cne/characters/ 下
+				xmlPath = Paths.xmlCne('characters/$character');
+				#if CNE_GAME funkin.cne.CneLog.write('char: resolve ' + character + ' -> ' + xmlPath + ' exists=' + Assets.exists(xmlPath)); #end
+			}
+			if (!Assets.exists(xmlPath)) {
+				#if CNE_GAME funkin.cne.CneLog.write('char: ' + character + ' XML MISSING (data/characters 与 data/cne/characters 均无)'); #end
 				character = FALLBACK_CHARACTER;
 				if (char != null)
 					char.curCharacter = character;
