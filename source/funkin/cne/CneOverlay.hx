@@ -12,14 +12,13 @@ import flixel.util.FlxColor;
 /**
  * 全程在线的诊断日志（黑屏/闪退排查用）。
  *
- * 为什么需要它：`FlxState.create()` 是同步执行的，里面一旦崩掉，这一帧根本没画过，
- * 屏幕上只会是「上一帧」甚至黑的 —— 之前的 CneDebug / CneBootState 全卡在这个盲区里。
+ * 教训（#50 装机实测）：之前给 overlay 建了独立 FlxCamera，
+ * 但 flixel 的相机是按 flashSprite 子节点顺序合成的 —— `FlxG.cameras.add(cam, false)`
+ * 加进去的相机排在已有相机「后面」，会被主相机的全屏背景直接盖掉，
+ * 屏幕上永远一个字都看不到（#44/#45/#48/#49 的「啥也没有」有一半是这个原因）。
  *
- * 这里改成每帧（postUpdate）都检查当前 state 有没有诊断文字，没有就补上一个，
- * 并且文字挂在自己的相机上，不随游戏相机缩放/位移。于是：
- *   - 从主菜单开始屏幕上就一直有最后 9 条日志；
- *   - 进歌过程中真的崩了，屏幕会停在崩溃前的最后一帧，最后几行日志看得见。
- * 排查结束把 enabled 置 false 即可。
+ * 现在不建相机：文本直接挂到当前 state，用默认相机（FlxG.camera），
+ * 靠「后 add 的成员在上层」来保证可见。字号放大到 16，保证 2400x1080 下看得清。
  */
 class CneOverlay
 {
@@ -28,7 +27,7 @@ class CneOverlay
 
 	static var installed:Bool = false;
 	static var txt:FlxText = null;
-	static var cam:FlxCamera = null;
+	static var owner:FlxState = null;
 
 	public static function install():Void
 	{
@@ -41,7 +40,7 @@ class CneOverlay
 	public static function add(s:String):Void
 	{
 		lines.push(s);
-		while (lines.length > 9) lines.shift();
+		while (lines.length > 8) lines.shift();
 		if (txt != null) refresh();
 	}
 
@@ -57,25 +56,23 @@ class CneOverlay
 		var state:FlxState = FlxG.state;
 		if (state == null) return;
 
-		if (cam == null || FlxG.cameras.list.indexOf(cam) < 0)
+		// state 换了就重建（旧文本已经随旧 state 一起销毁）
+		if (owner != state)
 		{
-			cam = new FlxCamera(0, 0, FlxG.width, FlxG.height, 1);
-			cam.bgColor.alpha = 0;
-			cam.scroll.set(0, 0);
-			FlxG.cameras.add(cam, false);
+			owner = state;
 			txt = null;
 		}
 
 		if (txt == null)
 		{
-			txt = new FlxText(2, 2, FlxG.width - 4, lines.join('\n'), 9);
+			txt = new FlxText(4, 4, FlxG.width - 8, lines.join('\n'), 16);
 			txt.color = FlxColor.YELLOW;
 			txt.borderStyle = FlxTextBorderStyle.OUTLINE;
-			txt.borderSize = 1;
+			txt.borderSize = 2;
 			txt.borderColor = FlxColor.BLACK;
 			txt.wordWrap = true;
 			txt.scrollFactor.set(0, 0);
-			txt.cameras = [cam];
+			txt.cameras = [FlxG.camera];
 			state.add(txt);
 		}
 	}
