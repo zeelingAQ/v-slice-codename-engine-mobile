@@ -26,10 +26,11 @@ import flixel.util.FlxColor;
  */
 class CneBootState extends FlxState
 {
-	static inline var HOLD_FRAMES:Int = 40;
+	static inline var HOLD_FRAMES:Int = 240;
 
 	var bg:FlxSprite;
 	var label:FlxText;
+	var prevText:FlxText;
 
 	var frame:Int = 0;
 	var hold:Int = HOLD_FRAMES;
@@ -71,10 +72,38 @@ class CneBootState extends FlxState
 			return;
 		}
 
-		// 第 2 帧：证明 update 连续跑起来了（上一版就是死在这一帧的文件读取上）
+		// 第 2 帧：读上一轮（上一次进程）留下的最后几步，显示出来
 		if (frame == 2)
 		{
-			label.text = 'CNE probe: frame 2 ok, phases start in ' + Std.int(HOLD_FRAMES / 60.0) + 's';
+			var prev = '(read failed)';
+			try
+			{
+				prev = CneLog.previous(26);
+			}
+			catch (e:Dynamic)
+			{
+				prev = '(previous THROW ' + Std.string(e) + ')';
+			}
+
+			prevText = new FlxText(8, FlxG.height * 0.22, FlxG.width - 16, '', 12);
+			prevText.color = FlxColor.CYAN;
+			prevText.wordWrap = true;
+			prevText.borderStyle = FlxTextBorderStyle.OUTLINE;
+			prevText.borderSize = 1.5;
+			prevText.borderColor = FlxColor.BLACK;
+			prevText.scrollFactor.set(0, 0);
+			prevText.text = '=== LAST RUN (where it stopped) ===\n' + prev;
+			add(prevText);
+
+			label.text = 'CNE probe: frame 2 ok (SharedObject read), phases start in ' + Std.int(HOLD_FRAMES / 60.0) + 's';
+			return;
+		}
+
+		// 第 3 帧：清空上一轮记录，开始记这一轮
+		if (frame == 3)
+		{
+			CneLog.clearPersist();
+			CneLog.write('boot: frame 3, run start');
 			return;
 		}
 
@@ -86,6 +115,12 @@ class CneBootState extends FlxState
 
 		if (!armed)
 		{
+			if (prevText != null)
+			{
+				remove(prevText, true);
+				prevText = null;
+			}
+
 			// 先把当前 phase 画出来，下一帧再执行
 			label.text = 'CNE probe  phase ' + phase + '/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(phase) + '\n\nsteps:\n'
 				+ CneDebug.dump();
@@ -110,8 +145,8 @@ class CneBootState extends FlxState
 
 		if (done)
 		{
-			CneLog.write('boot: all phases done (' + cost + 'ms), switching to PlayState');
-			label.text = 'CNE probe: switching to PlayState now (' + cost + 'ms)\n' + 'if the screen stays black, the last line on top-left is where it stopped.';
+			CneLog.write('boot: all phases done (' + cost + 'ms), calling switchToPending');
+			label.text = 'CNE probe: switching to PlayState now\n' + 'PlayState.create runs synchronously here.\nRESTART the app and the next boot screen will show the last step it reached.';
 			finished = true;
 			CneEntry.switchToPending();
 			return;
