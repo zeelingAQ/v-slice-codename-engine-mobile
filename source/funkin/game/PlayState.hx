@@ -849,19 +849,28 @@ class PlayState extends MusicBeatState
 		generateSong(SONG);
 		funkin.cne.CneDebug.step('c: generateSong done');
 
+		funkin.cne.CneDebug.step('c: noteTypes n=' + SONG.noteTypes.length);
 		for(noteType in SONG.noteTypes) {
+			funkin.cne.CneDebug.step('c: noteType script -> ' + noteType);
 			var scriptPath = Paths.script('data/notes/${noteType}');
+			funkin.cne.CneDebug.step('c: noteType exists? ' + Assets.exists(scriptPath));
 			if (Assets.exists(scriptPath) && !scripts.contains(scriptPath)) {
+				funkin.cne.CneDebug.step('c: noteType create ' + noteType);
 				var script = Script.create(scriptPath);
+				funkin.cne.CneDebug.step('c: noteType created ' + noteType);
 				if (!(script is DummyScript)) {
 					scripts.add(script);
+					funkin.cne.CneDebug.step('c: noteType load ' + noteType);
 					script.load();
+					funkin.cne.CneDebug.step('c: noteType loaded ' + noteType);
 				}
 			}
 		}
+		funkin.cne.CneDebug.step('c: noteTypes done');
 
 		var canCenter:Bool = Options.centeredFields && Flags.ALLOW_CENTERED_FIELDS && !coopMode;
 		for(i=>strumLine in SONG.strumLines) {
+			funkin.cne.CneDebug.step('c: strumLine ' + i + ' enter type=' + strumLine.type);
 			if (strumLine == null) continue;
 
 			var chars = [];
@@ -871,7 +880,9 @@ class PlayState extends MusicBeatState
 				case 2: "girlfriend";
 			}) : strumLine.position;
 			if (strumLine.characters != null) for(k=>charName in strumLine.characters) {
+				funkin.cne.CneDebug.step('c: char build ' + i + '/' + k + ' ' + charName);
 				var char = new Character(0, 0, charName, stage.isCharFlipped(stage.characterPoses[charName] != null ? charName : charPosName, strumLine.type == 1));
+				funkin.cne.CneDebug.step('c: char built ' + i + '/' + k + ' ' + charName);
 				stage.applyCharStuff(char, charPosName, k);
 				chars.push(char);
 			}
@@ -897,11 +908,15 @@ class PlayState extends MusicBeatState
 			strLine.vocals.group = FlxG.sound.defaultMusicGroup;
 			strLine.ID = i;
 			strumLines.add(strLine);
+			funkin.cne.CneDebug.step('c: strumLine ' + i + ' done');
 		}
+		funkin.cne.CneDebug.step('c: strumLines built n=' + strumLines.length);
 
 		add(strumLines);
+		funkin.cne.CneDebug.step('c: strumLines added');
 
 		splashHandler = new SplashHandler();
+		funkin.cne.CneDebug.step('c: splashHandler created');
 		add(splashHandler);
 
 		funkin.cne.CneDebug.step('c: scripts.load start (hscript compile)');
