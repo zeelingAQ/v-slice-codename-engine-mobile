@@ -31,6 +31,8 @@ class CneBootState extends FlxState
 	var bg:FlxSprite;
 	var label:FlxText;
 	var prevText:FlxText;
+	var statText:FlxText;
+	var prevCache:String = '';
 
 	var frame:Int = 0;
 	var hold:Int = HOLD_FRAMES;
@@ -56,12 +58,41 @@ class CneBootState extends FlxState
 		label.scrollFactor.set(0, 0);
 		add(label);
 
+		statText = new FlxText(10, FlxG.height * 0.62, FlxG.width - 20, '', 9);
+		statText.color = FlxColor.ORANGE;
+		statText.borderStyle = FlxTextBorderStyle.OUTLINE;
+		statText.borderSize = 1.5;
+		statText.borderColor = FlxColor.BLACK;
+		statText.scrollFactor.set(0, 0);
+		add(statText);
+
 		label.text = 'CNE probe: state created  ' + FlxG.width + 'x' + FlxG.height;
 	}
 
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
+
+		// 关键：每帧都先把「上一轮 + 本轮」刷到屏幕上，这样即使下一帧被 PlayState 卡死，
+		// 冻结的那一帧里也已经带着最新的 THIS RUN
+		if (prevText != null)
+		{
+			try
+			{
+				prevText.text = '=== LAST RUN ===\n' + prevCache
+					+ '\n=== THIS RUN (n=' + CneLog.count + ') ===\n' + CneLog.tail(22);
+			}
+			catch (e:Dynamic) {}
+		}
+		if (statText != null)
+		{
+			try
+			{
+				statText.text = 'boot ' + frame + '  hold ' + hold + '  phase ' + phase + '  ' + CneLog.statusText();
+			}
+			catch (e:Dynamic) {}
+		}
+
 		if (finished) return;
 		frame++;
 
@@ -86,7 +117,7 @@ class CneBootState extends FlxState
 			var prev = '(read failed)';
 			try
 			{
-				prev = CneLog.previous(26);
+				prev = CneLog.previousRun(30);
 			}
 			catch (e:Dynamic)
 			{
@@ -100,6 +131,7 @@ class CneBootState extends FlxState
 			prevText.borderSize = 1.5;
 			prevText.borderColor = FlxColor.BLACK;
 			prevText.scrollFactor.set(0, 0);
+			prevCache = prev;
 			prevText.text = '=== LAST RUN (where it stopped) ===\n' + prev;
 			add(prevText);
 
@@ -116,7 +148,7 @@ class CneBootState extends FlxState
 
 		if (frame == 5)
 		{
-			CneLog.clearPersist();
+			CneLog.write(CneLog.MARKER);
 			CneLog.write('boot: run start');
 			return;
 		}
@@ -129,17 +161,6 @@ class CneBootState extends FlxState
 
 		if (!armed)
 		{
-			// 不清掉 LAST RUN：改成把「上一轮 + 本轮」一起刷新，冻结在 PlayState 那一帧时两块都还在屏幕上
-			if (prevText != null)
-			{
-				try
-				{
-					prevText.text = '=== LAST RUN ===\n' + CneLog.previous(14)
-						+ '\n=== THIS RUN ===\n' + CneLog.tail(22);
-				}
-				catch (e:Dynamic) {}
-			}
-
 			// 先把当前 phase 画出来，下一帧再执行
 			label.text = 'CNE probe  phase ' + phase + '/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(phase) + '\n\nsteps:\n'
 				+ CneDebug.dump();

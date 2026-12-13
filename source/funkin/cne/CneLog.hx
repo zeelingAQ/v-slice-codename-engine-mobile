@@ -24,8 +24,13 @@ import openfl.net.SharedObject;
 class CneLog
 {
 	static var ring:Array<String> = [];
-	static var so:SharedObject = null;
+	static var soA:SharedObject = null;
+	static var soB:SharedObject = null;
 	static var soBroken:Bool = false;
+	static var brokenA:Bool = false;
+	static var brokenB:Bool = false;
+
+	public static inline var MARKER:String = '### RUN START ###';
 
 	public static var lastErr:String = null;
 	public static var count:Int = 0;
@@ -37,22 +42,21 @@ class CneLog
 
 	static function open():Void
 	{
-		if (so != null || soBroken) return;
-		try
+		if (soA == null && !brokenA)
 		{
-			so = SharedObject.getLocal('cneProbe');
+			try soA = SharedObject.getLocal('cneProbe');
+			catch (e:Dynamic) { brokenA = true; lastErr = 'A open: ' + Std.string(e); }
 		}
-		catch (e:Dynamic)
+		if (soB == null && !brokenB)
 		{
-			soBroken = true;
-			lastErr = 'SharedObject: ' + Std.string(e);
+			try soB = SharedObject.getLocal('cneProbeB');
+			catch (e:Dynamic) { brokenB = true; lastErr = 'B open: ' + Std.string(e); }
 		}
+		if (brokenA && brokenB) soBroken = true;
 	}
 
-	static function savedLines():Array<String>
+	static function linesOf(so:SharedObject):Array<String>
 	{
-		open();
-		if (so == null) return [];
 		try
 		{
 			var a = so.data.lines;
@@ -65,11 +69,38 @@ class CneLog
 		}
 	}
 
-	/** 上一轮（上一次进程）留下的最后 n 条；读完顺手清空，让下一轮只记这一次 */
-	public static function previous(n:Int = 30):String
+	static function savedLines():Array<String>
+	{
+		open();
+		var a = soA != null ? linesOf(soA) : [];
+		var b = soB != null ? linesOf(soB) : [];
+		return a.length >= b.length ? a : b;
+	}
+
+	public static function statusText():String
+		return 'persist A=' + (brokenA ? 'BROKEN' : (soA == null ? 'null' : 'ok'))
+			+ ' B=' + (brokenB ? 'BROKEN' : (soB == null ? 'null' : 'ok'))
+			+ (lastErr == null ? '' : ' err=' + lastErr);
+
+	/** 上一轮（上一次进程）留下的最后 n 条：从最后一个 RUN START 标记往前取 */
+	public static function previousRun(n:Int = 30):String
 	{
 		var a = savedLines();
 		if (a.length == 0) return '(no previous run log)';
+
+		var cut = a.length;
+		var i = a.length - 1;
+		while (i >= 0)
+		{
+			if (a[i].indexOf(MARKER) >= 0)
+			{
+				cut = i;
+				break;
+			}
+			i--;
+		}
+		if (cut <= 0) return '(previous run wrote nothing before the marker)';
+		a = a.slice(0, cut);
 
 		var start = a.length - n;
 		if (start < 0) start = 0;
@@ -88,12 +119,16 @@ class CneLog
 	public static function clearPersist():Void
 	{
 		open();
-		if (so == null) return;
-		try
+		for (so in [soA, soB])
 		{
-			so.data.lines = [];
+			if (so == null) continue;
+			try
+			{
+				so.data.lines = [];
+				so.flush();
+			}
+			catch (e:Dynamic) {}
 		}
-		catch (e:Dynamic) {}
 	}
 
 	public static function filePath():String
@@ -116,10 +151,17 @@ class CneLog
 
 		if (!persist) return;
 		open();
+		append(soA, line, true);
+		append(soB, line, false);
+	}
+
+	static function append(so:SharedObject, line:String, isA:Bool):Void
+	{
 		if (so == null) return;
 		try
 		{
-			var a:Array<String> = savedLines();
+			var a = linesOf(so);
+			if (a == null) a = [];
 			a.push(line);
 			while (a.length > KEEP) a.shift();
 			so.data.lines = a;
@@ -127,8 +169,9 @@ class CneLog
 		}
 		catch (e:Dynamic)
 		{
-			lastErr = 'flush: ' + Std.string(e);
-			soBroken = true;
+			lastErr = (isA ? 'flushA: ' : 'flushB: ') + Std.string(e);
+			if (isA) brokenA = true else brokenB = true;
+			if (brokenA && brokenB) soBroken = true;
 		}
 	}
 
