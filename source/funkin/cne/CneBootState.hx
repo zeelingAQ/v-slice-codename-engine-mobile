@@ -10,22 +10,27 @@ import flixel.text.FlxText.FlxTextBorderStyle;
 import flixel.util.FlxColor;
 
 /**
- * CNE 启动链的分帧执行器（黑屏排查用）。
+ * CNE 启动链的分帧执行器（黑屏 / 闪退排查用）。
  *
- * 每一步都「先画到屏幕上、下一帧才真正执行」，所以即使某一步把主线程卡死，
- * 屏幕上也会停在那一句，能直接看出卡在 bootstrap / buildChart / new PlayState 哪一段。
+ * 设计原则（#45 教训）：`create()` 是同步执行的，里面一旦炸掉，屏幕一帧都没画过，
+ * 表现出来就是「全黑 + 直接闪退，什么字都没有」。所以现在：
  *
- * 另外这里会把**上一轮**日志的尾部（CneLog.tail）画在最上面：
- * 如果上一轮是在 PlayState.create() 里卡死的（那种情况屏幕会一直停在最后一帧、看不到任何诊断字），
- * 重启一次应用就能在这里读到「上次走到哪一步」。
+ *   1. create() 只建背景和一行文字，不做任何文件 IO、不建线程；
+ *   2. 读上一轮日志、打开新日志、跑每一个 phase，各自独占一帧；
+ *   3. 每次危险动作之前画面都已经渲染过，卡死/闪退时屏幕上一定停着「上一句话」。
  *
- * 注意：屏幕上所有文字必须是纯 ASCII —— 引擎默认字体没有中文字形，中文会渲染成空白。
+ * 屏幕上所有文字必须是纯 ASCII —— 引擎默认字体没有中文字形，中文会渲染成空白。
  */
 class CneBootState extends FlxState
 {
+	static inline var HOLD_FRAMES:Int = 180;
+
+	var bg:FlxSprite;
 	var label:FlxText;
 	var prevText:FlxText;
-	var hold:Int = 200;
+
+	var frame:Int = 0;
+	var hold:Int = HOLD_FRAMES;
 	var phase:Int = 0;
 	var armed:Bool = false;
 	var finished:Bool = false;
@@ -33,16 +38,13 @@ class CneBootState extends FlxState
 	override public function create():Void
 	{
 		super.create();
-
 		CneDebug.reset();
 
-		var prev = CneLog.tail(18);
-
-		var bg = new FlxSprite(0, 0).makeGraphic(Std.int(FlxG.width), Std.int(FlxG.height), FlxColor.BLACK);
+		bg = new FlxSprite(0, 0).makeGraphic(Std.int(FlxG.width), Std.int(FlxG.height), FlxColor.BLACK);
 		bg.scrollFactor.set(0, 0);
 		add(bg);
 
-		label = new FlxText(8, 8, FlxG.width - 16, "", 12);
+		label = new FlxText(8, 8, FlxG.width - 16, '', 12);
 		label.color = FlxColor.YELLOW;
 		label.wordWrap = true;
 		label.borderStyle = FlxTextBorderStyle.OUTLINE;
@@ -51,41 +53,79 @@ class CneBootState extends FlxState
 		label.scrollFactor.set(0, 0);
 		add(label);
 
-		// 上一轮的日志单独一块，固定在屏幕上方，不会被 phase 文本冲掉
-		prevText = new FlxText(8, 8, FlxG.width - 16, "", 11);
-		prevText.color = FlxColor.CYAN;
-		prevText.wordWrap = true;
-		prevText.borderStyle = FlxTextBorderStyle.OUTLINE;
-		prevText.borderSize = 1.5;
-		prevText.borderColor = FlxColor.BLACK;
-		prevText.scrollFactor.set(0, 0);
-		prevText.text = '=== LAST RUN (previous launch) ===\n' + prev;
-		add(prevText);
-
-		label.y = FlxG.height * 0.45;
-		label.text = 'CNE probe  phase 0/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(0);
-
-		CneLog.startRun();
-		CneLog.write('boot: CneBootState created, prev tail shown above');
+		// 这一行在 create 里就写好：能看到它，说明 state 切换和渲染都是好的
+		label.text = 'CNE probe: state created  ' + FlxG.width + 'x' + FlxG.height;
 	}
 
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
 		if (finished) return;
+		frame++;
 
-		// 先把上轮日志留在屏幕上 ~3.5 秒，方便截图（否则第一帧就会被 phase 文本覆盖）
+		// 第 1 帧：证明画面能画（此时还没有任何 IO）
+		if (frame == 1)
+		{
+			label.text = 'CNE probe: frame 1 ok, reading last log next';
+			return;
+		}
+
+		// 第 2 帧：单独读上一轮日志
+		if (frame == 2)
+		{
+			var prev = '(skipped)';
+			try
+			{
+				prev = CneLog.tail(18);
+			}
+			catch (e:Dynamic)
+			{
+				prev = '(tail THROW ' + Std.string(e) + ')';
+			}
+
+			prevText = new FlxText(8, 8, FlxG.width - 16, '', 11);
+			prevText.color = FlxColor.CYAN;
+			prevText.wordWrap = true;
+			prevText.borderStyle = FlxTextBorderStyle.OUTLINE;
+			prevText.borderSize = 1.5;
+			prevText.borderColor = FlxColor.BLACK;
+			prevText.scrollFactor.set(0, 0);
+			prevText.text = '=== LAST RUN (previous launch) ===\n' + prev;
+			add(prevText);
+
+			label.y = FlxG.height * 0.5;
+			label.text = 'log path:\n' + CneLog.pathText() + '\n\nopening log file next frame...';
+			return;
+		}
+
+		// 第 3 帧：单独打开新日志
+		if (frame == 3)
+		{
+			var msg = 'log opened';
+			try
+			{
+				CneLog.startRun();
+			}
+			catch (e:Dynamic)
+			{
+				msg = 'startRun THROW ' + Std.string(e);
+			}
+			CneLog.write('boot: frame 3, ' + msg);
+			label.text = 'CNE probe ready (' + msg + ')\nphases start in ' + Std.int(HOLD_FRAMES / 60.0) + 's ...';
+			return;
+		}
+
 		if (hold > 0)
 		{
 			hold--;
-			label.text = 'CNE probe: starting phases in ' + Std.string(Std.int(hold / 60.0)) + 's ...';
 			return;
 		}
 
 		if (!armed)
 		{
 			// 先把当前 phase 画出来，下一帧再执行
-			label.text = 'CNE probe  phase ' + phase + '/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(phase) + '\n\nsteps:\n' + CneDebug.dump();
+			label.text = 'CNE probe  phase ' + phase + '/' + CneEntry.PHASES + '  ' + CneEntry.phaseName(phase) + '\n\nsteps:\n'
+				+ CneDebug.dump();
 			armed = true;
 			return;
 		}
@@ -108,7 +148,8 @@ class CneBootState extends FlxState
 		if (done)
 		{
 			CneLog.write('boot: all phases done (' + cost + 'ms), switching to PlayState');
-			label.text = 'CNE probe: switching to PlayState now\n' + 'if the screen stays black, RESTART THE APP\n' + 'and the next boot screen will show where it stopped.';
+			label.text = 'CNE probe: switching to PlayState now (' + cost + 'ms)\n' + 'if the screen stays black, RESTART THE APP\n'
+				+ 'and the next boot screen will show where it stopped.';
 			finished = true;
 			CneEntry.switchToPending();
 			return;
