@@ -72,8 +72,16 @@ class CneBootState extends FlxState
 			return;
 		}
 
-		// 第 2 帧：读上一轮（上一次进程）留下的最后几步，显示出来
+		// 第 2 帧：只负责「把下一句画出来」，真正的读取放在第 3 帧
+		// 这样万一读取把进程带走，屏幕上停着的是这一句，能确定凶手是它
 		if (frame == 2)
+		{
+			label.text = 'CNE probe: frame 2, reading LAST RUN (SharedObject) next frame ...';
+			return;
+		}
+
+		// 第 3 帧：读上一轮（上一次进程）留下的最后几步，显示出来
+		if (frame == 3)
 		{
 			var prev = '(read failed)';
 			try
@@ -95,15 +103,21 @@ class CneBootState extends FlxState
 			prevText.text = '=== LAST RUN (where it stopped) ===\n' + prev;
 			add(prevText);
 
-			label.text = 'CNE probe: frame 2 ok (SharedObject read), phases start in ' + Std.int(HOLD_FRAMES / 60.0) + 's';
+			label.text = 'CNE probe: frame 3 ok (previous-run read done), hold ' + Std.int(HOLD_FRAMES / 60.0) + 's';
 			return;
 		}
 
-		// 第 3 帧：清空上一轮记录，开始记这一轮
-		if (frame == 3)
+		// 第 4 帧：清空上一轮记录，开始记这一轮
+		if (frame == 4)
+		{
+			label.text = 'CNE probe: frame 4, clearing saved log ...';
+			return;
+		}
+
+		if (frame == 5)
 		{
 			CneLog.clearPersist();
-			CneLog.write('boot: frame 3, run start');
+			CneLog.write('boot: run start');
 			return;
 		}
 
