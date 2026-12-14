@@ -980,7 +980,15 @@ class PlayState extends MusicBeatState
 
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 
-		healthBarBG = new FlxSprite(0, FlxG.height * 0.9).loadAnimatedGraphic(Paths.image('game/healthBar'));
+		// CNE 约定是 images/game/healthBar，V-Slice 资源实际放在 shared/images/healthBar，两个都试
+		var hbSrc:String = Paths.firstExists([Paths.image('game/healthBar'), 'assets/shared/images/healthBar.png']);
+		healthBarBG = new FlxSprite(0, FlxG.height * 0.9);
+		if (hbSrc != null) healthBarBG.loadAnimatedGraphic(hbSrc);
+		else {
+			// 都找不到时给个灰色占位，至少让 FlxBar 拿到正的宽高，不至于连图标一起崩
+			healthBarBG.makeGraphic(600, 24, 0xFF333333);
+			#if CNE_GAME funkin.cne.CneLog.write('HUD: healthBar 两种路径都没找到，用占位色块'); #end
+		}
 		healthBarBG.screenCenter(X);
 		healthBarBG.scrollFactor.set();
 		add(healthBarBG);

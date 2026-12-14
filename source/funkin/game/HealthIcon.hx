@@ -141,14 +141,20 @@ class HealthIcon extends FunkinSprite
 
 		var newExists = Assets.exists(Paths.image(newIconPath)) || Paths.framesExists(Paths.image(newIconPath), true, true, true);
 
-		if (!Assets.exists(Paths.image(oldIconPath)) && !newExists) {
+		// V-Slice 侧图标是 icons/icon-<名字>.png，CNE 侧是 icons/<名字>.png（可能是图集），两种都认
+		var vsliceIconPath = 'icons/icon-$char';
+		var vsliceIconExists = Assets.exists(Paths.image(vsliceIconPath));
+
+		if (!Assets.exists(Paths.image(oldIconPath)) && !newExists && !vsliceIconExists) {
 			char = 'face';
 			oldIconPath = 'icons/$char';
 			newIconPath = 'icons/$char/icon';
+			vsliceIconPath = 'icons/icon-$char';
+			vsliceIconExists = Assets.exists(Paths.image(vsliceIconPath));
 		}
 		curCharacter = char;
 
-		var iconPath = Assets.exists(Paths.image(oldIconPath)) ? oldIconPath : newIconPath;
+		var iconPath = vsliceIconExists ? vsliceIconPath : (Assets.exists(Paths.image(oldIconPath)) ? oldIconPath : newIconPath);
 		var iconXmlPath = Paths.getPath('images/icons/$char/data.xml');
 		var iconFoundData = Assets.exists(iconXmlPath);
 
@@ -169,7 +175,14 @@ class HealthIcon extends FunkinSprite
 		if (this.animated)
 			loadSprite(Paths.image(newIconPath));
 		else {
-			var iconAsset:FlxGraphic = FlxG.bitmap.add(Paths.image(iconPath));
+			// 走过的坑：图标路径不存在时 FlxG.bitmap.add 返回 null，紧接着 .width 就是 Null Object Reference，
+			// 直接把整首歌的 create 带崩。这里显式兜住，拿不到就留空图标继续。
+			var iconSrc:String = Paths.firstExists([Paths.image(iconPath), Paths.image('icons/icon-face')]);
+			var iconAsset:FlxGraphic = iconSrc == null ? null : FlxG.bitmap.add(iconSrc);
+			if (iconAsset == null) {
+				Logs.trace('HealthIcon: 找不到图标 "$char"（icons/$char 与 icons/icon-$char 都不存在），图标留空', ERROR);
+				return;
+			}
 			var assetW:Float = iconAsset.width;
 			var assetH:Float = iconAsset.height;
 

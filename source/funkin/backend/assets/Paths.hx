@@ -145,6 +145,16 @@ class Paths
 	public static inline function xmlCne(key:String, ?library:String)
 		return getPath('data/cne/$key.xml', library);
 
+	/**
+	 * 依次试这些资源 id，返回第一个真实存在的；全都不存在返回 null。
+	 * 用于「CNE 路径约定」和「V-Slice 资源实际摆放位置」对不上的地方。
+	 */
+	public static function firstExists(paths:Array<Null<String>>):Null<String> {
+		for (p in paths)
+			if (p != null && Assets.exists(p)) return p;
+		return null;
+	}
+
 	public static inline function json(key:String, ?library:String)
 		return getPath('data/$key.json', library);
 
