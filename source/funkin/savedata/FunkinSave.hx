@@ -46,6 +46,7 @@ class FunkinSave {
 	}
 
 	public static function load() {
+		if (save == null || save.data == null) return;
 		__load();
 		if (save.data.highscores != null) {
 			var temp;
@@ -56,6 +57,7 @@ class FunkinSave {
 	}
 
 	public static function flush() {
+		if (save == null || save.data == null) return;
 		if (save.data.highscores == null) save.data.highscores = {};
 		for (entry => score in highscores) Reflect.setField(save.data.highscores, __formatHighscoreEntry(entry), score);
 		__flush();

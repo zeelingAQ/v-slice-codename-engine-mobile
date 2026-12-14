@@ -99,6 +99,8 @@ class CneEntry
     if (booted) return;
     booted = true;
 
+    #if !android CneLog.startWatchdog(); #end
+
     funkin.backend.system.Main.loadGameSettings();
 
     var tree = funkin.backend.assets.Paths.assetsTree;
@@ -114,6 +116,10 @@ class CneEntry
     }
 
     funkin.backend.system.Flags.load();
+
+    // V-Slice 直进 CNE PlayState 时 CNE 的 Main.init 不会跑，存档从没被 bind 过，
+    // 歌一结速 setSongHighscore -> flush 就会在 save.data 上空引用，这里补上初始化。
+    #if REGION funkin.savedata.FunkinSave.init(); #end
   }
 
   /**
