@@ -767,7 +767,38 @@ class Alphabet extends FlxSprite {
 	function loadFont(value:String):Void {
 		__queueResize = true;
 
-		var xml:Xml = Xml.parse(Assets.getText(Paths.xml("alphabet/" + value))).firstElement();
+		var xmlPath:String = Paths.xml("alphabet/" + value);
+		if (!Assets.exists(xmlPath)) {
+			// V-Slice 的发布包里没有 CNE 的 data/alphabet/*.xml（字体图集在 images/fonts/），
+			// 缺字体时退化成空字母表，绝不能让 Assets.getText 抛错把整个游戏打崩。
+			#if CNE_GAME funkin.cne.CneLog.write('alphabet MISSING ' + xmlPath); #end
+			letterData = new Map();
+			defaults = {
+				var v = new Vector(3);
+				v[0] = null;
+				v[1] = null;
+				v[2] = null;
+				v;
+			}
+			loaded = {
+				var v = new Vector(3);
+				v[0] = [];
+				v[1] = [];
+				v[2] = [];
+				v;
+			}
+			sheets = [];
+			manualLetters = [];
+			failedLetters = [" "];
+			defaultAdvance = 40.0;
+			lineGap = 75.0;
+			fps = 24.0;
+			forceCase = "none";
+			antialiasing = true;
+			return;
+		}
+
+		var xml:Xml = Xml.parse(Assets.getText(xmlPath)).firstElement();
 
 		// reset old values
 		letterData = new Map();

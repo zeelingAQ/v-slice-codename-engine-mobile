@@ -21,7 +21,7 @@ class PauseSubState extends MusicBeatSubstate
 {
 	public static var script:String = Flags.DEFAULT_PAUSE_SCRIPT;
 
-	var grpMenuShit:FlxTypedGroup<Alphabet>;
+	var grpMenuShit:FlxTypedGroup<FunkinText>;
 
 	var levelInfo:FunkinText;
 	var levelDifficulty:FunkinText;
@@ -108,15 +108,16 @@ class PauseSubState extends MusicBeatSubstate
 
 		FlxTween.tween(bg, {alpha: 0.6}, 0.4, {ease: FlxEase.quartInOut});
 
-		grpMenuShit = new FlxTypedGroup<Alphabet>();
+		grpMenuShit = new FlxTypedGroup<FunkinText>();
 		add(grpMenuShit);
 
+		// V-Slice 发布包里没有 CNE 的 Alphabet 字体（data/alphabet/bold.xml），
+		// 暂停菜单改用引擎自带的 FunkinText，避免缺字体时 Assets.getText 抛错崩溃。
 		for (i in 0...menuItems.length)
 		{
 			var pauseId = "pause." + TU.raw2Id(menuItems[i]);
-			var songText:Alphabet = new Alphabet(0, (70 * i) + 30, TU.translate(pauseId), "bold");
-			songText.isMenuItem = true;
-			songText.targetY = i;
+			var songText:FunkinText = new FunkinText(70, (70 * i) + 60, 0, TU.translate(pauseId), 32, true);
+			songText.alpha = 0.6;
 			grpMenuShit.add(songText);
 		}
 
@@ -217,9 +218,7 @@ class PauseSubState extends MusicBeatSubstate
 
 		for (i=>item in grpMenuShit.members)
 		{
-			item.targetY = i - curSelected;
-
-			item.alpha = (item.targetY == 0) ? 1 : 0.6;
+			item.alpha = (i == curSelected) ? 1 : 0.6;
 		}
 	}
 }
