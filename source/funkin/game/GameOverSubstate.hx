@@ -77,7 +77,10 @@ class GameOverSubstate extends MusicBeatSubstate
 
 		character = new Character(x, y, characterName, player);
 		character.danceOnBeat = false;
-		character.playAnim('firstDeath');
+		#if CNE_GAME funkin.cne.CneLog.write('gameover: char ' + characterName + ' firstDeath=' + character.hasAnimation('firstDeath')); #end
+		// 模组里没有 bf-dead 这类角色时，Character 会退化成占位立绘（没有动画），
+		// 这时直接 playAnim 只会刷警告，所以先判断动画是否存在。
+		if (character.hasAnimation('firstDeath')) character.playAnim('firstDeath');
 		add(character);
 
 		var camPos = character.getCameraPosition();
@@ -113,7 +116,7 @@ class GameOverSubstate extends MusicBeatSubstate
 			if (event.cancelled) return;
 
 			CoolUtil.playMusic(Paths.music(gameOverSong), false, 1, true, Flags.DEFAULT_BPM);
-			character.playAnim("deathLoop", true, DANCE);
+			if (character.hasAnimation("deathLoop")) character.playAnim("deathLoop", true, DANCE);
 			cancelConductorUpdate = false;
 
 			gameoverScript.call("postDeathStart");
@@ -146,7 +149,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		if (event.cancelled)
 			return;
 
-		character.playAnim('deathConfirm', true);
+		if (character.hasAnimation('deathConfirm')) character.playAnim('deathConfirm', true);
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
 		FlxG.sound.music = null;

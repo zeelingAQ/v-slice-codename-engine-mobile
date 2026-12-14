@@ -1160,14 +1160,52 @@ class PlayState extends MusicBeatState
 	}
 
 	/**
+	 * CNE 约定倒计时图是 `images/game/ready|set|go`，V-Slice 资源实际放在
+	 * `shared/images/ui/countdown/funkin/`（还有 pixel 一套）。两边都试一次，
+	 * 都取不到就返回 null，让 Countdown 直接跳过精灵（否则会试着 load 空图集，日志里全是 NULL）。
+	 */
+	function cneIntroSprite(key:Null<String>):Null<String> {
+		if (key == null) return null;
+		var straight = Paths.image(key);
+		if (Assets.exists(straight)) return key;
+		var name = Path.withoutDirectory(key);
+		return Paths.firstExists([
+			straight,
+			'assets/shared/images/ui/countdown/funkin/$name.png',
+			'assets/shared/images/ui/countdown/pixel/$name.png'
+		]);
+	}
+
+	/**
+	 * 倒计时音效同理：CNE 找 `sounds/intro3|intro2|intro1|introGo`，
+	 * V-Slice 实际在 `shared/sounds/gameplay/countdown/funkin/introTHREE…`。
+	 */
+	function cneIntroSound(key:Null<String>):Null<String> {
+		if (key == null) return null;
+		var straight = Paths.sound(key);
+		if (Assets.exists(straight)) return key;
+		var name:String = key;
+		var lower = key.toLowerCase();
+		if (lower == 'intro3') name = 'introTHREE';
+		else if (lower == 'intro2') name = 'introTWO';
+		else if (lower == 'intro1') name = 'introONE';
+		else if (lower == 'introgo') name = 'introGO';
+		return Paths.firstExists([
+			straight,
+			'assets/shared/sounds/gameplay/countdown/funkin/$name.ogg',
+			'assets/shared/sounds/gameplay/countdown/pixel/$name.ogg'
+		]);
+	}
+
+	/**
 	 * Creates a fake countdown.
 	 */
 	public function countdown(swagCounter:Int) {
 		var event:CountdownEvent = gameAndCharsEvent("onCountdown", EventManager.get(CountdownEvent).recycle(
 			swagCounter,
 			1,
-			introSounds[swagCounter],
-			introSprites[swagCounter],
+			cneIntroSound(introSounds[swagCounter]),
+			cneIntroSprite(introSprites[swagCounter]),
 			0.6, true, null, null, null));
 
 		var countdown:Countdown = new Countdown({

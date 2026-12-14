@@ -91,8 +91,12 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		xml = getXMLFromCharName(this);
 		#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' xml ' + (xml == null ? 'NULL -> 跳过构建' : 'ok')); #end
 		if (xml == null) {
-			// XML 找不到时直接返回空立绘，不去跑 buildCharacter（那里会拿 xml 的节点，直接崩），
-			// 这样 PlayState 还能继续往下走，不至于整首歌卡死。
+			// XML 找不到时不去跑 buildCharacter（那里会拿 xml 的节点，直接崩），
+			// 但对象必须保持可用：给一张透明占位帧，并把 scripts/script 建起来。
+			// 否则 GameOverSubstate 这类外部代码调 playAnim，会撞上 scripts == null（Null Object Reference）。
+			makeGraphic(1, 1, 0x00000000);
+			if (!disableScripts) script = new DummyScript(curCharacter);
+			#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' placeholder (no xml)'); #end
 			return;
 		}
 
@@ -311,6 +315,11 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 	}
 
 	public override function playAnim(AnimName:String, ?Force:Bool, Context:PlayAnimContext = NONE, Reversed:Bool = false, Frame:Int = 0) {
+		if (scripts == null) {
+			// 兜底：没有 XML 的角色（占位立绘）只走 flixel 的播放逻辑，不碰脚本。
+			super.playAnim(AnimName, Force, Context, Reversed, Frame);
+			return;
+		}
 		var event = EventManager.get(PlayAnimEvent).recycle(AnimName, Force, Reversed, Frame, Context);
 		scripts.event("onPlayAnim", event);
 		if (event.cancelled) return;
