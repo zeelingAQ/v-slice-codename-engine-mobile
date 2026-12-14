@@ -1510,10 +1510,11 @@ class PlayState extends MusicBeatState
 	}
 
 	// bypass the caching in FormatUtil by doing it manually so its faster
-	private var TEXT_GAME_SCORE = TU.getRaw("game.score");
-	private var TEXT_GAME_MISSES = TU.getRaw("game.misses");
-	private var TEXT_GAME_COMBOBREAKS = TU.getRaw("game.comboBreaks");
-	private var TEXT_GAME_ACCURACY = TU.getRaw("game.accuracy");
+	// 翻译表里没有 game.score 等 key 时 getRaw 会原样返回 "{game.score}"，所以这里直接用带 {0} 的英文兜底
+	private var TEXT_GAME_SCORE = funkin.backend.utils.translations.FormatUtil.get("Score: {0}");
+	private var TEXT_GAME_MISSES = funkin.backend.utils.translations.FormatUtil.get("Misses: {0}");
+	private var TEXT_GAME_COMBOBREAKS = funkin.backend.utils.translations.FormatUtil.get("Combo Breaks: {0}");
+	private var TEXT_GAME_ACCURACY = funkin.backend.utils.translations.FormatUtil.get("Accuracy: {0} ({1})");
 
 	private var ratingStuffValid:Bool = false;
 	private var cachedScore:Int = 0;

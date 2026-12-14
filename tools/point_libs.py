@@ -8,7 +8,7 @@ import sys
 import os
 
 FLIXEL_URL = "https://github.com/zeelingAQ/flixel-unified.git"
-FLIXEL_REF = "8529c3d44c5017db84a9bc984c2da8156f1b1284"
+FLIXEL_REF = "8decf6293c07bea137c8011c658290a314263b35"
 
 LIME_URL = "https://github.com/zeelingAQ/lime-unified.git"
 LIME_REF = "8a327c058e847fe17e176e11c32934e7bd3c82f1"

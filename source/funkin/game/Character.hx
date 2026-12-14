@@ -438,7 +438,20 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		else
 		{
 			#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' sheets start'); #end
-			XMLUtil.appendSpriteSheetsFromXML(this, xml, 'characters/');
+			// CNE 约定：<character asset="cne/characters/xxx/yyy"> 已经是 images/ 下的完整相对路径，
+			// 不能再拼 characters/ 前缀（模组把图集放在 images/cne/... 下）。
+			if (xml.x.exists("asset")) {
+				var __assetPath:String = xml.x.get("asset");
+				var __oldSprite:Null<String> = null;
+				if (xml.x.exists("sprite")) __oldSprite = xml.x.get("sprite");
+				xml.x.set("sprite", __assetPath);
+				#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' sheets asset=' + __assetPath); #end
+				XMLUtil.appendSpriteSheetsFromXML(this, xml, '');
+				if (__oldSprite == null) xml.x.remove("sprite");
+				else xml.x.set("sprite", __oldSprite);
+			} else {
+				XMLUtil.appendSpriteSheetsFromXML(this, xml, 'characters/');
+			}
 			#if CNE_GAME funkin.cne.CneLog.write('char: ' + curCharacter + ' sheets done'); #end
 		}
 		

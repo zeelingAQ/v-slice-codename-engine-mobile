@@ -41,6 +41,8 @@ class Stage extends FlxBasic implements IBeatReceiver {
 	public var onXMLPostLoaded:(Access, Array<Access>)->Array<Access> = null;
 
 	public var spritesParentFolder = "";
+	/** XML 是从 data/cne/stages 读出来的话，图集实际在 images/cne/ 下 **/
+	var cneAssetFolder:Bool = false;
 
 	public inline function getSprite(name:String)
 		return stageSprites[name];
@@ -64,7 +66,10 @@ class Stage extends FlxBasic implements IBeatReceiver {
 		stageFile = stage;
 		stagePath = Paths.xml('stages/$stageFile');
 		// 本项目打包的 CNE 模组把舞台 XML 放在 data/cne/stages/ 下
-		if (!Assets.exists(stagePath)) stagePath = Paths.xmlCne('stages/$stageFile');
+		if (!Assets.exists(stagePath)) {
+			stagePath = Paths.xmlCne('stages/$stageFile');
+			cneAssetFolder = true;
+		}
 		try if (Assets.exists(stagePath)) stageXML = new Access(Xml.parse(Assets.getText(stagePath)).firstElement())
 		catch(e) Logs.trace('Couldn\'t load stage "$stageFile": ${e.message}', ERROR);
 		#if CNE_GAME funkin.cne.CneLog.write('stage: ' + stagePath + ' exists=' + Assets.exists(stagePath) + ' xml=' + (stageXML == null ? 'NULL' : 'ok')); #end
@@ -99,6 +104,7 @@ class Stage extends FlxBasic implements IBeatReceiver {
 			if (xml.has.folder) {
 				spritesParentFolder = xml.att.folder;
 				if (!spritesParentFolder.endsWith("/")) spritesParentFolder += "/";
+				if (cneAssetFolder) spritesParentFolder = "cne/" + spritesParentFolder;
 			}
 
 			// Load custom attributes
