@@ -13,6 +13,7 @@ import funkin.backend.system.Conductor;
 import funkin.backend.utils.FunkinParentDisabler;
 import funkin.backend.utils.FunkinParentDisabler.ParentDisableable;
 import funkin.editors.charter.Charter;
+import funkin.menus.ui.Alphabet;
 import funkin.menus.StoryMenuState;
 import funkin.options.OptionsMenu;
 import funkin.options.keybinds.KeybindsOptions;
@@ -21,7 +22,7 @@ class PauseSubState extends MusicBeatSubstate
 {
 	public static var script:String = Flags.DEFAULT_PAUSE_SCRIPT;
 
-	var grpMenuShit:FlxTypedGroup<FunkinText>;
+	var grpMenuShit:FlxTypedGroup<Alphabet>;
 
 	var levelInfo:FunkinText;
 	var levelDifficulty:FunkinText;
@@ -108,16 +109,17 @@ class PauseSubState extends MusicBeatSubstate
 
 		FlxTween.tween(bg, {alpha: 0.6}, 0.4, {ease: FlxEase.quartInOut});
 
-		grpMenuShit = new FlxTypedGroup<FunkinText>();
+		grpMenuShit = new FlxTypedGroup<Alphabet>();
 		add(grpMenuShit);
 
-		// V-Slice 发布包里没有 CNE 的 Alphabet 字体（data/alphabet/bold.xml），
-		// 暂停菜单改用引擎自带的 FunkinText，避免缺字体时 Assets.getText 抛错崩溃。
+		// 字体与图集来自 CNE 官方 assets（overlay/preload/data/alphabet/*.xml + images/menus/alphabet-*），
+		// 恢复 CNE 原版的 Alphabet 字形菜单。
 		for (i in 0...menuItems.length)
 		{
 			var pauseId = "pause." + TU.raw2Id(menuItems[i]);
-			var songText:FunkinText = new FunkinText(70, (70 * i) + 60, 0, TU.translate(pauseId), 32, true);
-			songText.alpha = 0.6;
+			var songText:Alphabet = new Alphabet(90, 320, TU.translate(pauseId), true);
+			songText.isMenuItem = true;
+			songText.targetY = i;
 			grpMenuShit.add(songText);
 		}
 
@@ -218,6 +220,7 @@ class PauseSubState extends MusicBeatSubstate
 
 		for (i=>item in grpMenuShit.members)
 		{
+			item.targetY = i - curSelected;
 			item.alpha = (i == curSelected) ? 1 : 0.6;
 		}
 	}
