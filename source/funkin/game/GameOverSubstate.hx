@@ -88,7 +88,10 @@ class GameOverSubstate extends MusicBeatSubstate
 		add(camFollow);
 		FlxG.camera.target = camFollow;
 
+		// 模组/资源包可能没有 gameOver 音效，Paths.sound 会落到 NULL 资源上，
+		// 这时 FlxG.sound.play 可能返回 null，后续 lossSFX.playing 会直接空引用。
 		lossSFX = FlxG.sound.play(Paths.sound(lossSFXName));
+		if (lossSFX == null) funkin.cne.CneLog.write('gameover: lossSFX missing (' + lossSFXName + ')');
 		Conductor.changeBPM(gameOverSongBPM);
 		cancelConductorUpdate = true;
 
@@ -108,7 +111,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		if (controls.ACCEPT) endBullshit();
 		if (controls.BACK) exit();
 
-		if (!isEnding && ((!lossSFX.playing) || (character.getAnimName() == "firstDeath" && character.isAnimFinished())) && (FlxG.sound.music == null || !FlxG.sound.music.playing))
+		if (!isEnding && ((lossSFX == null || !lossSFX.playing) || (character.getAnimName() == "firstDeath" && character.isAnimFinished())) && (FlxG.sound.music == null || !FlxG.sound.music.playing))
 		{
 			var event = new CancellableEvent();
 			gameoverScript.callOne("deathStart", event);
@@ -156,24 +159,35 @@ class GameOverSubstate extends MusicBeatSubstate
 
 		var sound = FlxG.sound.play(Paths.sound(retrySFX));
 
-		var secsLength:Float = sound.length / 1000;
+		// retry 音效缺失时 FlxG.sound.play 可能返回 null，这里不能再直接取 length。
+		var secsLength:Float = (sound == null) ? 0 : (sound.length / 1000);
 		var waitTime = 0.7;
 		var fadeOutTime = secsLength - 0.7;
 
 		if (fadeOutTime < 0.5)
 		{
-			fadeOutTime = secsLength;
+			fadeOutTime = (secsLength > 0.5) ? secsLength : 0.5;
 			waitTime = 0;
 		}
 
 		new FlxTimer().start(waitTime, function(tmr:FlxTimer)
 		{
-			FlxG.camera.fade(FlxColor.BLACK, fadeOutTime, false, function()
-			{
-				MusicBeatState.skipTransOut = true;
-				FlxG.switchState(new PlayState());
-			});
+			FlxG.camera.fade(FlxColor.BLACK, fadeOutTime, false, __restart);
 		});
+
+		// camera fade 的完成回调依赖相机被正常 update；在子状态/自定义相机路径下它可能永远不触发，
+		// 表现为「按 ENTER 后停在死亡动画上不动」。这里加一个硬超时兜底，保证一定会重开。
+		new FlxTimer().start(waitTime + fadeOutTime + 1.0, function(tmr:FlxTimer) __restart());
+	}
+
+	// 防止 fade 回调和超时兜底同时触发导致 switchState 被调用两次。
+	var __restarted:Bool = false;
+
+	function __restart() {
+		if (__restarted) return;
+		__restarted = true;
+		MusicBeatState.skipTransOut = true;
+		FlxG.switchState(new PlayState());
 	}
 
 	function exit()

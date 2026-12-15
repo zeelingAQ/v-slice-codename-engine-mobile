@@ -456,7 +456,16 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		if (PlayState.instance != null) event = PlayState.instance.gameAndCharsEvent("onStrumCreation", event);
 
 		if (!event.cancelled) {
-			babyArrow.frames = Paths.getFrames(event.sprite);
+			// CNE 的 strum 图集是 images/game/notes/default（帧名 arrowLEFT0000 / blue0000 / blue hold piece0000），
+			// V-Slice 用的是 images/NOTE_assets（帧名 arrow static instance 10000…），两套前缀不通用。
+			// 这里按顺序兜底：事件指定路径 -> CNE 默认 -> V-Slice 默认，谁能解析出帧就用谁。
+			var strumFrames = Paths.getFrames(event.sprite);
+			if (strumFrames == null || strumFrames.numFrames == 0)
+				strumFrames = Paths.getFrames('game/notes/default');
+			if ((strumFrames == null || strumFrames.numFrames == 0) && event.sprite != 'NOTE_assets')
+				strumFrames = Paths.getFrames('NOTE_assets');
+			#if CNE_GAME funkin.cne.CneLog.write('strum: i=' + i + ' sprite=' + event.sprite + ' frames=' + (strumFrames == null ? -1 : strumFrames.numFrames)); #end
+			babyArrow.frames = strumFrames;
 			babyArrow.animation.addByPrefix('green', 'arrowUP');
 			babyArrow.animation.addByPrefix('blue', 'arrowDOWN');
 			babyArrow.animation.addByPrefix('purple', 'arrowLEFT');
