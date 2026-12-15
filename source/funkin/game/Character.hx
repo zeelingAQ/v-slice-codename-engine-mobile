@@ -405,6 +405,12 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		spriteAnimType = BEAT;
 		this.xml = xml; // Modders wassup :D
 
+		// CNE 的 FlxAnimate 默认 applyStageMatrix=false：图集角色按帧自身边界渲染，
+		// 尺寸/位置跟 CNE 预览一致。V-Slice 的基类构造里把它设成了 true（那是给 V-Slice
+		// json 角色用的），CNE 角色若照 V-Slice 那套走 stage matrix，整只人会被图集舞台
+		// 边界缩放平移，看起来又大又偏。XML 显式写 applyStageMatrix="true" 时下面再打开。
+		applyStageMatrix = false;
+
 		if (xml.x.exists("isPlayer")) playerOffsets = (xml.x.get("isPlayer") == "true");
 		if (xml.x.exists("x")) globalOffset.x = Std.parseFloat(xml.x.get("x"));
 		if (xml.x.exists("y")) globalOffset.y = Std.parseFloat(xml.x.get("y"));
