@@ -129,12 +129,23 @@ class FreeplayState extends MusicBeatState
 		CoolUtil.playMenuSong();
 		songList = FreeplaySonglist.get();
 		songs = songList.songs;
+		if (songs == null) songs = [];
+		// 歌曲列表可能带 null 项（图表元数据读取失败时 loadChartMeta 会返回 null），
+		// 空列表 / 越界索引会让下面的 updateCurDifficulties 直接 null 引用崩掉（歌曲结束回 Freeplay 时出现过）。
+		songs = songs.filter(function(s) return s != null);
+		funkin.cne.CneLog.write('freeplay: songs=' + songs.length + ' last=' + Options.freeplayLastSong);
+		if (songs.length == 0) {
+			funkin.cne.CneLog.write('freeplay: songlist is empty, back to title');
+			FlxG.switchState(new funkin.menus.TitleState());
+			return;
+		}
 
 		for(k=>s in songs) {
 			if (s.name == Options.freeplayLastSong) {
 				curSelected = k;
 			}
 		}
+		if (curSelected < 0 || curSelected >= songs.length) curSelected = 0;
 
 		updateCurDifficulties();
 		for(i=>diff in curDifficulties) {
@@ -526,12 +537,19 @@ class FreeplayState extends MusicBeatState
 
 	function updateCurDifficulties() {
 		curDiffMetaKeys.resize(0);
-		curDifficulties = songs[curSelected].difficulties.copy();
+		var selSong = (curSelected >= 0 && curSelected < songs.length) ? songs[curSelected] : null;
+		if (selSong == null || selSong.difficulties == null) {
+			curDifficulties = [];
+			curDiffMetaKeys.push(null);
+			funkin.cne.CneLog.write('freeplay: no difficulties for curSelected=' + curSelected);
+			return;
+		}
+		curDifficulties = selSong.difficulties.copy();
 		for (i in 0...curDifficulties.length) curDiffMetaKeys.push(null);
 		
-		if (songs[curSelected].variants != null) {
+		if (selSong.variants != null) {
 			var meta:ChartMetaData;
-			for (variant in songs[curSelected].variants) if ((meta = songs[curSelected].metas.get(variant)) != null) {
+			for (variant in selSong.variants) if ((meta = selSong.metas.get(variant)) != null) {
 				curDifficulties = curDifficulties.concat(meta.difficulties);
 				for (i in 0...meta.difficulties.length) curDiffMetaKeys.push(variant);
 			}
@@ -539,10 +557,15 @@ class FreeplayState extends MusicBeatState
 	}
 
 	function updateCurSong() {
-		var song = songs[curSelected];
-		if (song == null) curSong = null;
-		else if ((curSong = song.metas.get(curDiffMetaKeys[curDifficulty])) == null)
-			curSong = song;
+		var song = (curSelected >= 0 && curSelected < songs.length) ? songs[curSelected] : null;
+		if (song == null) {
+			curSong = null;
+			return;
+		}
+		if (curDifficulty < 0 || curDifficulty >= curDiffMetaKeys.length) curDifficulty = 0;
+		var metaKey = curDiffMetaKeys[curDifficulty];
+		var meta:ChartMetaData = (metaKey != null && song.metas != null) ? song.metas.get(metaKey) : null;
+		curSong = meta != null ? meta : song;
 	}
 }
 
