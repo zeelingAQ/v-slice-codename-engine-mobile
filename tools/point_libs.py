@@ -13,9 +13,15 @@ FLIXEL_REF = "8decf6293c07bea137c8011c658290a314263b35"
 LIME_URL = "https://github.com/zeelingAQ/lime-unified.git"
 LIME_REF = "8a327c058e847fe17e176e11c32934e7bd3c82f1"
 
+# CNE 的 flixel-animate 在 prepareDrawMatrix 里消费 frameOffset（每条 <anim x/y>），
+# 上游 MaybeMaru 版本完全不消费 → 所有 CNE 角色动画偏移被丢掉（位置偏）。
+ANIMATE_URL = "https://github.com/zeelingAQ/cne-flixel-animate.git"
+ANIMATE_REF = "a5216eccdc652ee9732f36604994c9c597a36765"
+
 TARGETS = [
     ("flixel", FLIXEL_URL, FLIXEL_REF),
     ("lime", LIME_URL, LIME_REF),
+    ("flixel-animate", ANIMATE_URL, ANIMATE_REF),
 ]
 
 
