@@ -90,8 +90,13 @@ class GameOverSubstate extends MusicBeatSubstate
 
 		// 模组/资源包可能没有 gameOver 音效，Paths.sound 会落到 NULL 资源上，
 		// 这时 FlxG.sound.play 可能返回 null，后续 lossSFX.playing 会直接空引用。
-		lossSFX = FlxG.sound.play(Paths.sound(lossSFXName));
-		if (lossSFX == null) funkin.cne.CneLog.write('gameover: lossSFX missing (' + lossSFXName + ')');
+		// CNE 的音效名是 gameOverSFX（sounds/gameOverSFX.ogg），但 V-Slice 的发布包里没有这个文件，
+		// 死亡音效实际在 shared/sounds/gameplay/gameover/fnf_loss_sfx.ogg，缺哪个就换另一个。
+		var lossPath = Paths.sound(lossSFXName);
+		if (!Assets.exists(lossPath))
+			lossPath = Paths.sound('gameplay/gameover/fnf_loss_sfx', 'shared');
+		lossSFX = FlxG.sound.play(lossPath);
+		if (lossSFX == null) funkin.cne.CneLog.write('gameover: lossSFX missing (' + lossPath + ')');
 		Conductor.changeBPM(gameOverSongBPM);
 		cancelConductorUpdate = true;
 
@@ -118,7 +123,11 @@ class GameOverSubstate extends MusicBeatSubstate
 
 			if (event.cancelled) return;
 
-			CoolUtil.playMusic(Paths.music(gameOverSong), false, 1, true, Flags.DEFAULT_BPM);
+			// 同理，死亡后循环音乐 gameOver.ogg 也在 shared/music/gameplay/gameover/ 下。
+			var loopPath = Paths.music(gameOverSong);
+			if (!Assets.exists(loopPath))
+				loopPath = Paths.music('gameplay/gameover/gameOver', 'shared');
+			CoolUtil.playMusic(loopPath, false, 1, true, Flags.DEFAULT_BPM);
 			if (character.hasAnimation("deathLoop")) character.playAnim("deathLoop", true, DANCE);
 			cancelConductorUpdate = false;
 
@@ -157,7 +166,12 @@ class GameOverSubstate extends MusicBeatSubstate
 			FlxG.sound.music.stop();
 		FlxG.sound.music = null;
 
-		var sound = FlxG.sound.play(Paths.sound(retrySFX));
+		// gameOverEnd 在 V-Slice 包里是 music 资源（shared/music/gameplay/gameover/gameOverEnd.ogg），
+		// 不在 sounds/ 下，两处都试一次。
+		var retryPath = Paths.sound(retrySFX);
+		if (!Assets.exists(retryPath))
+			retryPath = Paths.music('gameplay/gameover/gameOverEnd', 'shared');
+		var sound = FlxG.sound.play(retryPath);
 
 		// retry 音效缺失时 FlxG.sound.play 可能返回 null，这里不能再直接取 length。
 		var secsLength:Float = (sound == null) ? 0 : (sound.length / 1000);

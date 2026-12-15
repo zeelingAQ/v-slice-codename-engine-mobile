@@ -1375,12 +1375,12 @@ class PlayState extends MusicBeatState
 
 		if (paused)
 		{
-			if (FlxG.sound.music != null)
-			{
-				for (strumLine in strumLines.members) strumLine.vocals.pause();
-				FlxG.sound.music.pause();
-				vocals.pause();
-			}
+			// CNE 路径下音乐不一定挂在 FlxG.sound.music 上，所以人声一律要停，
+			// 不能因为 music 为空就把整段 pause 跳过（否则暂停时歌还在放）。
+			if (FlxG.sound.music != null) FlxG.sound.music.pause();
+			for (strumLine in strumLines.members)
+				if (strumLine.vocals != null) strumLine.vocals.pause();
+			if (vocals != null) vocals.pause();
 
 			if (startTimer != null && !startTimer.finished)
 				startTimer.active = false;

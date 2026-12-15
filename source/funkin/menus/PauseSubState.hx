@@ -34,6 +34,12 @@ class PauseSubState extends MusicBeatSubstate
 
 	var curSelected:Int = 0;
 
+	// 刚打开暂停菜单时，打开它的那一下按键有可能在同一帧被判成 ACCEPT，
+	// 于是菜单刚显示就被当成「Resume」立刻关掉（看起来就是闪一下又继续）。
+	// 用一小段输入锁挡住首帧输入。
+	var __inputLock:Float = 0.3;
+	var __openedAt:Float = 0;
+
 	var pauseMusic:FlxSound;
 
 	public var pauseScript:Script;
@@ -128,6 +134,9 @@ class PauseSubState extends MusicBeatSubstate
 		camera = new FlxCamera();
 		camera.bgColor = 0;
 		FlxG.cameras.add(camera, false);
+
+		__openedAt = haxe.Timer.stamp();
+		#if CNE_GAME funkin.cne.CneLog.write('pause: opened, items=' + menuItems.length); #end
 	}
 
 	override function createPost() {
@@ -154,7 +163,8 @@ class PauseSubState extends MusicBeatSubstate
 		if (upP || downP || scroll != 0)  // like this we wont break mods that expect a 0 change event when calling sometimes  - Nex
 			changeSelection((upP ? -1 : 0) + (downP ? 1 : 0) - scroll);
 
-		if (controls.ACCEPT)
+		if (__inputLock > 0) __inputLock -= elapsed;
+		else if (controls.ACCEPT)
 			selectOption();
 	}
 
@@ -167,6 +177,7 @@ class PauseSubState extends MusicBeatSubstate
 		switch (event.name)
 		{
 			case "Resume":
+				#if CNE_GAME funkin.cne.CneLog.write('pause: resume after ' + Std.int((haxe.Timer.stamp() - __openedAt) * 1000) + 'ms'); #end
 				close();
 			case "Restart Song":
 				parentDisabler.reset();
