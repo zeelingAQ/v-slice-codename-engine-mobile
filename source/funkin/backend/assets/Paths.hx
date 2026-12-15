@@ -149,6 +149,42 @@ class Paths
 	 * 依次试这些资源 id，返回第一个真实存在的；全都不存在返回 null。
 	 * 用于「CNE 路径约定」和「V-Slice 资源实际摆放位置」对不上的地方。
 	 */
+	/**
+	 * CNE 短名变体：模组里常写 `<character sprite="bf">` / `stage="qtstage"`，而资源和目录却是
+	 * `cne-bf` / `data/cne/...`，或者反过来。这里给出「同名、加 cne- 前缀、去 cne- 前缀」三个候选，
+	 * 只在正常路径找不到时才按顺序回退，不改变任何已存在的加载路径。
+	 */
+	public static function nameVariants(name:String):Array<String> {
+		var out:Array<String> = [];
+		if (name == null || name.length == 0) return out;
+		out.push(name);
+		if (name.startsWith('cne-')) {
+			out.push(name.substr(4));
+		} else {
+			out.push('cne-' + name);
+		}
+		var slash:Int = name.lastIndexOf('/');
+		if (slash >= 0) {
+			var parent:String = name.substr(0, slash);
+			var base:String = name.substr(slash + 1);
+			if (base.startsWith('cne-')) out.push(parent + '/' + base.substr(4));
+			else out.push(parent + '/cne-' + base);
+		}
+		return out;
+	}
+
+	/**
+	 * 按 CNE 的两套目录约定（`data/<section>/` 与 `data/cne/<section>/`）加上短名变体找 XML。
+	 * 全都没有返回 null。
+	 */
+	public static function xmlAny(section:String, name:String):Null<String> {
+		for (v in nameVariants(name)) {
+			var p = firstExists([xml('$section/$v'), xmlCne('$section/$v')]);
+			if (p != null) return p;
+		}
+		return null;
+	}
+
 	public static function firstExists(paths:Array<Null<String>>):Null<String> {
 		for (p in paths)
 			if (p != null && Assets.exists(p)) return p;

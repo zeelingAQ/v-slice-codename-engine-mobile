@@ -655,18 +655,25 @@ class Character extends FunkinSprite implements IBeatReceiver implements IPrePos
 		// 现在只试两次（请求的角色 + fallback），失败就返回 null，由调用方兜住。
 		while (tries < 2) {
 			tries++;
-			var xmlPath:String = Paths.xml('characters/$character');
-			if (!Assets.exists(xmlPath)) {
-				// 本项目打包的 CNE 模组把角色 XML 放在 data/cne/characters/ 下
-				xmlPath = Paths.xmlCne('characters/$character');
-				#if CNE_GAME funkin.cne.CneLog.write('char: resolve ' + character + ' -> ' + xmlPath + ' exists=' + Assets.exists(xmlPath)); #end
-			}
-			if (!Assets.exists(xmlPath)) {
+			// 先按 data/characters 与 data/cne/characters 两套约定找，再按短名变体兜底：
+			// 模组常写 bf，而资源是 cne-bf（或反过来），直接拼路径会一路 MISSING。
+			var xmlPath:String = Paths.xmlAny('characters', character);
+			if (xmlPath == null) xmlPath = Paths.xml('characters/$character');
+			#if CNE_GAME funkin.cne.CneLog.write('char: resolve ' + character + ' -> ' + xmlPath + ' exists=' + Assets.exists(xmlPath)); #end
+			if (xmlPath == null || !Assets.exists(xmlPath)) {
 				#if CNE_GAME funkin.cne.CneLog.write('char: ' + character + ' XML MISSING (data/characters 与 data/cne/characters 均无)'); #end
 				character = FALLBACK_CHARACTER;
 				if (char != null)
 					char.curCharacter = character;
 				continue;
+			}
+
+			// 短名兜底命中时（bf -> cne-bf.xml），把解析出来的真名写回 curCharacter，
+			// 这样后面 <character sprite="..."> 缺省、按名字取图集时才拿得到资源。
+			var __resolvedName:String = Path.withoutExtension(Path.withoutDirectory(xmlPath));
+			if (char != null && __resolvedName != character) {
+				#if CNE_GAME funkin.cne.CneLog.write('char: short name ' + character + ' -> ' + __resolvedName); #end
+				char.curCharacter = __resolvedName;
 			}
 
 			var plainXML:String = Assets.getText(xmlPath);
