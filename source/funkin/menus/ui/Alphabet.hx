@@ -130,6 +130,10 @@ enum abstract AdvanceMode(ByteUInt) from ByteUInt to ByteUInt {
 @:allow(funkin.editors.alphabet.AlphabetMainDataScreen)
 class Alphabet extends FlxSprite {
 
+	// 字体图集是只读共享资源：CNE 的 alphabet-bold 是 866x861 / 276 帧，
+	// HUD 与暂停菜单里每个字母都会各走一次 loadFont，不缓存就会把同一张图集重复解析 N 次。
+	private static var __framesCache:Map<String, FlxFramesCollection> = new Map();
+
 	/** [兼容层] CNE 的绘制层（无则走官方路径）**/
 	public var layer:Dynamic = null;
 	public var shaderEnabled:Bool = true;
@@ -829,7 +833,18 @@ class Alphabet extends FlxSprite {
 
 		for (node in xml.elements())
 			checkNode(node);
+
+		if (__framesCache.exists(value)) {
+			final cached = __framesCache.get(value);
+			if (cached != null && cached.parent != null && !cached.parent.isDestroyed) {
+				frames = cached;
+				return;
+			}
+			__framesCache.remove(value);
+		}
+
 		frames = Paths.getMultiFrames(sheets);
+		if (frames != null && frames.parent != null) __framesCache.set(value, frames);
 	}
 
 	private static var alphabetProperties:Array<String> = ["fps", "advance", "lineGap", "forceCasing", "colorMode", "antialiasing"];

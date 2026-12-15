@@ -394,6 +394,9 @@ class Paths
 				Logs.warn('There is no Bitmap asset for "$path". Skipping...');
 				continue;
 			}
+			// 单个 sheet 也要写回缓存：否则多 sheet 组合（如 alphabet 字体）每次都整张重新解析，
+			// 每个字母各来一遍就是几十次 866x861 位图重建，暂停菜单会直接卡住。
+			if (!unique && !(frames is FlxAnimateFrames)) tempFramesCache.set(key, frames);
 
 			#if CNE_GAME funkin.cne.CneLog.write('multi: sheet done ' + path); #end
 			if ((frames is FlxAnimateFrames) && asset == null) asset = cast frames;
