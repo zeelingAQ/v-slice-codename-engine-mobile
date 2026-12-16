@@ -143,6 +143,8 @@ class OptionsMenu extends TreeMenu {
 	override function exit() {
 		Options.save();
 		Options.applySettings();
+		// 把重叠的 4 项同步给 V-Slice 的 Preferences，免得主菜单选项页显示旧值
+		funkin.cne.CnePrefsBridge.optionsToPreferences();
 		super.exit();
 	}
 

@@ -128,6 +128,9 @@ class CneEntry
     catch (e:Dynamic)
       funkin.cne.CneLog.write('bootstrap: translations failed (' + e + ')');
 
+    // 启动时也把 CNE Options 里那几项重叠值推给 V-Slice Preferences，保证两边一开始就一致
+    funkin.cne.CnePrefsBridge.optionsToPreferences();
+
     // V-Slice 直进 CNE PlayState 时 CNE 的 Main.init 不会跑，存档从没被 bind 过，
     // 歌一结速 setSongHighscore -> flush 就会在 save.data 上空引用，这里补上初始化。
     #if REGION funkin.savedata.FunkinSave.init(); #end
