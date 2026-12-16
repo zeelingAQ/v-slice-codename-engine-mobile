@@ -67,6 +67,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'overlay 资源校验失败（官方数据被覆盖或 cne 图路径不对）' }
           python tools/point_libs.py C:\w\engine
           if ($LASTEXITCODE -ne 0) { throw 'hmm.json 依赖重定向失败（flixel-unified）' }
+          python tools/fix_metadata_bt.py C:\w\engine
+          if ($LASTEXITCODE -ne 0) { throw 'song metadata 规范化失败（CNE bt 标量）' }
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
