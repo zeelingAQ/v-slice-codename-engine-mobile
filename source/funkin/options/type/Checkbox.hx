@@ -51,10 +51,21 @@ class Checkbox extends TextOption {
 	public var firstFrame:Bool = true;
 
 	override function update(elapsed:Float) {
-		if (checkbox.animation.curAnim == null) checkbox.animation.play(checked ? "checked" : "unchecked", true);
+		var anim = checkbox.animation.curAnim;
+		if (anim == null) {
+			checkbox.animation.play(checked ? "checked" : "unchecked", true);
+			anim = checkbox.animation.curAnim;
+		}
+		// 勾选框图集缺失时 play 之后 curAnim 仍然可能是 null，原来的直接取 .finished 会空引用崩掉。
+		if (anim == null) {
+			firstFrame = false;
+			super.update(elapsed);
+			return;
+		}
 		super.update(elapsed);
 
-		if (checkbox.animation.curAnim.finished) switch(checkbox.animation.curAnim.name) {
+		anim = checkbox.animation.curAnim;
+		if (anim != null && anim.finished) switch(anim.name) {
 			case "unchecking": checkbox.animation.play("unchecked", true);
 			case "checking": checkbox.animation.play("checked", true);
 		}

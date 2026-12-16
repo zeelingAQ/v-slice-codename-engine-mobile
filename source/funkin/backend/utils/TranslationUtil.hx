@@ -5,6 +5,7 @@ import funkin.backend.assets.TranslatedAssetLibrary;
 import funkin.backend.assets.ModsFolder;
 import openfl.utils.Assets;
 import haxe.io.Path;
+import StringTools;
 import haxe.xml.Access;
 import haxe.Exception;
 import funkin.backend.utils.translations.FormatUtil;
@@ -149,7 +150,10 @@ final class TranslationUtil
 		if(def != null)
 			return FormatUtil.get(def);
 
-		return FormatUtil.getStr("{" + id + "}");
+		// 包里没有语言文件（assets 里根本不带 en.json），TRANSLATIONS_SUPPORT 下 stringMap 恒为空，
+		// 原来会直接回 "{pause.resume}" 这种原始 key，导致整个 UI 全是花括号。
+		// 找不到翻译时把 id 转成人能读的英文，至少不露出 key。
+		return FormatUtil.getStr(humanizeId(id));
 
 		/*if(curLanguage == Flags.DEFAULT_LANGUAGE) {
 			return FormatUtil.getStr("{" + id + "}");
@@ -165,6 +169,21 @@ final class TranslationUtil
 	 *
 	 * Example: `Resume Song` => `resumeSong`
 	 */
+	/**
+	 * `optionstree.controls-name` -> `Controls`，`pause.resume` -> `Resume`。
+	 * 仅在没有翻译表时的兜底显示。
+	 */
+	static function humanizeId(id:String):String
+	{
+		if (id == null) return '';
+		var s = id;
+		if (s.indexOf('.') >= 0) s = s.substr(s.lastIndexOf('.') + 1);
+		for (suf in ['-name', '-desc', '-title']) if (StringTools.endsWith(s, suf)) s = s.substr(0, s.length - suf.length);
+		s = s.split('-').join(' ').split('_').join(' ');
+		var parts = [for (p in s.split(' ')) p.length == 0 ? '' : p.charAt(0).toUpperCase() + p.substr(1)];
+		return StringTools.trim(parts.join(' '));
+	}
+
 	public static function raw2Id(str:String):String
 	{
 		str = str.trim().toLowerCase();

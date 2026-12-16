@@ -122,7 +122,7 @@ class FreeplayState extends MusicBeatState
 
 	public var upTurboControl:TurboControls;
 	public var downTurboControl:TurboControls;
-	public var turboBasics:Array<TurboBasic>;
+	public var turboBasics:Array<TurboBasic> = [];
 
 	override function create()
 	{
@@ -270,8 +270,8 @@ class FreeplayState extends MusicBeatState
 			lerpScore = intendedScore;
 
 		var selectedAnotherSong:Bool = false;
-		if (canSelect) {
-			for (basic in turboBasics) basic.update(elapsed);
+		if (canSelect && turboBasics != null && upTurboControl != null && downTurboControl != null) {
+			for (basic in turboBasics) if (basic != null) basic.update(elapsed);
 
 			changeSelection((upTurboControl.activated ? -1 : 0) + (downTurboControl.activated ? 1 : 0) - FlxG.mouse.wheel);
 			if (FlxG.keys.justPressed.HOME) changeSelection(-curSelected);
