@@ -2119,7 +2119,9 @@ class PlayState extends MusicBeatState
 			storyVariations.shift();
 
 			if (storyPlaylist.length <= 0) {
-				FlxG.switchState(new StoryMenuState());
+				// 回到 V-Slice 的主菜单：这个工程的选歌/主菜单是 funkin.ui.*，
+				// CNE 的 funkin.menus.FreeplayState 扫不到这里的歌（songs=0）。
+				FlxG.switchState(new funkin.ui.mainmenu.MainMenuState());
 
 				if (validScore) {
 					#if !switch
@@ -2147,7 +2149,7 @@ class PlayState extends MusicBeatState
 		else if (chartingMode)
 			FlxG.switchState(new funkin.editors.charter.Charter(SONG.meta.name, difficulty, variation, false));
 		else
-			FlxG.switchState(new FreeplayState());
+			FlxG.switchState(new funkin.ui.mainmenu.MainMenuState());
 	}
 
 	public function registerSmoothTransition() {

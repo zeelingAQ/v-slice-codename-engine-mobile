@@ -200,7 +200,9 @@ class PauseSubState extends MusicBeatSubstate
 					game.strumLines.forEachAlive(function(grp) grp.notes.__forcedSongPos = Conductor.songPosition);
 
 					CoolUtil.playMenuSong();
-					FlxG.switchState(PlayState.isStoryMode ? new StoryMenuState() : new FreeplayState());
+					// 选歌界面用的是 V-Slice 的 funkin.ui.freeplay.FreeplayState（挂在 MainMenuState 下），
+					// CNE 的 funkin.menus.FreeplayState 在这个工程里扫不到歌（songs=0），切过去只会再崩。
+					FlxG.switchState(new funkin.ui.mainmenu.MainMenuState());
 				}
 
 		}

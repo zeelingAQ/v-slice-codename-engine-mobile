@@ -294,21 +294,29 @@ class FreeplayState extends MusicBeatState
 			updateOptionsAlpha();
 		}
 
-		scoreText.text = TEXT_FREEPLAY_SCORE.format([Math.round(lerpScore)]);
-		scoreBG.scale.set(MathUtil.maxSmart(diffText.width, scoreText.width, coopText.width) + 8, (coopText.visible ? coopText.y + coopText.height : 66));
-		scoreBG.updateHitbox();
-		scoreBG.x = FlxG.width - scoreBG.width;
+		// create() 里如果提前返回（歌曲列表为空时直接切去标题），这一帧 still 会走 update，
+		// 这些控件还没创建，直接取就会空引用崩掉。
+		if (scoreText != null && scoreBG != null && diffText != null && coopText != null && interpColor != null)
+		{
+			scoreText.text = TEXT_FREEPLAY_SCORE.format([Math.round(lerpScore)]);
+			scoreBG.scale.set(MathUtil.maxSmart(diffText.width, scoreText.width, coopText.width) + 8, (coopText.visible ? coopText.y + coopText.height : 66));
+			scoreBG.updateHitbox();
+			scoreBG.x = FlxG.width - scoreBG.width;
 
-		scoreText.x = coopText.x = scoreBG.x + 4;
-		diffText.x = Std.int(scoreBG.x + ((scoreBG.width - diffText.width) / 2));
+			scoreText.x = coopText.x = scoreBG.x + 4;
+			diffText.x = Std.int(scoreBG.x + ((scoreBG.width - diffText.width) / 2));
 
-		interpColor.fpsLerpTo(curSong.color, 0.0625);
-		bg.color = interpColor.color;
+			if (curSong != null)
+			{
+				interpColor.fpsLerpTo(curSong.color, 0.0625);
+				bg.color = interpColor.color;
+			}
+		}
 
 		#if PRELOAD_ALL
 		var dontPlaySongThisFrame = false;
 		autoplayElapsed += elapsed;
-		if (!disableAutoPlay && !songInstPlaying && (autoplayElapsed > timeUntilAutoplay)) {
+		if (!disableAutoPlay && !songInstPlaying && (autoplayElapsed > timeUntilAutoplay) && curSong != null) {
 			if (curPlayingInst != (curPlayingInst = Paths.inst(curSong.name, curDifficulties[curDifficulty], curSong.instSuffix))) {
 				var data = FlxSoundData.fromAssetKey(curPlayingInst, true);
 
