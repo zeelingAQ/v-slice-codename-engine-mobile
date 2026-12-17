@@ -131,6 +131,22 @@ class CneEntry
     // 启动时也把 CNE Options 里那几项重叠值推给 V-Slice Preferences，保证两边一开始就一致
     funkin.cne.CnePrefsBridge.optionsToPreferences();
 
+    // 模组是这个时候才挂好的：重建资源后缀索引，并清掉启动早期那些“查不到”的路径缓存，
+    // 否则模组里的歌（谱面/关卡/角色）会一直按内置前缀去找，找不着。
+    funkin.cne.CneModAssets.refresh();
+    funkin.Paths.clearPathCache();
+
+    // 两个注册表可能在这之前就已经扫过一遍（那时还没挂模组 / 前缀还没对上），重扫一次，
+    // 模组里的歌与关卡才会出现在 Freeplay 里。
+    try
+    {
+      funkin.data.song.SongRegistry.instance.loadEntries();
+      funkin.data.story.level.LevelRegistry.instance.loadEntries();
+      funkin.cne.CneLog.write('bootstrap: registries rescanned for mods');
+    }
+    catch (e:Dynamic)
+      funkin.cne.CneLog.write('bootstrap: registry rescan failed (' + e + ')');
+
     // V-Slice 直进 CNE PlayState 时 CNE 的 Main.init 不会跑，存档从没被 bind 过，
     // 歌一结速 setSongHighscore -> flush 就会在 save.data 上空引用，这里补上初始化。
     #if REGION funkin.savedata.FunkinSave.init(); #end

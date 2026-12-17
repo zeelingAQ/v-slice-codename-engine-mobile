@@ -4,6 +4,7 @@ import funkin.Paths;
 import funkin.data.story.level.LevelData;
 import openfl.utils.AssetType;
 import openfl.utils.Assets;
+import StringTools;
 
 /**
  * 让引擎直接读 CNE 的歌曲目录（`songs/<id>/` 那一套）。
@@ -32,7 +33,9 @@ class CneSong
    */
   public static function listIds():Array<String>
   {
-    var result:Array<String> = [];
+    // 先走全库后缀索引：模组里的歌挂载前缀不固定（assets/preload/... 或 mods/<mod>/...），
+    // 按前缀扫会漏，按 `/songs/<id>/meta.json` 后半段扫不会漏。
+    var result:Array<String> = CneModAssets.listCneSongIds();
     // 同时扫 cne/songs 和 CNE 原生的 songs/，移植模组时把整个目录放进来就能认。
     for (dir in ['cne/songs/', 'songs/'])
     {
@@ -50,6 +53,10 @@ class CneSong
   // 歌曲文件双路径：先 cne/songs/<id>/<rel>，再 CNE 原生的 songs/<id>/<rel>
   static function songKey(id:String, rel:String):String
   {
+    // 真实路径（可能是 assets/data/cne/songs/...、也可能是模组挂载后的任意前缀）
+    var found:Null<String> = CneModAssets.find('songs/' + id + '/' + rel + '.json');
+    if (found != null) return found;
+
     for (dir in ['cne/songs/', 'songs/'])
     {
       var key:String = dir + id + '/' + rel;
@@ -61,6 +68,7 @@ class CneSong
   public static function hasSong(id:String):Bool
   {
     if (id == null || id.length == 0) return false;
+    if (CneModAssets.find('songs/' + id + '/meta.json') != null) return true;
     return Assets.exists(Paths.json(songKey(id, 'meta')), AssetType.TEXT);
   }
 
@@ -69,12 +77,13 @@ class CneSong
    */
   public static function hasVsliceMetadata(id:String):Bool
   {
-    return Assets.exists(Paths.json('songs/' + id + '/' + id + '-metadata'));
+    // 模组里的歌挂载前缀和内置不同，统一走索引
+    return CneModAssets.find('songs/' + id + '/' + id + '-metadata.json') != null;
   }
 
   public static function hasVsliceChart(id:String):Bool
   {
-    return Assets.exists(Paths.json('songs/' + id + '/' + id + '-chart'));
+    return CneModAssets.find('songs/' + id + '/' + id + '-chart.json') != null;
   }
 
   /**
@@ -320,9 +329,18 @@ class CneSong
 
   static function readJson(key:String):Null<Dynamic>
   {
-    var path:String = Paths.json(key);
-    if (!Assets.exists(path, AssetType.TEXT)) return null;
-    var text:Null<String> = Assets.getText(path);
+    var text:Null<String> = null;
+
+    // key 可能是真实 asset id（含 assets/ 或 mods/ 前缀），先直接取
+    var direct:String = StringTools.endsWith(key, '.json') ? key : key + '.json';
+    if (Assets.exists(direct, AssetType.TEXT)) text = Assets.getText(direct);
+
+    if (text == null)
+    {
+      var path:String = Paths.json(key);
+      if (!Assets.exists(path, AssetType.TEXT)) return null;
+      text = Assets.getText(path);
+    }
     if (text == null) return null;
     try
     {
