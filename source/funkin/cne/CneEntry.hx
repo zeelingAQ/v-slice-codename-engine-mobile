@@ -227,10 +227,12 @@ class CneEntry
       difficulties: [diff.difficulty]
     };
 
+    // keyCount 必须写：PlayState.generateStrums 会拿它决定每行建几个箭头，
+    // 缺省时 null 会被当成 0，整屏就没有箭头了。
     var chart:ChartData = {
       strumLines: [
-        {characters: oppChars, type: ChartStrumLineType.OPPONENT, notes: oppNotes, position: 'opponent'},
-        {characters: playerChars, type: ChartStrumLineType.PLAYER, notes: playerNotes, position: 'player'}
+        {characters: oppChars, type: ChartStrumLineType.OPPONENT, notes: oppNotes, position: 'opponent', keyCount: 4},
+        {characters: playerChars, type: ChartStrumLineType.PLAYER, notes: playerNotes, position: 'player', keyCount: 4}
       ],
       events: [],
       meta: meta,

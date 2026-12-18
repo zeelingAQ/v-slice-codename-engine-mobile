@@ -1358,7 +1358,11 @@ class PlayState extends MusicBeatState
 	@:dox(hide)
 	private inline function generateStrums(amount:Null<Int> = null):Void {
 		for(p in strumLines) {
-			var kc = amount != null ? amount : p.data.keyCount;
+			// keyCount 是可空字段：CNE 的谱面结构里常常没写，null 传进 Int 参数会变成 0，
+			// 于是 for(i in 0...0) 一个 strum 都不建 —— 整屏没箭头就是这么来的。
+			var kc:Int = 4;
+			if (amount != null && amount > 0) kc = amount;
+			else if (p.data != null && p.data.keyCount != null && p.data.keyCount > 0) kc = p.data.keyCount;
 			p.generateStrums(kc);
 		}
 	}
