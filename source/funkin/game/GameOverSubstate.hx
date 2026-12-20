@@ -10,6 +10,8 @@ import funkin.backend.system.Conductor;
 import funkin.editors.charter.Charter;
 import funkin.menus.FreeplayState;
 import funkin.menus.StoryMenuState;
+import funkin.menus.ui.Alphabet;
+import funkin.ui.mainmenu.MainMenuState;
 
 class GameOverSubstate extends MusicBeatSubstate
 {
@@ -36,6 +38,18 @@ class GameOverSubstate extends MusicBeatSubstate
 	var y:Float = 0;
 
 	public var lossSFX:FlxSound;
+
+	// CNE 原版死亡界面只有「按 Enter 重开」，屏幕上没有任何提示，看起来就像卡死。
+	// 这里补一个显式菜单：上下选择、Enter 确认、Esc 退出。
+	var grpMenu:FlxTypedGroup<Alphabet>;
+	var menuItems:Array<String> = ["RETRY", "EXIT"];
+	var curSelected:Int = 0;
+
+	// 阶段：0=播死亡动画，1=等待输入，2=确认重开中
+	var __phase:Int = 0;
+	var __phaseTime:Float = 0;
+	var __confirmTime:Float = 0;
+	var __inputLock:Float = 0.35;
 
 	public function new(x:Float, y:Float, ?character:String, player:Bool = true, ?gameOverSong:String, ?lossSFX:String, ?retrySFX:String)
 	{
@@ -97,11 +111,31 @@ class GameOverSubstate extends MusicBeatSubstate
 			lossPath = Paths.sound('gameplay/gameover/fnf_loss_sfx', 'shared');
 		lossSFX = FlxG.sound.play(lossPath);
 		if (lossSFX == null) funkin.cne.CneLog.write('gameover: lossSFX missing (' + lossPath + ')');
+
+		// gameOverSongBPM 在本工程里从来没有被赋值过（PlayState.gameOver 传进来的是 null），
+		// 直接丢给 Conductor.changeBPM 会变成 0，15000/0 算出来的 step 是 Inf，
+		// floorInt 之后可能是 INT_MAX，step 分发那边 `for (i in oldStep...curStep)` 会直接把主线程卡死。
+		if (gameOverSongBPM <= 0 || !Math.isFinite(gameOverSongBPM))
+			gameOverSongBPM = 100;
 		Conductor.changeBPM(gameOverSongBPM);
 		cancelConductorUpdate = true;
 
+		grpMenu = new FlxTypedGroup<Alphabet>();
+		add(grpMenu);
+		for (i in 0...menuItems.length)
+		{
+			var label:Alphabet = new Alphabet(90, 430, menuItems[i], true);
+			label.isMenuItem = true;
+			// 死亡界面相机会跟到 bf-dead 身上，菜单要固定在屏幕上。
+			label.scrollFactor.set(0, 0);
+			label.targetY = i;
+			grpMenu.add(label);
+		}
+		changeSelection(0);
+
 		DiscordUtil.call("onGameOver", []);
 		gameoverScript.call("postCreate");
+		#if CNE_GAME funkin.cne.CneLog.write('gameover: ready, bpm=' + gameOverSongBPM); #end
 	}
 
 	override function update(elapsed:Float)
@@ -113,25 +147,112 @@ class GameOverSubstate extends MusicBeatSubstate
 		if (__cancelDefault)
 			return;
 
-		if (controls.ACCEPT) endBullshit();
-		if (controls.BACK) exit();
+		__phaseTime += elapsed;
+		if (__inputLock > 0) __inputLock -= elapsed;
 
-		if (!isEnding && ((lossSFX == null || !lossSFX.playing) || (character.getAnimName() == "firstDeath" && character.isAnimFinished())) && (FlxG.sound.music == null || !FlxG.sound.music.playing))
+		// 阶段推进完全靠 elapsed 自己算，不再依赖 FlxG.sound.music 的状态、
+		// FlxTimer 或相机淡出回调 —— 死亡后停住就是卡在这些外部条件上。
+		if (__phase == 0)
 		{
-			var event = new CancellableEvent();
-			gameoverScript.callOne("deathStart", event);
+			var animDone:Bool = (character == null || !character.hasAnimation('firstDeath') || character.isAnimFinished());
+			var sfxDone:Bool = (lossSFX == null || !lossSFX.playing);
+			if ((animDone && sfxDone) || __phaseTime > 4.0) startDeathLoop();
+		}
+		else if (__phase == 2)
+		{
+			__confirmTime += elapsed;
+			if (__confirmTime > 1.3) restart();
+		}
 
-			if (event.cancelled) return;
+		if (__phase != 2)
+		{
+			var upP = controls.UP_P;
+			var downP = controls.DOWN_P;
+			if (upP || downP) changeSelection((upP ? -1 : 0) + (downP ? 1 : 0));
 
-			// 同理，死亡后循环音乐 gameOver.ogg 也在 shared/music/gameplay/gameover/ 下。
-			var loopPath = Paths.music(gameOverSong);
-			if (!Assets.exists(loopPath))
-				loopPath = Paths.music('gameplay/gameover/gameOver', 'shared');
+			if (__inputLock <= 0)
+			{
+				if (controls.ACCEPT) selectOption();
+				else if (controls.BACK) exitToMenu();
+				else if (FlxG.keys.justPressed.ESCAPE) exitToMenu();
+				else if (FlxG.keys.justPressed.R) confirmRetry();
+			}
+		}
+	}
+
+	function startDeathLoop()
+	{
+		__phase = 1;
+		__phaseTime = 0;
+
+		// 死亡后循环音乐 gameOver.ogg 在 shared/music/gameplay/gameover/ 下。
+		var loopPath = Paths.music(gameOverSong);
+		if (!Assets.exists(loopPath))
+			loopPath = Paths.music('gameplay/gameover/gameOver', 'shared');
+		try
+		{
 			CoolUtil.playMusic(loopPath, false, 1, true, Flags.DEFAULT_BPM);
-			if (character.hasAnimation("deathLoop")) character.playAnim("deathLoop", true, DANCE);
-			cancelConductorUpdate = false;
+		}
+		catch (e:Dynamic)
+		{
+			funkin.cne.CneLog.write('gameover: loop music failed (' + e + ')');
+		}
 
-			gameoverScript.call("postDeathStart");
+		// playMusic 内部会 Conductor.reset()，bpm 会被重置，这里重新设回死亡曲的 BPM。
+		if (gameOverSongBPM > 0) Conductor.changeBPM(gameOverSongBPM);
+
+		if (character != null && character.hasAnimation("deathLoop")) character.playAnim("deathLoop", true, DANCE);
+		cancelConductorUpdate = false;
+
+		gameoverScript.call("postDeathStart");
+		#if CNE_GAME funkin.cne.CneLog.write('gameover: loop started'); #end
+	}
+
+	function confirmRetry()
+	{
+		if (__phase == 2) return;
+		__phase = 2;
+		__confirmTime = 0;
+
+		if (character != null && character.hasAnimation('deathConfirm')) character.playAnim('deathConfirm', true);
+
+		if (FlxG.sound.music != null)
+		{
+			FlxG.sound.music.stop();
+			FlxG.sound.music = null;
+		}
+
+		// gameOverEnd 在 V-Slice 包里是 music 资源（shared/music/gameplay/gameover/gameOverEnd.ogg），
+		// 不在 sounds/ 下，两处都试一次。
+		var retryPath = Paths.sound(retrySFX);
+		if (!Assets.exists(retryPath))
+			retryPath = Paths.music('gameplay/gameover/gameOverEnd', 'shared');
+		try
+		{
+			FlxG.sound.play(retryPath);
+		}
+		catch (e:Dynamic)
+		{
+			funkin.cne.CneLog.write('gameover: retry sfx failed (' + e + ')');
+		}
+
+		#if CNE_GAME funkin.cne.CneLog.write('gameover: retry confirmed'); #end
+	}
+
+	function selectOption()
+	{
+		if (curSelected == 0) confirmRetry();
+		else exitToMenu();
+	}
+
+	function changeSelection(change:Int = 0):Void
+	{
+		if (grpMenu == null) return;
+		curSelected = FlxMath.wrap(curSelected + change, 0, menuItems.length - 1);
+		for (i=>item in grpMenu.members)
+		{
+			item.targetY = i - curSelected;
+			item.alpha = (i == curSelected) ? 1 : 0.6;
 		}
 	}
 
@@ -147,64 +268,26 @@ class GameOverSubstate extends MusicBeatSubstate
 		gameoverScript.callOne("stepHit", curStep);
 	}
 
-	var isEnding:Bool = false;
-
-	function endBullshit():Void
-	{
-		if (isEnding)
-			return;
-		isEnding = true;
-
-		var event = new CancellableEvent();
-		gameoverScript.callOne('onEnd', event);
-
-		if (event.cancelled)
-			return;
-
-		if (character.hasAnimation('deathConfirm')) character.playAnim('deathConfirm', true);
-		if (FlxG.sound.music != null)
-			FlxG.sound.music.stop();
-		FlxG.sound.music = null;
-
-		// gameOverEnd 在 V-Slice 包里是 music 资源（shared/music/gameplay/gameover/gameOverEnd.ogg），
-		// 不在 sounds/ 下，两处都试一次。
-		var retryPath = Paths.sound(retrySFX);
-		if (!Assets.exists(retryPath))
-			retryPath = Paths.music('gameplay/gameover/gameOverEnd', 'shared');
-		var sound = FlxG.sound.play(retryPath);
-
-		// retry 音效缺失时 FlxG.sound.play 可能返回 null，这里不能再直接取 length。
-		var secsLength:Float = (sound == null) ? 0 : (sound.length / 1000);
-		var waitTime = 0.7;
-		var fadeOutTime = secsLength - 0.7;
-
-		if (fadeOutTime < 0.5)
-		{
-			fadeOutTime = (secsLength > 0.5) ? secsLength : 0.5;
-			waitTime = 0;
-		}
-
-		new FlxTimer().start(waitTime, function(tmr:FlxTimer)
-		{
-			FlxG.camera.fade(FlxColor.BLACK, fadeOutTime, false, __restart);
-		});
-
-		// camera fade 的完成回调依赖相机被正常 update；在子状态/自定义相机路径下它可能永远不触发，
-		// 表现为「按 ENTER 后停在死亡动画上不动」。这里加一个硬超时兜底，保证一定会重开。
-		new FlxTimer().start(waitTime + fadeOutTime + 1.0, function(tmr:FlxTimer) __restart());
-	}
-
-	// 防止 fade 回调和超时兜底同时触发导致 switchState 被调用两次。
+	// 防止 switchState 被调用两次
 	var __restarted:Bool = false;
 
-	function __restart() {
+	function restart()
+	{
 		if (__restarted) return;
 		__restarted = true;
+
+		try
+		{
+			FlxG.camera.stopFX();
+		}
+		catch (e:Dynamic) {}
+
 		MusicBeatState.skipTransOut = true;
+		#if CNE_GAME funkin.cne.CneLog.write('gameover: restarting song'); #end
 		FlxG.switchState(new PlayState());
 	}
 
-	function exit()
+	function exitToMenu()
 	{
 		var event = new CancellableEvent();
 		gameoverScript.callOne('onReturnToMenu', event);
@@ -213,12 +296,15 @@ class GameOverSubstate extends MusicBeatSubstate
 			return;
 
 		if (PlayState.chartingMode && Charter.undos.unsaved) game.saveWarn(false);
-		else {
+		else
+		{
 			if (Charter.instance != null) Charter.instance.__clearStatics();
 
 			if (FlxG.sound.music != null) FlxG.sound.music.stop();
 
-			FlxG.switchState(PlayState.isStoryMode ? new StoryMenuState() : new FreeplayState());
+			// 和暂停菜单的退出保持一致：CNE 的 FreeplayState 在这套资源下扫不到歌，只能回 V-Slice 主菜单。
+			CoolUtil.playMenuSong();
+			FlxG.switchState(new MainMenuState());
 		}
 	}
 

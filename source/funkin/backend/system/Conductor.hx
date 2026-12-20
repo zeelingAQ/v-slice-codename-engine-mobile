@@ -207,7 +207,15 @@ final class Conductor
 	}
 
 	public static function changeBPM(bpm:Float = 100, beatsPerMeasure:Float = 4, stepsPerBeat:Int = 4)
+	{
+		// cpp 下传入 null 会变成 0，stepCrochet 就成了 15000/0 = Infinity，
+		// 后面 curStepFloat 被算成 Inf/NaN，floorInt 之后可能是 INT_MAX，
+		// `for (i in oldStep...curStep)` 会把主线程整块卡死（死亡界面就踩过这个坑）。
+		if (bpm <= 0 || !Math.isFinite(bpm)) bpm = 100;
+		if (beatsPerMeasure <= 0 || !Math.isFinite(beatsPerMeasure)) beatsPerMeasure = 4;
+		if (stepsPerBeat <= 0) stepsPerBeat = 4;
 		bpmChangeMap = [{bpm: bpm, beatsPerMeasure: beatsPerMeasure, stepsPerBeat: stepsPerBeat, songTime: 0, stepTime: 0, beatTime: 0, measureTime: 0}];
+	}
 
 	public static function setupSong(SONG:ChartData) {
 		reset();
@@ -325,6 +333,9 @@ final class Conductor
 		if (FlxG.sound.music == null)
 			reset();
 	}
+	// 单帧最多补发的 step/beat 数量，防止异常 BPM 导致区间循环爆掉
+	private static var __MAX_STEP_CATCHUP:Int = 64;
+
 	private static var __lastChange:BPMChangeEvent;
 	private static var __updateStep:Bool;
 	private static var __updateBeat:Bool;
@@ -366,17 +377,26 @@ final class Conductor
 			}
 		}
 
+		// 兜底：BPM/时间被算坏时，步数可能是 Inf / NaN，floorInt 之后是个天文数字，
+		// 后面按区间补发 stepHit 的循环会跑上亿次直接把游戏卡死。这里统一夹一下。
+		if (!Math.isFinite(curStepFloat) || curStepFloat < 0) curStepFloat = 0;
+		if (!Math.isFinite(curBeatFloat) || curBeatFloat < 0) curBeatFloat = 0;
+		if (!Math.isFinite(curMeasureFloat) || curMeasureFloat < 0) curMeasureFloat = 0;
+
 		if (__updateStep = (curStep != (curStep = CoolUtil.floorInt(curStepFloat)))) {
+			if (curStep - oldStep > __MAX_STEP_CATCHUP) oldStep = curStep - __MAX_STEP_CATCHUP;
 			if (curStep > oldStep) for (i in oldStep...curStep) onStepHit.dispatch(i + 1);
 			else onStepHit.dispatch(curStep);
 		}
 
 		if (__updateBeat = (curBeat != (curBeat = CoolUtil.floorInt(curBeatFloat)))) {
+			if (curBeat - oldBeat > __MAX_STEP_CATCHUP) oldBeat = curBeat - __MAX_STEP_CATCHUP;
 			if (curBeat > oldBeat) for (i in oldBeat...curBeat) onBeatHit.dispatch(i + 1);
 			else onBeatHit.dispatch(curBeat);
 		}
 
 		if (__updateMeasure = (curMeasure != (curMeasure = CoolUtil.floorInt(curMeasureFloat)))) {
+			if (curMeasure - oldMeasure > __MAX_STEP_CATCHUP) oldMeasure = curMeasure - __MAX_STEP_CATCHUP;
 			if (curMeasure > oldMeasure) for (i in oldMeasure...curMeasure) onMeasureHit.dispatch(i + 1);
 			else onMeasureHit.dispatch(curMeasure);
 		}
@@ -388,11 +408,13 @@ final class Conductor
 					var st:IBeatReceiver = cast state;
 
 					if (__updateStep) {
+						if (curStep - oldStep > __MAX_STEP_CATCHUP) oldStep = curStep - __MAX_STEP_CATCHUP;
 						if (curStep > oldStep) for (i in oldStep...curStep) st.stepHit(i + 1);
 						else st.stepHit(curStep);
 					}
 
 					if (__updateBeat) {
+						if (curBeat - oldBeat > __MAX_STEP_CATCHUP) oldBeat = curBeat - __MAX_STEP_CATCHUP;
 						if (curBeat > oldBeat) for (i in oldBeat...curBeat) st.beatHit(i + 1);
 						else st.beatHit(curBeat);
 					}
