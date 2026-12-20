@@ -197,8 +197,15 @@ class CneEntry
       if (diff.characters.opponent != null && diff.characters.opponent != '') oppChars.push(diff.characters.opponent);
     }
 
+    // 直接用模组谱面（SongDifficulty 里已经从 <id>-chart.json 解析好的那份）：
+    // 只做 V-Slice 列号 → CNE 双 strumline 的拆分，音符的 kind（音符类型）和事件都原样搬过来，
+    // 不再把 type 统一成 0，也不丢 events。
     var playerNotes:Array<ChartNote> = [];
     var oppNotes:Array<ChartNote> = [];
+
+    var noteTypes:Array<String> = [];
+    var kindIndex:Map<String, Int> = new Map<String, Int>();
+    var maxLane:Int = 0;
 
     if (diff.notes != null)
     {
@@ -207,10 +214,30 @@ class CneEntry
         if (n == null) continue;
         var d:Int = n.data;
         var isOpp:Bool = (d >= 4);
+        var lane:Int = isOpp ? (d - 4) : d;
+        if (d > maxLane) maxLane = d;
+
+        var kind:String = n.kind == null ? '' : n.kind;
+        var typeIdx:Int = 0;
+        if (kind != '')
+        {
+          if (!kindIndex.exists(kind))
+          {
+            typeIdx = noteTypes.length;
+            kindIndex.set(kind, typeIdx);
+            noteTypes.push(kind);
+          }
+          else
+          {
+            var got:Null<Int> = kindIndex.get(kind);
+            typeIdx = (got == null) ? 0 : got;
+          }
+        }
+
         var note:ChartNote = {
           time: n.time,
-          id: isOpp ? (d - 4) : d,
-          type: 0,
+          id: lane,
+          type: typeIdx,
           sLen: n.length
         };
         if (isOpp) oppNotes.push(note) else playerNotes.push(note);
@@ -220,6 +247,21 @@ class CneEntry
     playerNotes.sort((a, b) -> (a.time > b.time) ? 1 : ((a.time < b.time) ? -1 : 0));
     oppNotes.sort((a, b) -> (a.time > b.time) ? 1 : ((a.time < b.time) ? -1 : 0));
 
+    var events:Array<ChartEvent> = [];
+    if (diff.events != null)
+    {
+      for (e in diff.events)
+      {
+        if (e == null) continue;
+        events.push({
+          name: e.eventKind,
+          time: e.time,
+          params: [e.value],
+          global: false
+        });
+      }
+    }
+
     var meta:ChartMetaData = {
       name: resolveSongName(diff.song.id),
       displayName: diff.songName,
@@ -227,20 +269,25 @@ class CneEntry
       difficulties: [diff.difficulty]
     };
 
-    // keyCount 必须写：PlayState.generateStrums 会拿它决定每行建几个箭头，
-    // 缺省时 null 会被当成 0，整屏就没有箭头了。
+    // 轨道数按谱面里出现过的最大列号推，最少 4（每边）。keyCount 不能留空：
+    // PlayState.generateStrums 拿它决定每行几个箭头，null 会变成 0，整屏就没箭头。
+    var keyCount:Int = 4;
+    if (maxLane >= 12) keyCount = 8;
+
     var chart:ChartData = {
       strumLines: [
-        {characters: oppChars, type: ChartStrumLineType.OPPONENT, notes: oppNotes, position: 'opponent', keyCount: 4},
-        {characters: playerChars, type: ChartStrumLineType.PLAYER, notes: playerNotes, position: 'player', keyCount: 4}
+        {characters: oppChars, type: ChartStrumLineType.OPPONENT, notes: oppNotes, position: 'opponent', keyCount: keyCount},
+        {characters: playerChars, type: ChartStrumLineType.PLAYER, notes: playerNotes, position: 'player', keyCount: keyCount}
       ],
-      events: [],
+      events: events,
       meta: meta,
       codenameChart: true,
       stage: diff.stage,
       scrollSpeed: diff.scrollSpeed,
-      noteTypes: []
+      noteTypes: noteTypes
     };
+
+    #if CNE_GAME funkin.cne.CneLog.write('cne chart: ' + diff.difficulty + ' notes=' + (playerNotes.length + oppNotes.length) + ' kinds=' + noteTypes.length + ' events=' + events.length); #end
 
     return chart;
   }
