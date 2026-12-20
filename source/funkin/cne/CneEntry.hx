@@ -9,6 +9,7 @@ import funkin.backend.chart.ChartData.ChartStrumLine;
 import funkin.backend.chart.ChartData.ChartStrumLineType;
 import funkin.backend.chart.ChartData.ChartMetaData;
 import funkin.backend.chart.ChartData.ChartNote;
+import funkin.backend.chart.ChartData.ChartEvent;
 import funkin.play.song.Song.SongDifficulty;
 
 /**
@@ -47,27 +48,73 @@ class CneEntry
     var root = './mods';
     if (sys.FileSystem.exists(root) && sys.FileSystem.isDirectory(root))
     {
+      var fallback:Null<String> = null;
       for (m in sys.FileSystem.readDirectory(root))
       {
         var base = '$root/$m';
         if (!sys.FileSystem.isDirectory(base)) continue;
-        if (sys.FileSystem.exists('$base/data/cne'))
+
+        // CNE 2.x：data/cne 或 data/config/modpack.ini
+        if (sys.FileSystem.exists('$base/data/cne') || sys.FileSystem.exists('$base/data/config/modpack.ini'))
         {
           cneMod = m;
           return cneMod;
         }
+
+        // 老布局的 CNE 模组（qt 这种）：谱面直接是 CNE 格式的 songs/<id>/meta.json + songs/<id>/charts/<diff>.json，
+        // 但没有 data/cne。以前只看 data/cne，这种模组整个会被判成「不是 CNE 模组」，
+        // 于是既不进 CNE 分支、V-Slice 又找不到 <id>-chart.json —— 这就是「模组谱面读不了」的根因。
+        if (fallback == null && hasCneSongFolder(base)) fallback = m;
+      }
+      if (fallback != null)
+      {
+        cneMod = fallback;
+        return cneMod;
       }
     }
     #end
-
     return null;
+  }
+
+  /** mods/<mod>/songs/<id>/meta.json + charts/<diff>.json（CNE 谱面格式）是否存在 */
+  static function hasCneSongFolder(base:String):Bool
+  {
+    #if sys
+    var songsDir = '$base/songs';
+    if (!sys.FileSystem.exists(songsDir) || !sys.FileSystem.isDirectory(songsDir)) return false;
+    try
+    {
+      for (d in sys.FileSystem.readDirectory(songsDir))
+      {
+        if (!sys.FileSystem.isDirectory('$songsDir/$d')) continue;
+        if (!sys.FileSystem.exists('$songsDir/$d/meta.json')) continue;
+        if (sys.FileSystem.exists('$songsDir/$d/charts')) return true;
+      }
+    }
+    catch (e:Dynamic) {}
+    #end
+    return false;
   }
 
   public static function hasCneStage(stage:String):Bool
   {
     #if sys
     if (cneMod == null || stage == null || stage == '') return false;
-    return sys.FileSystem.exists('./mods/$cneMod/data/cne/stages/$stage.xml');
+
+    var dirs:Array<String> = ['./mods/$cneMod/data/cne/stages', './mods/$cneMod/data/stages'];
+    var wanted:String = stage.toLowerCase();
+    for (dir in dirs)
+    {
+      if (!sys.FileSystem.exists(dir) || !sys.FileSystem.isDirectory(dir)) continue;
+      if (sys.FileSystem.exists('$dir/$stage.xml')) return true;
+      try
+      {
+        for (f in sys.FileSystem.readDirectory(dir))
+          if (f.toLowerCase() == wanted + '.xml') return true;
+      }
+      catch (e:Dynamic) {}
+    }
+    return false;
     #else
     return false;
     #end
@@ -98,6 +145,10 @@ class CneEntry
   {
     if (booted) return;
     booted = true;
+
+    // 先探测模组：老布局（无 data/cne、只有 songs/<id>/charts）的模组也要认出来，
+    // 否则下面根本不会挂载它，模组的歌/谱面就永远读不到。
+    probe();
 
     #if !android CneLog.startWatchdog(); #end
 
@@ -188,6 +239,195 @@ class CneEntry
    */
   public static function buildChart(diff:SongDifficulty):ChartData
   {
+    // 优先直接用模组里那份原始 CNE 谱面（songs/<id>/charts/<diff>.json）：
+    // 音符类型、事件、每条 strumLine 的 keyCount/scrollSpeed 全部原样，不做二次重建。
+    var original:Null<Dynamic> = null;
+    try
+    {
+      original = funkin.cne.CneSong.readOriginalChart(diff.song.id, diff.difficulty);
+    }
+    catch (e:Dynamic)
+      funkin.cne.CneLog.write('cne chart: read original failed ' + e);
+
+    if (original != null)
+    {
+      var built:Null<ChartData> = buildChartFromOriginal(original, diff);
+      if (built != null)
+      {
+        #if CNE_GAME
+        funkin.cne.CneLog.write('cne chart: original ' + diff.difficulty + ' lines=' + built.strumLines.length
+          + ' notes=' + countNotes(built) + ' events=' + built.events.length);
+        #end
+        return built;
+      }
+    }
+
+    return buildChartFromVslice(diff);
+  }
+
+  static function countNotes(c:ChartData):Int
+  {
+    var n:Int = 0;
+    for (l in c.strumLines) n += l.notes.length;
+    return n;
+  }
+
+  static function numAt(o:Dynamic, k:String):Null<Float>
+  {
+    if (o == null) return null;
+    var v:Dynamic = Reflect.field(o, k);
+    if (v == null) return null;
+    var f:Null<Float> = Std.parseFloat(Std.string(v));
+    if (f == null || Math.isNaN(f)) return null;
+    return f;
+  }
+
+  static function strAt(o:Dynamic, k:String):Null<String>
+  {
+    if (o == null) return null;
+    var v:Dynamic = Reflect.field(o, k);
+    if (v == null) return null;
+    var s:String = Std.string(v);
+    return s.length == 0 ? null : s;
+  }
+
+  static function asArray(v:Dynamic):Array<Dynamic>
+  {
+    if (v == null) return [];
+    var a:Array<Dynamic> = cast v;
+    return a == null ? [] : a;
+  }
+
+  /**
+   * 原始 CNE 谱面 → ChartData（一一对应，不丢东西）。
+   */
+  static function buildChartFromOriginal(src:Dynamic, diff:SongDifficulty):Null<ChartData>
+  {
+    var lines:Array<Dynamic> = asArray(Reflect.field(src, 'strumLines'));
+    if (lines.length == 0) return null;
+
+    var outLines:Array<ChartStrumLine> = [];
+    var seenPlayer:Bool = false;
+    var seenOpp:Bool = false;
+
+    for (i in 0...lines.length)
+    {
+      var line:Dynamic = lines[i];
+      if (line == null) continue;
+
+      var pos:Null<String> = strAt(line, 'position');
+      var chars:Array<String> = [];
+      for (c in asArray(Reflect.field(line, 'characters')))
+      {
+        var cs:Null<String> = c == null ? null : Std.string(c);
+        if (cs != null && cs.length > 0) chars.push(cs);
+      }
+
+      var isPlayer:Bool = false;
+      if (pos != null)
+      {
+        var p:String = pos.toLowerCase();
+        isPlayer = (p == 'boyfriend' || p == 'bf' || p == 'player');
+        if (!isPlayer && (p == 'dad' || p == 'opponent')) seenOpp = true;
+        if (isPlayer) seenPlayer = true;
+      }
+      else
+      {
+        var rawType:Null<Float> = numAt(line, 'type');
+        isPlayer = (rawType != null && Std.int(rawType) == 1);
+        if (isPlayer) seenPlayer = true else seenOpp = true;
+      }
+
+      var notes:Array<ChartNote> = [];
+      for (n in asArray(Reflect.field(line, 'notes')))
+      {
+        if (n == null) continue;
+        var t:Null<Float> = numAt(n, 'time');
+        var idf:Null<Float> = numAt(n, 'id');
+        var typef:Null<Float> = numAt(n, 'type');
+        var lenf:Null<Float> = numAt(n, 'sLen');
+        notes.push({
+          time: t == null ? 0 : t,
+          id: idf == null ? 0 : Std.int(idf),
+          type: typef == null ? 0 : Std.int(typef),
+          sLen: lenf == null ? 0 : lenf
+        });
+      }
+      notes.sort((a, b) -> (a.time > b.time) ? 1 : ((a.time < b.time) ? -1 : 0));
+
+      var keyCount:Int = 4;
+      var kc:Null<Float> = numAt(line, 'keyCount');
+      if (kc != null && kc > 0) keyCount = Std.int(kc);
+
+      var scroll:Null<Float> = numAt(line, 'scrollSpeed');
+
+      var entry:ChartStrumLine = {
+        characters: chars,
+        type: isPlayer ? ChartStrumLineType.PLAYER : ChartStrumLineType.OPPONENT,
+        notes: notes,
+        position: pos == null ? (isPlayer ? 'player' : 'opponent') : pos,
+        keyCount: keyCount
+      };
+      if (scroll != null) entry.scrollSpeed = scroll;
+      outLines.push(entry);
+    }
+
+    if (outLines.length == 0) return null;
+
+    // 谱面里没写 position 也没写 type 时，第一条当对手、第二条当玩家
+    if (!seenPlayer && outLines.length >= 2)
+    {
+      outLines[1].type = ChartStrumLineType.PLAYER;
+      outLines[1].position = 'player';
+    }
+    if (!seenOpp && outLines.length >= 1 && !seenPlayer)
+      outLines[0].type = ChartStrumLineType.OPPONENT;
+
+    var events:Array<ChartEvent> = [];
+    for (e in asArray(Reflect.field(src, 'events')))
+    {
+      if (e == null) continue;
+      var name:Null<String> = strAt(e, 'name');
+      var time:Null<Float> = numAt(e, 'time');
+      var params:Array<Dynamic> = asArray(Reflect.field(e, 'params'));
+      if (name == null) continue;
+      events.push({name: name, time: time == null ? 0 : time, params: params, global: false});
+    }
+
+    var noteTypes:Array<String> = [];
+    for (nt in asArray(Reflect.field(src, 'noteTypes')))
+    {
+      if (nt == null) continue;
+      noteTypes.push(Std.string(nt));
+    }
+
+    var meta:ChartMetaData = {
+      name: resolveSongName(diff.song.id),
+      displayName: diff.songName,
+      bpm: diff.getStartingBPM(),
+      difficulties: [diff.difficulty]
+    };
+
+    var stage:Null<String> = strAt(src, 'stage');
+    var scrollSpeed:Null<Float> = numAt(src, 'scrollSpeed');
+
+    var chart:ChartData = {
+      strumLines: outLines,
+      events: events,
+      meta: meta,
+      codenameChart: true,
+      stage: stage == null ? diff.stage : stage,
+      scrollSpeed: (scrollSpeed == null || scrollSpeed <= 0) ? diff.scrollSpeed : scrollSpeed,
+      noteTypes: noteTypes
+    };
+    return chart;
+  }
+
+  /**
+   * 兜底：没有原始 CNE 谱面时，从 V-Slice 的 SongDifficulty 重建。
+   */
+  static function buildChartFromVslice(diff:SongDifficulty):ChartData
+  {
     var playerChars:Array<String> = [];
     var oppChars:Array<String> = [];
 
@@ -197,9 +437,6 @@ class CneEntry
       if (diff.characters.opponent != null && diff.characters.opponent != '') oppChars.push(diff.characters.opponent);
     }
 
-    // 直接用模组谱面（SongDifficulty 里已经从 <id>-chart.json 解析好的那份）：
-    // 只做 V-Slice 列号 → CNE 双 strumline 的拆分，音符的 kind（音符类型）和事件都原样搬过来，
-    // 不再把 type 统一成 0，也不丢 events。
     var playerNotes:Array<ChartNote> = [];
     var oppNotes:Array<ChartNote> = [];
 
@@ -253,12 +490,7 @@ class CneEntry
       for (e in diff.events)
       {
         if (e == null) continue;
-        events.push({
-          name: e.eventKind,
-          time: e.time,
-          params: [e.value],
-          global: false
-        });
+        events.push({name: e.eventKind, time: e.time, params: [e.value], global: false});
       }
     }
 
@@ -269,12 +501,10 @@ class CneEntry
       difficulties: [diff.difficulty]
     };
 
-    // 轨道数按谱面里出现过的最大列号推，最少 4（每边）。keyCount 不能留空：
-    // PlayState.generateStrums 拿它决定每行几个箭头，null 会变成 0，整屏就没箭头。
     var keyCount:Int = 4;
     if (maxLane >= 12) keyCount = 8;
 
-    var chart:ChartData = {
+    return {
       strumLines: [
         {characters: oppChars, type: ChartStrumLineType.OPPONENT, notes: oppNotes, position: 'opponent', keyCount: keyCount},
         {characters: playerChars, type: ChartStrumLineType.PLAYER, notes: playerNotes, position: 'player', keyCount: keyCount}
@@ -286,10 +516,6 @@ class CneEntry
       scrollSpeed: diff.scrollSpeed,
       noteTypes: noteTypes
     };
-
-    #if CNE_GAME funkin.cne.CneLog.write('cne chart: ' + diff.difficulty + ' notes=' + (playerNotes.length + oppNotes.length) + ' kinds=' + noteTypes.length + ' events=' + events.length); #end
-
-    return chart;
   }
 
   // ───────── [probe] 黑屏排查：启动链拆成 3 个阶段，由 CneBootState 分帧驱动 ─────────

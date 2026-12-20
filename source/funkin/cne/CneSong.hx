@@ -111,7 +111,8 @@ class CneSong
     if (firstChart != null)
     {
       var rawStage:Null<String> = str(field(firstChart, 'stage'));
-      if (rawStage != null) stage = rawStage.toLowerCase();
+      // 大小写必须原样保留：模组里是 qtStage.xml，转小写后 Android/Linux 上就找不到文件了。
+      if (rawStage != null) stage = rawStage;
     }
 
     var player:String = 'bf';
@@ -209,6 +210,31 @@ class CneSong
   }
 
   /**
+   * 读模组里那份**原始** CNE 谱面（`songs/<id>/charts/<diff>.json`），不做任何转换。
+   * CneEntry.buildChart 优先用它，这样音符类型 / 事件 / 每条 strumLine 的配置都保持原样。
+   */
+  public static function readOriginalChart(id:String, diff:String):Null<Dynamic>
+  {
+    if (id == null || id.length == 0) return null;
+    if (!hasSong(id)) return null;
+
+    var diffName:String = (diff == null || diff.length == 0) ? 'normal' : diff;
+    var chart:Dynamic = readJson(songKey(id, 'charts/' + diffName));
+    if (chart == null && diffName != 'normal') chart = readJson(songKey(id, 'charts/normal'));
+    if (chart == null)
+    {
+      // meta 里列了哪些难度就挨个试，谱面文件名和难度 id 不一定一致
+      var meta:Dynamic = readJson(songKey(id, 'meta'));
+      for (d in stringArray(meta == null ? null : field(meta, 'difficulties')))
+      {
+        chart = readJson(songKey(id, 'charts/' + d));
+        if (chart != null) break;
+      }
+    }
+    return chart;
+  }
+
+  /**
    * 把 CNE 的 charts/*.json 合并翻译成 V-Slice 的 `<id>-chart.json` 文本（2.0.0）。
    */
   public static function buildChartJson(id:String):Null<String>
@@ -245,9 +271,9 @@ class CneSong
           switch (pos.toLowerCase())
           {
             case 'dad' | 'opponent':
-              lane = 0;
+              lane = 1; // V-Slice 里 4-7 是对手侧
             case 'boyfriend' | 'bf':
-              lane = 1;
+              lane = 0; // 0-3 是玩家侧，写反了玩家侧就一个音符都没有
             case 'girlfriend' | 'gf':
               lane = 2;
             default:
